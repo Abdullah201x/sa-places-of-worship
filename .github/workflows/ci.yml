@@ -23,7 +23,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready -U manara -d manara_test
+          --health-cmd "pg_isready -U manara -d manara_test"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 5
@@ -64,10 +64,14 @@ jobs:
       - run: npm run build
 
   # Real-browser smoke tests: every route in both languages (desktop and phone
-  # sizes), and the map on both Leaflet and MapLibre. Uses the committed datasets.
+  # sizes), and the MapLibre map. Uses the committed datasets and test fixtures.
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop, mobile]
     defaults:
       run:
         working-directory: frontend
@@ -80,14 +84,26 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run smoke
+      - run: npm run smoke -- --project=${{ matrix.project }}
         env:
           CI: "true"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.project }}
           path: |
             frontend/playwright-report
             frontend/test-results
           retention-days: 7
+
+  release-checks:
+    name: Release checks
+    needs: [pipeline-tests, frontend, smoke]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          PIPELINE: ${{ needs.pipeline-tests.result }}
+          FRONTEND: ${{ needs.frontend.result }}
+          SMOKE: ${{ needs.smoke.result }}
+        run: test "$PIPELINE/$FRONTEND/$SMOKE" = 'success/success/success'

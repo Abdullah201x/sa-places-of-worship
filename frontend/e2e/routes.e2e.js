@@ -1,5 +1,4 @@
-import { test, expect } from '@playwright/test';
-import { watchPage, open } from './helpers.js';
+import { test, expect, watchPage, open } from './helpers.js';
 
 // Every page, in both languages: it loads without uncaught errors, CSP violations
 // or failed requests, shows the language that was asked for, and does not scroll

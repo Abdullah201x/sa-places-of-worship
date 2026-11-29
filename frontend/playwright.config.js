@@ -15,6 +15,7 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: 'https://localhost:8000',
+    serviceWorkers: 'block',
     ignoreHTTPSErrors: true,
     channel: process.env.CI ? undefined : 'chrome',
     launchOptions: {
