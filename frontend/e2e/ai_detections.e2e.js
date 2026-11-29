@@ -1,5 +1,4 @@
-import { test, expect } from '@playwright/test';
-import { watchPage, open } from './helpers.js';
+import { test, expect, watchPage, open } from './helpers.js';
 
 // Satellite AI candidates: the panel appears only for allowlisted reviewers, "Start reviewing"
 // opens the highest-confidence unreviewed candidate, and a verdict is PUT to the backend and

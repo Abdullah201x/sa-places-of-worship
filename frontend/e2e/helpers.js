@@ -1,6 +1,25 @@
-import { expect } from '@playwright/test';
+import { expect, test as base } from '@playwright/test';
 
 const SITE = 'https://localhost:8000';
+const BLANK_TILE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=', 'base64');
+
+export const test = base.extend({
+  offlineBackend: [async ({ page }, use) => {
+    await page.route(
+      url => url.origin === SITE && /^\/(api|auth)\//.test(url.pathname),
+      route => route.fulfill({ status: 503, json: { detail: 'Backend unavailable in smoke tests' } }),
+    );
+    // MapLibre's idle event should not depend on live raster tile providers.
+    await page.route(
+      url => url.hostname.endsWith('.basemaps.cartocdn.com') ||
+        (url.hostname === 'server.arcgisonline.com' && url.pathname.includes('/tile/')),
+      route => route.fulfill({
+        contentType: 'image/png', body: BLANK_TILE, headers: { 'access-control-allow-origin': '*' },
+      }),
+    );
+    await use();
+  }, { auto: true }],
+});
 
 // Collects what must never happen on any page: uncaught errors, CSP violations
 // and failed requests. Backend calls (/api, /auth) are ignored because the smoke
@@ -38,11 +57,6 @@ export async function viewCount(page) {
   const text = await page.locator('#sb-visible-count').textContent();
   return Number(text.replace(/[^\d]/g, ''));
 }
-
-export const KITS = [
-  { name: 'maplibre', query: '' },
-  { name: 'leaflet', query: '?map=leaflet' },
-];
 
 // Centre of the map element, where a permalinked place sits.
 export async function mapCentre(page) {
