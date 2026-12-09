@@ -20,7 +20,7 @@ defusedxml==0.7.1
     # via -r requirements.in
 deprecated==3.0.1
     # via limits
-fastapi==0.165.0
+fastapi==0.165.2
     # via -r requirements.in
 h11==0.16.0
     # via
