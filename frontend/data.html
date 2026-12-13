@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>مركز البيانات المفتوحة والتحميل | منارة: خريطة بيوت الله</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💾%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="/icon.svg">
   <link rel="canonical" href="https://manara.saudiosm.org/data">
   <meta name="description" content="مركز تحميل البيانات الجغرافية المفتوحة لمساجد ومصليات المملكة العربية السعودية بصيغ GeoJSON و CSV مع بصمات التحقق SHA-256 واستعلامات Overpass Turbo.">
   <link rel="stylesheet" href="./src/styles/page.css">
@@ -12,22 +12,14 @@
 </head>
 <body data-title-key="dataTitle">
   <header class="page-header">
-    <nav style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-      <a href="/"><span data-lang="ar">← العودة إلى الخريطة</span><span data-lang="en">← Back to Map</span></a>
-      <a href="/qa"><span data-lang="ar">الجودة</span><span data-lang="en">QA</span></a>
-      <a href="/changes"><span data-lang="ar">التعديلات</span><span data-lang="en">Changes</span></a>
-      <a href="/tasks"><span data-lang="ar">الحملات</span><span data-lang="en">Tasks</span></a>
-      <a href="/tags"><span data-lang="ar">دليل الوسوم</span><span data-lang="en">Tags</span></a>
-      <a href="/data" style="color: var(--color-primary); font-weight: 700;"><span data-lang="ar">البيانات</span><span data-lang="en">Data Hub</span></a>
-      <a href="/community"><span data-lang="ar">المجتمع</span><span data-lang="en">Community</span></a>
-    </nav>
+    <!-- site-navigation -->
     <button type="button" id="btn-toggle-lang" lang="en">English</button>
   </header>
 
   <main class="data-container">
     <section class="data-hero">
       <h1 data-lang="ar">مركز البيانات الجغرافية المفتوحة</h1>
-      <h1 data-lang="en">Open Geospatial Data Hub</h1>
+      <h1 data-lang="en">Open map data</h1>
       <p data-lang="ar">
         حمّل بيانات بيوت العبادة وفجوات التغطية واقتراحات ويكي بيانات في المملكة العربية السعودية بصيغ متعددة مع قيم التحقق SHA-256، أو استعلم عنها مباشرة عبر Overpass Turbo.
       </p>
@@ -35,6 +27,8 @@
         Download places of worship, coverage gaps, and Wikidata suggestions in Saudi Arabia across multiple formats with SHA-256 checksums, or query them directly with Overpass Turbo.
       </p>
 
+    </section>
+    <section class="atlas-tools">
       <div class="data-license-banner">
         <span class="data-license-badge">ODbL 1.0</span>
         <span data-lang="ar">جميع البيانات منشورة بموجب ترخيص قواعد البيانات المفتوحة وتنسب لمساهمي OpenStreetMap.</span>
@@ -51,31 +45,31 @@
       <div class="data-filter-group">
         <input type="search" id="data-search-input" class="data-search-input" placeholder="ابحث بالاسم أو المسار..." aria-label="بحث في الملفات" />
         <select id="filter-layer" class="data-filter-select" aria-label="تصفية حسب الطبقة">
-          <option value="all">جميع الطبقات (All Layers)</option>
-          <option value="places">بيوت العبادة (Places)</option>
-          <option value="gaps">فجوات التغطية (Gaps)</option>
-          <option value="suggestions">اقتراحات ويكي بيانات (Suggestions)</option>
-          <option value="boundary">الحدود والمناطق (Boundaries)</option>
+          <option value="all" data-ar="جميع الطبقات" data-en="All Layers">جميع الطبقات</option>
+          <option value="places" data-ar="بيوت العبادة" data-en="Places">بيوت العبادة</option>
+          <option value="gaps" data-ar="فجوات التغطية" data-en="Gaps">فجوات التغطية</option>
+          <option value="suggestions" data-ar="اقتراحات ويكي بيانات" data-en="Suggestions">اقتراحات ويكي بيانات</option>
+          <option value="boundary" data-ar="الحدود والمناطق" data-en="Boundaries">الحدود والمناطق</option>
         </select>
         <select id="filter-region" class="data-filter-select" aria-label="تصفية حسب المنطقة">
-          <option value="all">كل النطاقات (All Scopes)</option>
-          <option value="SA">المملكة كاملة (National - SA)</option>
-          <option value="SA-01">منطقة الرياض (Riyadh - SA-01)</option>
-          <option value="SA-02">منطقة مكة المكرمة (Makkah - SA-02)</option>
-          <option value="SA-03">منطقة المدينة المنورة (Medina - SA-03)</option>
-          <option value="SA-04">المنطقة الشرقية (Eastern Province - SA-04)</option>
-          <option value="SA-05">منطقة القصيم (Al-Qassim - SA-05)</option>
-          <option value="SA-06">منطقة حائل (Ha'il - SA-06)</option>
-          <option value="SA-07">منطقة تبوك (Tabuk - SA-07)</option>
-          <option value="SA-08">منطقة الحدود الشمالية (Northern Borders - SA-08)</option>
-          <option value="SA-09">منطقة جازان (Jazan - SA-09)</option>
-          <option value="SA-10">منطقة نجران (Najran - SA-10)</option>
-          <option value="SA-11">منطقة الباحة (Al-Bahah - SA-11)</option>
-          <option value="SA-12">منطقة الجوف (Al-Jawf - SA-12)</option>
-          <option value="SA-14">منطقة عسير ('Asir - SA-14)</option>
+          <option value="all" data-ar="كل النطاقات" data-en="All Scopes">كل النطاقات</option>
+          <option value="SA" data-ar="المملكة كاملة" data-en="National - SA">المملكة كاملة</option>
+          <option value="SA-01" data-ar="منطقة الرياض" data-en="Riyadh - SA-01">منطقة الرياض</option>
+          <option value="SA-02" data-ar="منطقة مكة المكرمة" data-en="Makkah - SA-02">منطقة مكة المكرمة</option>
+          <option value="SA-03" data-ar="منطقة المدينة المنورة" data-en="Medina - SA-03">منطقة المدينة المنورة</option>
+          <option value="SA-04" data-ar="المنطقة الشرقية" data-en="Eastern Province - SA-04">المنطقة الشرقية</option>
+          <option value="SA-05" data-ar="منطقة القصيم" data-en="Al-Qassim - SA-05">منطقة القصيم</option>
+          <option value="SA-06" data-ar="منطقة حائل" data-en="Ha'il - SA-06">منطقة حائل</option>
+          <option value="SA-07" data-ar="منطقة تبوك" data-en="Tabuk - SA-07">منطقة تبوك</option>
+          <option value="SA-08" data-ar="منطقة الحدود الشمالية" data-en="Northern Borders - SA-08">منطقة الحدود الشمالية</option>
+          <option value="SA-09" data-ar="منطقة جازان" data-en="Jazan - SA-09">منطقة جازان</option>
+          <option value="SA-10" data-ar="منطقة نجران" data-en="Najran - SA-10">منطقة نجران</option>
+          <option value="SA-11" data-ar="منطقة الباحة" data-en="Al-Bahah - SA-11">منطقة الباحة</option>
+          <option value="SA-12" data-ar="منطقة الجوف" data-en="Al-Jawf - SA-12">منطقة الجوف</option>
+          <option value="SA-14" data-ar="منطقة عسير" data-en="'Asir - SA-14">منطقة عسير</option>
         </select>
         <select id="filter-format" class="data-filter-select" aria-label="تصفية حسب الصيغة">
-          <option value="all">جميع الصيغ (All Formats)</option>
+          <option value="all" data-ar="جميع الصيغ" data-en="All Formats">جميع الصيغ</option>
           <option value="geojson">GeoJSON</option>
           <option value="csv">CSV (جداول إكسل)</option>
           <option value="json">JSON</option>
@@ -122,6 +116,10 @@
 
       <div id="overpass-presets-grid" class="presets-grid"></div>
     </section>
+    <nav class="page-next">
+      <a href="/"><span data-lang="ar">استكشف الخريطة</span><span data-lang="en">Explore the map</span></a>
+      <a href="/review"><span data-lang="ar">ابدأ المراجعة</span><span data-lang="en">Start reviewing</span> ↗</a>
+    </nav>
   </main>
 
   <script type="module" src="/src/data.js"></script>

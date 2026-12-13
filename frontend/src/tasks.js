@@ -395,15 +395,17 @@ async function loadSprintsList() {
   const grid = document.getElementById('sprints-grid');
   if (!grid) return;
 
-  grid.innerHTML = `<p style="color: var(--color-text-muted);">Loading sprints...</p>`;
+  const ar = currentLang === 'ar';
+  grid.textContent = ar ? 'جارٍ تحميل الحملات…' : 'Loading sprints…';
+  let unavailable = false;
 
   let sprints = [];
   try {
     const res = await fetch('/api/v1/sprints?status=all');
-    if (res.ok) {
-      sprints = await res.json();
-    }
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    sprints = await res.json();
   } catch (err) {
+    unavailable = true;
     console.warn('Failed to fetch sprints from API:', err);
   }
 
@@ -431,6 +433,21 @@ async function loadSprintsList() {
     ];
   }
 
+  if (!sprints.length) {
+    const notice = document.createElement('div');
+    notice.className = 'sprint-notice';
+    notice.textContent = unavailable
+      ? (ar ? 'تعذّر تحميل الحملات.' : 'Could not load mapping sprints.')
+      : (ar ? 'لا توجد حملات حالياً.' : 'No mapping sprints yet.');
+    if (unavailable) {
+      const retry = document.createElement('button');
+      retry.textContent = ar ? 'إعادة المحاولة' : 'Retry';
+      retry.onclick = loadSprintsList;
+      notice.append(retry);
+    }
+    grid.replaceChildren(notice);
+    return;
+  }
   renderSprintsGrid(sprints, grid);
 }
 

@@ -132,7 +132,7 @@
 .threshold-controls-title {
   font-size: 12.5px;
   font-weight: 600;
-  color: #ffb03a;
+  color: #f7c480;
 }
 
 .threshold-controls .section-hint {
@@ -145,14 +145,14 @@
   border-radius: 8px;
   padding: 4px 10px;
   font-size: 11px;
-  color: #ffb03a;
+  color: #f7c480;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .threshold-reset-btn:hover {
   background: rgba(255, 176, 58, 0.12);
-  border-color: #ffb03a;
+  border-color: #f7c480;
 }
 
 .threshold-fields {
@@ -183,13 +183,13 @@
 }
 
 .threshold-input:focus {
-  border-color: #ffb03a;
+  border-color: #f7c480;
   background: rgba(255, 176, 58, 0.08);
   box-shadow: 0 0 10px rgba(255, 176, 58, 0.15);
 }
 
 .threshold-input.invalid {
-  border-color: #ff453a;
+  border-color: #ff9385;
   box-shadow: 0 0 10px rgba(255, 69, 58, 0.15);
 }
 
@@ -276,7 +276,7 @@
   transform: translateX(-50%);
   width: 250px;
   height: 250px;
-  background: radial-gradient(circle, rgba(0, 242, 254, 0.15) 0%, rgba(0, 242, 254, 0) 70%);
+  background: radial-gradient(circle, rgba(147, 230, 193, 0.15) 0%, rgba(147, 230, 193, 0) 70%);
   pointer-events: none;
 }
 
@@ -290,15 +290,15 @@
 
 .auth-icon {
   font-size: 36px;
-  background: rgba(0, 242, 254, 0.1);
+  background: rgba(147, 230, 193, 0.1);
   width: 72px;
   height: 72px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(0, 242, 254, 0.25);
-  box-shadow: 0 0 20px rgba(0, 242, 254, 0.15);
+  border: 1px solid rgba(147, 230, 193, 0.25);
+  box-shadow: 0 0 20px rgba(147, 230, 193, 0.15);
   margin-bottom: 8px;
 }
 
@@ -352,7 +352,7 @@
 
 .auth-input:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 10px rgba(0, 242, 254, 0.25);
+  box-shadow: 0 0 10px rgba(147, 230, 193, 0.25);
   background: rgba(0, 0, 0, 0.4);
 }
 
@@ -411,12 +411,12 @@
   color: #0b0c10;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+  box-shadow: 0 4px 15px rgba(147, 230, 193, 0.3);
 }
 
 .auth-submit-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 242, 254, 0.45);
+  box-shadow: 0 6px 20px rgba(147, 230, 193, 0.45);
 }
 
 .auth-submit-btn:active {
@@ -463,8 +463,8 @@
 }
 
 .auth-tab-btn.active {
-  background: rgba(0, 242, 254, 0.12);
-  border: 1px solid rgba(0, 242, 254, 0.2);
+  background: rgba(147, 230, 193, 0.12);
+  border: 1px solid rgba(147, 230, 193, 0.2);
   color: var(--color-primary);
 }
 
@@ -507,7 +507,7 @@
 }
 
 .copy-uri-btn:hover {
-  background: rgba(0, 242, 254, 0.15);
+  background: rgba(147, 230, 193, 0.15);
   border-color: var(--color-primary);
   color: var(--color-primary);
 }
@@ -570,17 +570,17 @@
 }
 
 .carto-config-btn:hover {
-  background: rgba(0, 242, 254, 0.12);
+  background: rgba(147, 230, 193, 0.12);
   border-color: var(--color-primary);
   color: var(--color-primary);
   transform: translateY(-1px);
 }
 
 .carto-config-btn.active-key {
-  border-color: rgba(0, 255, 135, 0.4);
-  color: #00ff87;
-  background: rgba(0, 255, 135, 0.08);
-  box-shadow: 0 0 10px rgba(0, 255, 135, 0.15);
+  border-color: rgba(117, 223, 178, 0.4);
+  color: #75dfb2;
+  background: rgba(117, 223, 178, 0.08);
+  box-shadow: 0 0 10px rgba(117, 223, 178, 0.15);
 }
 
 .carto-status-box {
@@ -601,8 +601,8 @@
 }
 
 .carto-status-box.active {
-  background: rgba(0, 255, 135, 0.08);
-  border: 1px solid rgba(0, 255, 135, 0.25);
+  background: rgba(117, 223, 178, 0.08);
+  border: 1px solid rgba(117, 223, 178, 0.25);
   color: #a8ffcc;
 }
 
@@ -618,8 +618,8 @@
 }
 
 .status-dot.green {
-  background: #00ff87;
-  box-shadow: 0 0 8px #00ff87;
+  background: #75dfb2;
+  box-shadow: 0 0 8px #75dfb2;
 }
 
 .carto-guide-shortcut {
@@ -631,8 +631,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: rgba(0, 242, 254, 0.06);
-  border: 1px dashed rgba(0, 242, 254, 0.35);
+  background: rgba(147, 230, 193, 0.06);
+  border: 1px dashed rgba(147, 230, 193, 0.35);
   border-radius: 10px;
   padding: 10px 14px;
   color: var(--color-primary);
@@ -644,7 +644,7 @@
 }
 
 .carto-free-key-link:hover {
-  background: rgba(0, 242, 254, 0.15);
+  background: rgba(147, 230, 193, 0.15);
   border-style: solid;
   transform: translateY(-1px);
 }
@@ -758,8 +758,8 @@ kbd {
 }
 
 .quick-fix-btn {
-  background: rgba(0, 255, 135, 0.06);
-  border: 1px solid rgba(0, 255, 135, 0.3);
+  background: rgba(117, 223, 178, 0.06);
+  border: 1px solid rgba(117, 223, 178, 0.3);
   border-radius: 8px;
   padding: 7px 10px;
   font-family: var(--font-body);
@@ -771,7 +771,7 @@ kbd {
 }
 
 .quick-fix-btn:hover {
-  background: rgba(0, 255, 135, 0.14);
+  background: rgba(117, 223, 178, 0.14);
 }
 
 .edit-changes-label {
@@ -784,7 +784,7 @@ kbd {
   padding: 10px 12px;
   border-radius: 10px;
   background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(0, 255, 135, 0.2);
+  border: 1px solid rgba(117, 223, 178, 0.2);
   color: var(--color-accent);
   font-family: 'JetBrains Mono', Consolas, monospace;
   font-size: 12px;
@@ -816,7 +816,7 @@ kbd {
   z-index: 1500;
   padding: 10px 18px;
   border-radius: 24px;
-  border: 1px solid rgba(0, 255, 135, 0.45);
+  border: 1px solid rgba(117, 223, 178, 0.45);
   background: rgba(13, 15, 23, 0.9);
   color: var(--color-accent);
   font-family: var(--font-body);
@@ -863,7 +863,7 @@ kbd {
   inset-block: 0;
   inset-inline-start: 0;
   width: 0;
-  background: rgba(0, 255, 135, 0.3);
+  background: rgba(117, 223, 178, 0.3);
   transition: width 0.2s ease;
 }
 
@@ -938,13 +938,13 @@ kbd {
 .add-mosque-marker-pin {
   width: 36px;
   height: 36px;
-  background: linear-gradient(135deg, #00ff87, #00f2fe);
+  background: linear-gradient(135deg, #75dfb2, #93e6c1);
   border-radius: 50% 50% 50% 0;
   transform: rotate(-45deg);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 15px rgba(0, 255, 135, 0.5);
+  box-shadow: 0 4px 15px rgba(117, 223, 178, 0.5);
   font-size: 18px;
   color: #071714;
   position: relative;
@@ -968,7 +968,7 @@ kbd {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 2px solid #00ff87;
+  border: 2px solid #75dfb2;
   animation: pulse-ring 1.6s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
   pointer-events: none;
 }
@@ -983,7 +983,7 @@ kbd {
   background: rgba(13, 17, 23, 0.95) !important;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(0, 242, 254, 0.3);
+  border: 1px solid rgba(147, 230, 193, 0.3);
   border-radius: 12px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
   padding: 4px;
@@ -996,7 +996,7 @@ kbd {
 
 .custom-context-popup .leaflet-popup-tip {
   background: rgba(13, 17, 23, 0.95);
-  border: 1px solid rgba(0, 242, 254, 0.3);
+  border: 1px solid rgba(147, 230, 193, 0.3);
 }
 
 .map-context-menu {
@@ -1025,15 +1025,15 @@ kbd {
 }
 
 .context-menu-btn:hover {
-  background: rgba(0, 242, 254, 0.15);
+  background: rgba(147, 230, 193, 0.15);
   border-color: var(--color-primary);
   color: #fff;
   transform: translateX(-2px);
 }
 
 .context-menu-btn.ctx-add-mosque:hover {
-  background: rgba(0, 255, 135, 0.18);
-  border-color: #00ff87;
+  background: rgba(117, 223, 178, 0.18);
+  border-color: #75dfb2;
   color: #fff;
 }
 
@@ -1050,9 +1050,9 @@ kbd {
 }
 
 .prefix-chip:hover {
-  background: rgba(0, 255, 135, 0.15);
-  border-color: #00ff87;
-  color: #00ff87;
+  background: rgba(117, 223, 178, 0.15);
+  border-color: #75dfb2;
+  color: #75dfb2;
 }
 
 .add-mosque-card {

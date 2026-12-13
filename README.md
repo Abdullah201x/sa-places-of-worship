@@ -180,7 +180,13 @@ the login dialog under "advanced settings".
   10. **Qibla misalignment:** building axis deviating from the great-circle
       bearing to the Kaaba by at least an adjustable threshold (default 20°).
   11. **Mapped twice:** building and a point inside it both tagged as the place of worship.
-- **Review workflow:**
+- **Priority review queue** at `/review`
+  - Review one OSM object at a time with all its current QA findings, inspect recent deletions and flagged edits from the latest 200 unreviewed events, and check gap cells with an urgency score of 50 or higher.
+  - Approved reviewers also see satellite AI candidates and Wikidata suggestions. An AI candidate in a gap cell or within 60 m of a suggestion receives critical priority. The queue shows linked evidence together. A verdict does not create an OSM feature or resolve the underlying mapping request.
+  - Filter by source, priority, name, ID or region. The area option holds the initial map bounds steady while the map moves between tasks.
+  - Use `N` and `P` to navigate, `S` to skip for this session, `U` to undo a skip, session completion or manual fixed mark, and `Esc` to return to the map. A session lasts until page reload. Server-side AI verdicts and change decisions are separate from this undo history.
+  - The queue uses the same versioned fixed marks as the map. Marking a task fixed records a review. Publishing an OSM edit still requires the editor.
+- **Map review workflow:**
   - `N` / `P` step through the current list (the Qibla list by severity,
     everything else nearest-first from the map view).
   - Mark places *fixed* (`F`) or *skipped* (`S`); marked places are hidden and

@@ -15,7 +15,7 @@ export function canViewSuggestions() {
 /** Asks the backend whether the signed-in Manara session may view suggestions. Cached per page load. */
 export function checkSuggestionsAccess() {
   if (!pending) {
-    pending = fetch('/api/v1/me', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    pending = fetch('/api/v1/me', { signal: AbortSignal.timeout(10000), credentials: 'same-origin', headers: { Accept: 'application/json' } })
       .then(res => (res.ok ? res.json() : null))
       .then(body => {
         allowed = body?.can_view_suggestions === true;

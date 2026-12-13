@@ -1,7 +1,7 @@
 // QA Workspace (List-first issue triage view with keyboard navigation)
 // Toggleable with 'L' or the 'QA' topbar tab.
 import { escapeHtml } from './escape.js';
-import { currentLang, fmtNum } from './i18n.js';
+import { onLanguageChange, currentLang, fmtNum } from './i18n.js';
 import { shortcutKey } from './keys.js';
 
 export const SEVERITY_ORDER = { high: 3, medium: 2, low: 1 };
@@ -133,6 +133,7 @@ export function toggleQAWorkspace() {
 }
 
 export function setupQAWorkspace(callbacks = {}) {
+  onLanguageChange(() => { if (qaActive) renderQATable(); });
   qaCallbacks = callbacks;
 
   const ws = document.getElementById('qa-workspace');
@@ -303,7 +304,7 @@ function appendQARows(count) {
     tr.setAttribute('data-idx', idx);
 
     const sev = formatSeverityBadge(issue.severity, currentLang);
-    const pName = issue.name || issue.name_en || (currentLang === 'ar' ? 'مكان بدون اسم' : 'Unnamed place');
+    const pName = (currentLang === 'en' && issue.name_en) || issue.name || issue.name_en || (currentLang === 'ar' ? 'مكان بدون اسم' : 'Unnamed place');
     const objRef = `${issue.osm_type}/${issue.osm_id}`;
 
     let distText = '–';

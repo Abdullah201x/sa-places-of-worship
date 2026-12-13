@@ -125,8 +125,14 @@ export function setLanguage(lang) {
   document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
   document.title = t(document.body.dataset.titleKey || 'docTitle');
   applyStaticTranslations();
+  document.querySelectorAll('option[data-ar][data-en]').forEach(option => {
+    option.textContent = option.dataset[currentLang];
+  });
   const btn = document.getElementById('btn-toggle-lang');
-  if (btn) btn.textContent = currentLang === 'ar' ? 'English' : 'العربية';
+  if (btn) {
+    btn.textContent = currentLang === 'ar' ? 'English' : 'العربية';
+    btn.lang = currentLang === 'ar' ? 'en' : 'ar';
+  }
   languageListeners.forEach(fn => {
     try {
       fn(currentLang);

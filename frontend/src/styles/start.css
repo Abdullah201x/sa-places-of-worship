@@ -91,9 +91,9 @@
 }
 
 .step-num-badge {
-  background: rgba(0, 242, 254, 0.15);
+  background: rgba(147, 230, 193, 0.15);
   color: var(--color-primary);
-  border: 1px solid rgba(0, 242, 254, 0.3);
+  border: 1px solid rgba(147, 230, 193, 0.3);
   padding: 4px 10px;
   border-radius: 8px;
   font-size: 0.85rem;
@@ -171,8 +171,8 @@
 }
 
 .suggestion-box {
-  background: rgba(0, 242, 254, 0.05);
-  border: 1px solid rgba(0, 242, 254, 0.2);
+  background: rgba(147, 230, 193, 0.05);
+  border: 1px solid rgba(147, 230, 193, 0.2);
   padding: 14px 16px;
   border-radius: 8px;
   margin: 16px 0;

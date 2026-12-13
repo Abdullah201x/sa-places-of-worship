@@ -1,3 +1,4 @@
+import { reviewDesk } from './review_desk.js';
 import { escapeHtml } from './escape.js';
 import { kit } from './map_kit.js';
 import { worldPixel, filterCoveredGaps, parseGapCell, GAP_COVERAGE_RADIUS_M } from './gap_field.js';
@@ -139,8 +140,8 @@ export const KAABA_COORDS = { lat: 21.42252, lng: 39.82618 };
 
 // Color configuration for POIs
 export const RELIGION_COLORS = {
-  'muslim': '#00ff87', // Neon Green
-  'christian': '#4facfe', // Electric Blue
+  'muslim': '#93e6c1',
+  'christian': '#88c9de',
   'unknown': '#ffb03a', // Gold/Amber
   'other': '#ffd700'
 };
@@ -401,6 +402,39 @@ export let suggestionsMarkers = [];
 export const suggestionsByQid = {};
 export let currentSuggestionFilter = 'all'; // 'all' | 'named' | 'unnamed'
 
+export function pendingSuggestions(data) {
+  const rawFeatures = data.features || [];
+  const addedSet = new Set(AddedSuggestions.list());
+  allPlaces.forEach(p => {
+    const wd = p.properties && (p.properties.wikidata || p.properties.qid);
+    if (wd) addedSet.add(wd);
+  });
+  try {
+    const addedNames = new Set();
+    EditHistory.list().forEach(h => {
+      (h.items || []).forEach(it => {
+        if (it.wikidata) addedSet.add(it.wikidata);
+        if (it.ref && it.ref.startsWith('node/') && it.label) {
+          addedNames.add(ArabicText.normalize(it.label, true));
+        }
+      });
+    });
+    if (addedNames.size) {
+      for (const { properties: p } of rawFeatures) {
+        if (p?.name_ar && addedNames.has(ArabicText.normalize(p.name_ar, true))) {
+          addedSet.add(p.qid);
+          AddedSuggestions.add(p.qid);
+        }
+      }
+    }
+  } catch (_) {}
+
+  return rawFeatures.filter(f => {
+    const qid = f.properties && f.properties.qid;
+    return qid && !addedSet.has(qid);
+  });
+}
+
 export function setSuggestionsVisible(visible) {
   if (visible && !canViewSuggestions()) return;
   const toggle = document.getElementById('suggestions-toggle');
@@ -433,36 +467,7 @@ export function setSuggestionsVisible(visible) {
 
   fetchJson('suggested_mosques_sa.geojson')
     .then(data => {
-      const rawFeatures = data.features || [];
-      const addedSet = new Set(AddedSuggestions.list());
-      allPlaces.forEach(p => {
-        const wd = p.properties && (p.properties.wikidata || p.properties.qid);
-        if (wd) addedSet.add(wd);
-      });
-      try {
-        const history = EditHistory.list();
-        history.forEach(h => {
-          (h.items || []).forEach(it => {
-            if (it.wikidata) addedSet.add(it.wikidata);
-            if (it.ref && it.ref.startsWith('node/') && it.label) {
-              const normLabel = ArabicText.normalize(it.label, true);
-              rawFeatures.forEach(f => {
-                const fProps = f.properties || {};
-                if (fProps.name_ar && ArabicText.normalize(fProps.name_ar, true) === normLabel) {
-                  addedSet.add(fProps.qid);
-                  AddedSuggestions.add(fProps.qid);
-                }
-              });
-            }
-          });
-        });
-      } catch (_) {}
-
-      suggestionsAllFeatures = rawFeatures.filter(f => {
-        const qid = f.properties && f.properties.qid;
-        return qid && !addedSet.has(qid);
-      });
-
+      suggestionsAllFeatures = pendingSuggestions(data);
       updateSuggestionsCounts();
 
       suggestionsLayer = kit.createSuggestionLayer({ formatCount: fmtNum });
@@ -821,6 +826,8 @@ export function setSidebarCollapsed(isCollapsed) {
   if (!container) return;
 
   container.classList.toggle('sidebar-collapsed', isCollapsed);
+  if (isCollapsed) document.getElementById('sidebar').scrollTop = 0;
+  map?.gl?.resize();
   if (toggleBtn) {
     toggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
   }
@@ -850,12 +857,35 @@ export function initSidebarToggle() {
     initialCollapsed = window.matchMedia('(max-width: 768px)').matches;
   }
   setSidebarCollapsed(initialCollapsed);
+  document.querySelector('#sidebar header').addEventListener('click', () => {
+    if (container.classList.contains('sidebar-collapsed')) setSidebarCollapsed(false);
+  });
 
   toggleBtn.addEventListener('click', () => {
     setSidebarCollapsed(!container.classList.contains('sidebar-collapsed'));
   });
 }
 
+
+export async function triageChange(ch, status) {
+  const ar = currentLang === 'ar';
+  let message = ar ? 'تعذر حفظ المراجعة. حاول مجدداً.' : 'Could not save the triage decision. Try again.';
+  try {
+    const res = await fetch(`/api/v1/changes/${ch.id}/triage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Manara-CSRF': '1' },
+      body: JSON.stringify({ status }),
+    });
+    if (res.ok) return true;
+    if (res.status === 401) {
+      message = ar ? 'سجّل الدخول عبر OpenStreetMap لحفظ المراجعة.' : 'Log in with OpenStreetMap to save triage decisions.';
+    } else if (res.status === 403) {
+      message = ar ? 'راجع مُحرر آخر هذا التغيير مسبقاً.' : 'Another mapper already triaged this change.';
+    }
+  } catch (_) { /* network error: keep the generic message */ }
+  showToast(message, 'warning');
+  return false;
+}
 
 export function setupAppShell() {
   const topbarLangBtn = document.getElementById('topbar-btn-lang');
@@ -873,11 +903,13 @@ export function setupAppShell() {
     });
   }
 
+  reviewDesk.setup();
   const tabMap = document.getElementById('tab-workspace-map');
   const tabQa = document.getElementById('tab-workspace-qa');
   const tabChanges = document.getElementById('tab-workspace-changes');
   if (tabMap) {
     tabMap.addEventListener('click', () => {
+      reviewDesk.close();
       closeQAWorkspace();
       closeChangesWorkspace();
       tabMap.classList.add('active');
@@ -890,6 +922,7 @@ export function setupAppShell() {
   }
   if (tabQa) {
     tabQa.addEventListener('click', () => {
+      reviewDesk.close();
       closeChangesWorkspace();
       openQAWorkspace();
       if (window.location.pathname !== '/qa') {
@@ -899,6 +932,7 @@ export function setupAppShell() {
   }
   if (tabChanges) {
     tabChanges.addEventListener('click', () => {
+      reviewDesk.close();
       closeQAWorkspace();
       openChangesWorkspace();
       if (window.location.pathname !== '/changes') {
@@ -941,25 +975,7 @@ export function setupAppShell() {
     },
     // Resolves true when the server saved the decision, false when it refused
     // (the view then rolls back its optimistic update).
-    onTriageChange: async (ch, status) => {
-      const ar = currentLang === 'ar';
-      let message = ar ? 'تعذر حفظ المراجعة. حاول مجدداً.' : 'Could not save the triage decision. Try again.';
-      try {
-        const res = await fetch(`/api/v1/changes/${ch.id}/triage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Manara-CSRF': '1' },
-          body: JSON.stringify({ status }),
-        });
-        if (res.ok) return true;
-        if (res.status === 401) {
-          message = ar ? 'سجّل الدخول عبر OpenStreetMap لحفظ المراجعة.' : 'Log in with OpenStreetMap to save triage decisions.';
-        } else if (res.status === 403) {
-          message = ar ? 'راجع مُحرر آخر هذا التغيير مسبقاً.' : 'Another mapper already triaged this change.';
-        }
-      } catch (_) { /* network error: keep the generic message */ }
-      showToast(message, 'warning');
-      return false;
-    },
+    onTriageChange: triageChange,
   });
 
   setupQAWorkspace({
@@ -1095,19 +1111,6 @@ export function setupAppShell() {
     },
   });
 
-  const syncTabs = (mode) => {
-    if (mode === 'improve') {
-      tabQa?.classList.add('active');
-      tabMap?.classList.remove('active');
-    } else {
-      tabMap?.classList.add('active');
-      tabQa?.classList.remove('active');
-    }
-  };
-  document.getElementById('mode-poi')?.addEventListener('click', () => syncTabs('poi'));
-  document.getElementById('mode-gap')?.addEventListener('click', () => syncTabs('gap'));
-  document.getElementById('mode-improve')?.addEventListener('click', () => syncTabs('improve'));
-
   const sbShortcutsBtn = document.getElementById('sb-btn-shortcuts');
   if (sbShortcutsBtn) {
     sbShortcutsBtn.addEventListener('click', () => {
@@ -1123,14 +1126,18 @@ export function setupAppShell() {
 
   setupCommandPalette({
     onSelectRegion: (reg) => {
+      reviewDesk.close();
       if (map) map.flyTo(reg.center, reg.zoom);
     },
     onSelectRule: (ruleId) => {
+      reviewDesk.close();
       document.getElementById('mode-improve')?.click();
       const chip = document.querySelector(`[data-improve="${ruleId}"]`);
       if (chip) chip.click();
     },
     onExecuteAction: (actionId) => {
+      if (actionId === 'review') return reviewDesk.open();
+      if (actionId.startsWith('mode_')) reviewDesk.close();
       if (actionId === 'mode_poi') document.getElementById('mode-poi')?.click();
       else if (actionId === 'mode_gap') document.getElementById('mode-gap')?.click();
       else if (actionId === 'mode_improve') document.getElementById('mode-improve')?.click();
@@ -1179,9 +1186,6 @@ export function boot() {
   if (!document.getElementById('map')) return;
   onLanguageChange(refreshLanguageDependentUI);
   if (currentLang !== 'ar') setLanguage(currentLang);
-  document.getElementById('btn-toggle-lang').addEventListener('click', () => {
-    setLanguage(currentLang === 'ar' ? 'en' : 'ar');
-  });
   initMap();
   setupEventListeners();
   setupKeyboardShortcuts();
@@ -1440,8 +1444,8 @@ const DATA_BASE = '/data/';
 export let dataSummary = {};
 export let dataVersion = String(Date.now());
 
-export function fetchJson(path, required = true) {
-  const req = fetch(`${DATA_BASE}${path}?v=${encodeURIComponent(dataVersion)}`).then(r => {
+export function fetchJson(path, required = true, options) {
+  const req = fetch(`${DATA_BASE}${path}?v=${encodeURIComponent(dataVersion)}`, options).then(r => {
     if (!r.ok) throw new Error(`Failed to load ${path} (HTTP ${r.status})`);
     return r.json();
   });
@@ -1634,7 +1638,7 @@ export function initializeDashboard(poiData, gapData, boundaryData, sizeData, an
   initDateSliders();
 
   ReviewMarks.prune(allPlaces);
-  ReviewMarks.sync().then(() => updateDashboardUI()).catch(() => {});
+  ReviewMarks.sync().then(() => { updateDashboardUI(); reviewDesk.refresh(); }).catch(() => {});
 
   // Initial display
   updateDashboardUI();
@@ -1642,11 +1646,13 @@ export function initializeDashboard(poiData, gapData, boundaryData, sizeData, an
   updateUserWidgetUI();
   Permalink.apply();
 
-  // Route to QA or Changes workspace if pathname or query param requests it
+  // Open the requested workspace after the initial map and filters are ready.
   const currentPath = window.location.pathname.replace(/\/$/, '');
   const urlParams = new URLSearchParams(window.location.search);
   const wsParam = urlParams.get('workspace');
-  if (currentPath === '/qa' || wsParam === 'qa') {
+  if (currentPath === '/review' || wsParam === 'review') {
+    reviewDesk.open();
+  } else if (currentPath === '/qa' || wsParam === 'qa') {
     openQAWorkspace();
   } else if (currentPath === '/changes' || wsParam === 'changes') {
     openChangesWorkspace();
@@ -1691,6 +1697,7 @@ export function applyLiveDelta(delta) {
   extendDateRange(features);
   allGaps = filterCoveredGaps(staticGaps, livePoints(allPlaces), GAP_COVERAGE_RADIUS_M, GAP_GRID_SIZE_DEG);
   filterData();
+  reviewDesk.refresh();
   return true;
 }
 
@@ -1924,11 +1931,11 @@ export function updateMapLayers() {
 
     // Render heatmap (different gradients for POI vs Improve)
     const poiGradient = {
-      0.2: '#00f2fe',  // Cyan
-      0.4: '#4facfe',  // Sky Blue
-      0.6: '#00ff87',  // Neon Green
-      0.9: '#ffd700',  // Gold
-      1.0: '#ff3b30'   // Hot Red
+      0.2: '#287873',
+      0.4: '#44bd99',
+      0.6: '#b7ed9d',
+      0.9: '#ffcd74',
+      1.0: '#ff745a'
     };
 
     const improveGradient = {
@@ -1942,7 +1949,8 @@ export function updateMapLayers() {
       blur: blurVal,
       maxZoom: 14,
       gradient: currentMode === 'improve' ? improveGradient : poiGradient
-    }).addTo(map);
+    });
+    if (!reviewDesk.isOpen()) heatmapLayer.addTo(map);
 
     markerClusterLayer.addLayers(markers);
     toggleLayersByZoom();
@@ -1962,7 +1970,8 @@ export function updateMapLayers() {
     // Explicit zIndex keeps the heatmap above whichever basemap tile layer is active, since
     // GridLayer has no bringToFront/bringToBack (those only exist on L.Path) and basemap
     // swaps re-append a fresh tile container that would otherwise stack on top by DOM order.
-    heatmapLayer = kit.createGapLayer(smoothed.scoreByCell, smoothed.maxScore, { gridSize: GAP_GRID_SIZE_DEG }).addTo(map);
+    heatmapLayer = kit.createGapLayer(smoothed.scoreByCell, smoothed.maxScore, { gridSize: GAP_GRID_SIZE_DEG });
+    if (!reviewDesk.isOpen()) heatmapLayer.addTo(map);
 
     // Disable marker clusters in gap mode since points are virtual grid cells
     toggleLayersByZoom();
@@ -2437,6 +2446,7 @@ export function updateCategoryTabCounts() {
 export function refreshLanguageDependentUI() {
   const topbarLangBtn = document.getElementById('topbar-btn-lang');
   if (topbarLangBtn) {
+    topbarLangBtn.lang = currentLang === 'ar' ? 'en' : 'ar';
     topbarLangBtn.textContent = currentLang === 'ar' ? 'EN' : 'عربي';
   }
 
@@ -3729,6 +3739,7 @@ export async function submitPendingMosqueNode() {
     }
 
     closeAddMosqueComposer();
+    reviewDesk.refresh();
     showDetails(newFeature.properties, lat, lon);
 
   } catch (err) {

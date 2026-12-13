@@ -1,29 +1,4 @@
-/* ==========================================================================
-   Manara - Design Tokens, Base Reset & Core Animations
-   ========================================================================== */
-/* Fonts are self-hosted (@fontsource-variable packages, imported in fonts.css). */
-
-:root {
-  --bg-dark: #0a0b10;
-  --panel-bg: rgba(13, 15, 23, 0.7);
-  --panel-border: rgba(255, 255, 255, 0.08);
-  --primary-glow: rgba(0, 242, 254, 0.15);
-  
-  --color-primary: #00f2fe;
-  --color-secondary: #4facfe;
-  --color-accent: #00ff87;
-  --color-text: #f1f5f9;
-  --color-text-muted: #94a3b8;
-  --color-warn: #ffb03a;
-  --color-danger: #ff453a;
-
-  --font-title: 'Cairo Variable', system-ui, -apple-system, sans-serif;
-  --font-body: 'Cairo Variable', system-ui, -apple-system, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  
-  --shadow-lg: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
-  --glass-blur: 16px;
-}
+@import './identity.css';
 
 * {
   box-sizing: border-box;
@@ -83,11 +58,6 @@ h3 {
   cursor: crosshair;
 }
 
-
-/* Secondary text contrast enhancement (WCAG AA 4.5:1 on dark) */
-:root {
-  --color-text-secondary: #94a3b8;
-}
 
 /* Accessible focus visible outlines */
 :focus-visible {

@@ -196,12 +196,16 @@ export function refreshAfterEdits() {
 // ---------------------------------------------------------------------------
 // Details panel: list the fixes available for the selected place
 // ---------------------------------------------------------------------------
+export function availableFixes(props) {
+  return getIssues(props)
+    .map(i => i.id)
+    .filter(id => QUICK_FIXES[id] && (!QUICK_FIXES[id].applies || QUICK_FIXES[id].applies(props)));
+}
+
 export function renderQuickFixes(props) {
   const box = document.getElementById('details-quick-fixes');
   if (!box) return;
-  const fixes = getIssues(props)
-    .map(i => i.id)
-    .filter(id => QUICK_FIXES[id] && (!QUICK_FIXES[id].applies || QUICK_FIXES[id].applies(props)));
+  const fixes = availableFixes(props);
   if (!fixes.length) {
     box.style.display = 'none';
     return;
@@ -411,7 +415,7 @@ export function openOverlay(id, build) {
   return overlay;
 }
 
-export function openEditDialog(props, fixId) {
+export function openEditDialog(props, fixId, onSaved) {
   const fix = QUICK_FIXES[fixId];
   const target = fixTarget(props, fix);
   const label = placeName(props);
@@ -511,6 +515,7 @@ export function openEditDialog(props, fixId) {
       const ok = await uploadSingle(item, comment.area.value, source.value);
       if (ok) {
         close();
+        onSaved?.();
         if (FocusMode.isActive()) {
           FocusMode.goToNearestSimilarIssue();
         }

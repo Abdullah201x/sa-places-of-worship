@@ -12,11 +12,11 @@
 
 {% block content %}
 <article>
-  <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px;">
+  <div class="profile-heading">
     <code>{{ region.code }}</code>
     <h1>{{ region.name }}</h1>
+    <p class="subtitle">{{ region.name_en }} · تغطية أماكن العبادة في OpenStreetMap</p>
   </div>
-  <p class="subtitle">{{ region.name_en }} · تغطية أماكن العبادة في OpenStreetMap</p>
 
   <div class="grid">
     <div class="stat-card">

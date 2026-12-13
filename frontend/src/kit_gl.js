@@ -22,7 +22,7 @@ const ESRI_ATTR = 'Tiles &copy; Esri';
 const ESRI_IMAGERY_ATTR = 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community';
 const ESRI_STREETS_ATTR = 'Tiles &copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand), TomTom, 2012';
 const CARTO_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
-const BG = '#0a0b10';
+const BG = '#0c191a';
 
 // Draw order, bottom to top. Each slot is an invisible background layer that
 // real layers are inserted in front of, so basemap swaps keep the overlays on top.
@@ -325,10 +325,10 @@ function createClippedSatellite(boundaryGeometry) {
 // ---------------------------------------------------------------- clustered points
 
 const POINT_COLORS = {
-  muslim: '#00ff87',
-  christian: '#4facfe',
-  improve: '#ffb03a',
-  unknown: '#00f2fe',
+  muslim: '#93e6c1',
+  christian: '#88c9de',
+  improve: '#f7c480',
+  unknown: '#a2d5e8',
 };
 let markerUid = 0;
 
@@ -501,15 +501,15 @@ function createPlaceLayer({ getMode }) {
     clusterMaxZoom: toGlZoom(18),
     clusterHtml: count => {
       const improve = getMode() === 'improve';
-      const colorPrimary = improve ? '#ffb03a' : 'var(--color-primary)';
-      let c = improve ? 'rgba(255, 176, 58, ' : 'rgba(0, 242, 254, ';
+      const colorPrimary = improve ? '#f7c480' : 'var(--color-primary)';
+      let c = improve ? 'rgba(255, 176, 58, ' : 'rgba(45, 154, 113, ';
       let size = 30;
       if (count < 10) c += '0.2)';
       else if (count < 100) { c += '0.4)'; size = 40; } else { c += '0.6)'; size = 50; }
       return {
         className: 'marker-cluster-custom',
         size,
-        html: `<div style="background-color: ${c}; width: ${size}px; height: ${size}px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid ${colorPrimary}; box-shadow: 0 0 10px ${colorPrimary}; font-weight: bold; color: white;"><span>${count}</span></div>`,
+        html: `<div style="background-color: ${c}; width: ${size}px; height: ${size}px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid ${colorPrimary}; box-shadow: 0 2px 5px #001d1680; text-shadow: 0 1px 3px #001d16; font-weight: bold; color: white;"><span>${count}</span></div>`,
       };
     },
     pointLayers: () => {

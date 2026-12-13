@@ -45,7 +45,7 @@
 .sprint-card:hover {
   border-color: var(--panel-border-hover);
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 242, 254, 0.08);
+  box-shadow: 0 8px 24px rgba(147, 230, 193, 0.08);
 }
 
 .sprint-card-header {
@@ -92,7 +92,7 @@
   font-family: var(--font-mono);
   font-size: 0.85rem;
   color: var(--color-primary);
-  background: rgba(0, 242, 254, 0.08);
+  background: rgba(147, 230, 193, 0.08);
   padding: 2px 6px;
   border-radius: 4px;
   display: inline-block;
@@ -127,7 +127,7 @@
 }
 
 .progress-segment.ready {
-  background: rgba(0, 242, 254, 0.3);
+  background: rgba(147, 230, 193, 0.3);
 }
 
 .sprint-stats-summary {
@@ -139,7 +139,7 @@
 
 .btn-open-sprint {
   width: 100%;
-  background: rgba(0, 242, 254, 0.12);
+  background: rgba(147, 230, 193, 0.12);
   border: 1px solid var(--color-primary);
   color: var(--color-primary);
   padding: 10px 16px;
@@ -286,8 +286,8 @@
 
 /* Tile States */
 .tile-cell.ready {
-  border-color: rgba(0, 242, 254, 0.35);
-  background: rgba(0, 242, 254, 0.08);
+  border-color: rgba(147, 230, 193, 0.35);
+  background: rgba(147, 230, 193, 0.08);
   color: var(--color-text);
 }
 
@@ -304,8 +304,8 @@
 }
 
 .tile-cell.validating {
-  border-color: rgba(0, 242, 254, 0.7);
-  background: rgba(0, 242, 254, 0.25);
+  border-color: rgba(147, 230, 193, 0.7);
+  background: rgba(147, 230, 193, 0.25);
   color: var(--color-primary);
   animation: pulse-ring 2s infinite;
 }
@@ -339,9 +339,9 @@
 }
 
 @keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(0, 242, 254, 0.4); }
-  70% { box-shadow: 0 0 0 6px rgba(0, 242, 254, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(0, 242, 254, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(147, 230, 193, 0.4); }
+  70% { box-shadow: 0 0 0 6px rgba(147, 230, 193, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(147, 230, 193, 0); }
 }
 
 /* Inspector Panel */
@@ -597,7 +597,7 @@
 }
 
 .auth-login-btn {
-  background: rgba(0, 242, 254, 0.12);
+  background: rgba(147, 230, 193, 0.12);
   border: 1px solid var(--color-primary);
   color: var(--color-primary);
   padding: 6px 14px;
@@ -663,9 +663,9 @@
 }
 
 .view-switch-btn.active {
-  background: rgba(0, 242, 254, 0.15);
+  background: rgba(147, 230, 193, 0.15);
   color: var(--color-primary);
-  border-color: rgba(0, 242, 254, 0.3);
+  border-color: rgba(147, 230, 193, 0.3);
 }
 
 /* Board Visual Area & Map */
@@ -704,7 +704,7 @@
 /* Leaflet Tile Tooltip custom styling */
 .leaflet-tooltip.sprint-tile-tooltip {
   background: rgba(15, 23, 42, 0.95);
-  border: 1px solid rgba(0, 242, 254, 0.4);
+  border: 1px solid rgba(147, 230, 193, 0.4);
   color: #fff;
   border-radius: 6px;
   font-family: var(--font-mono);

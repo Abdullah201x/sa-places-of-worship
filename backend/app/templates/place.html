@@ -16,13 +16,13 @@
 
 {% block content %}
 <article>
-  <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px;">
+  <div class="profile-heading">
     <code>{{ place.osm_type }}/{{ place.osm_id }}</code>
     <h1>{{ place.name or 'مكان عبادة (بدون اسم)' }}</h1>
+    {% if place.name_en %}
+    <p class="subtitle" dir="ltr" style="text-align: right;">{{ place.name_en }}</p>
+    {% endif %}
   </div>
-  {% if place.name_en %}
-  <p class="subtitle" dir="ltr" style="text-align: start;">{{ place.name_en }}</p>
-  {% endif %}
 
   <div class="panel">
     <table class="seo-table">
