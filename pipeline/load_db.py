@@ -773,7 +773,7 @@ def main():
         return
 
     started = time.time()
-    print(f"Connecting to PostGIS...")
+    print("Connecting to PostGIS...")
     conn = get_connection(DATABASE_URL)
     try:
         init_db(conn)

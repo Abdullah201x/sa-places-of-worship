@@ -16,9 +16,9 @@ import subprocess
 import sys
 
 try:
-    from common import BASE_DIR, SUMMARY_PATH, configure_utf8_output
+    from common import BASE_DIR, configure_utf8_output
 except ImportError:
-    from pipeline.common import BASE_DIR, SUMMARY_PATH, configure_utf8_output
+    from pipeline.common import BASE_DIR, configure_utf8_output
 
 configure_utf8_output()
 

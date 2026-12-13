@@ -1,0 +1,43 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pytest:*)",
+      "Bash(python -m pytest:*)",
+      "Bash(ruff check:*)",
+      "Bash(npm run lint)",
+      "Bash(npm test)",
+      "Bash(npm run build)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/*.db)",
+      "Read(**/*.sqlite)",
+      "Read(**/*.pbf)",
+      "Read(**/*.pmtiles)",
+      "Read(**/*.geojson)",
+      "Read(**/*.csv)",
+      "Read(./by-region/**)",
+      "Read(./ML/**)",
+      "Read(./scratch/**)",
+      "Read(./frontend/dist/**)",
+      "Read(./frontend/node_modules/**)",
+      "Read(./places_of_worship_sa.*)",
+      "Read(./suggested_mosques_sa.*)",
+      "Read(./worship_gaps_sa.*)",
+      "Read(./ai_detected_mosques_sa.*)",
+      "Read(./mosque_anomalies.json)",
+      "Read(./mosque_sizes.json)",
+      "Read(./tag_stats_sa.json)",
+      "Read(./active_learning_feedback.json)",
+      "Read(./ai_site_reviews.json)",
+      "Read(./summary.json)",
+      "Read(./tags.json)"
+    ]
+  }
+}

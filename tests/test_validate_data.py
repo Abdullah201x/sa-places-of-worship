@@ -1,10 +1,8 @@
 import csv
-import gzip
 import json
 import os
 import struct
 import sys
-import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "pipeline"))
 
@@ -14,7 +12,6 @@ from validate_data import (
     validate_tag_stats_sanity,
     validate_csv_integrity,
     validate_manifest_integrity,
-    validate_all,
     sha256_file,
 )
 

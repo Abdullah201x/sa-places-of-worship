@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
 from app.auth import get_current_user, verify_csrf
-from app.database import get_db, get_db_context
+from app.database import get_db_context
 from app.limiter import limiter
 from app.worship_tags import is_worship_tagged
 

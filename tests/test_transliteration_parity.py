@@ -2,12 +2,11 @@ import json
 import os
 import subprocess
 import sys
-import pytest
 
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(root, "backend"))
 
-from app.transliteration import transliterate_mosque_name, classify_mosque_type
+from app.transliteration import transliterate_mosque_name
 
 TEST_NAMES = [
     # Royal & Leadership

@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from common import (axis_deviation, calculate_qibla_azimuth, is_generic_mosque_name,  # noqa: E402
                     normalize_arabic, ring_centroid)
-from extract_places import POI_TAG_KEYS, _create_feature, _apply_name_fallbacks  # noqa: E402
+from extract_places import POI_TAG_KEYS, _create_feature  # noqa: E402
 from import_wikidata_suggestions import clean_name, is_non_mosque_entity  # noqa: E402
 
 
@@ -172,3 +172,24 @@ def test_update_summary_keeps_full_pbf_timestamp(tmp_path, monkeypatch):
     assert summary["pbf_date"] == "2026-10-27"
     assert summary["pbf_timestamp"] == "2026-10-27T20:21:47Z"
     assert summary["pbf_file"] == "gcc-states.osm.pbf"
+
+
+def test_find_pbf_ignores_history_files(tmp_path, monkeypatch):
+    import os
+    import common
+
+    monkeypatch.delenv("OSM_PBF", raising=False)
+    monkeypatch.setattr(common, "assert_snapshot_pbf", lambda p: p)
+    snap = tmp_path / "gcc.osm.pbf"
+    hist = tmp_path / "gcc-internal.osh.pbf"
+    snap.write_bytes(b"x")
+    hist.write_bytes(b"x")
+    os.utime(snap, (1, 1))  # history file is newer
+    assert common.find_pbf(str(tmp_path)) == str(snap)
+
+
+def test_assert_snapshot_pbf_rejects_osh_name(tmp_path):
+    import common
+
+    with pytest.raises(SystemExit):
+        common.assert_snapshot_pbf(str(tmp_path / "x.osh.pbf"))

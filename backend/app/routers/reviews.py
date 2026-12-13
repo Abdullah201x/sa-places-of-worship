@@ -1,6 +1,6 @@
 import os
 from typing import Literal
-from fastapi import APIRouter, Depends, HTTPException, Path, Request, status
+from fastapi import APIRouter, Depends, Path, Request
 from pydantic import BaseModel, Field
 
 from app.auth import get_current_user, get_optional_user, require_admin, verify_csrf

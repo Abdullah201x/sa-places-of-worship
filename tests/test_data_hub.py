@@ -1,8 +1,6 @@
 import json
 import os
 import sys
-import tempfile
-from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "pipeline"))
 
@@ -15,7 +13,6 @@ from build_data_hub import (
     generate_regional_exports,
     stamp_region_codes,
     build_manifest,
-    OVERPASS_PRESETS,
 )
 
 

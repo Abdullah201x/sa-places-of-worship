@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from app.limiter import limiter
-from app.transliteration import transliterate_mosque_name, classify_mosque_type
+from app.transliteration import transliterate_mosque_name
 
 router = APIRouter(prefix="/api/v1/transliterate", tags=["transliteration"])
 

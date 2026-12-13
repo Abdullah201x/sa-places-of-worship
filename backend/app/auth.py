@@ -3,7 +3,7 @@ import hashlib
 import os
 import secrets
 from datetime import datetime, timedelta, timezone
-from fastapi import Cookie, Depends, Header, HTTPException, Request, Response, status
+from fastapi import Depends, HTTPException, Request, Response, status
 from app.database import get_db
 
 SESSION_COOKIE_SECURE = "__Host-manara_session"

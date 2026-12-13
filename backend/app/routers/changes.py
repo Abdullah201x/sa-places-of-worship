@@ -3,7 +3,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 
-from app.auth import get_current_user, get_optional_user, verify_csrf
+from app.auth import get_current_user, verify_csrf
 from app.cache import PUBLIC_TTL_SECONDS, cached, mark_public
 from app.database import get_db, get_db_context
 

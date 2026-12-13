@@ -32,7 +32,7 @@ M_PER_DEG_LAT = 110_574.0
 M_PER_DEG_LON = 111_320.0 * math.cos(REF_LAT_RAD)
 
 # Tags that make an OSM object a place of worship for this project.
-from worship_tags import is_worship_tagged
+from worship_tags import is_worship_tagged  # noqa: F401  (re-exported for the pipeline scripts)
 
 
 def worship_tag_filter():
@@ -60,25 +60,46 @@ def configure_utf8_output():
                 pass
 
 
+def assert_snapshot_pbf(pbf_path):
+    """
+    Refuses full-history (.osh.pbf) files. They hold every version of every
+    object, deleted ones included, so parsing one gives duplicate IDs and
+    2-4x slower runs.
+    """
+    if pbf_path.lower().endswith(".osh.pbf"):
+        sys.exit(f"'{pbf_path}' is a history file; use a snapshot .osm.pbf.")
+    import osmium
+    reader = osmium.io.Reader(pbf_path, osmium.osm.osm_entity_bits.NOTHING)
+    try:
+        if reader.header().has_multiple_object_versions:
+            sys.exit(f"'{pbf_path}' is a history file; use a snapshot .osm.pbf.")
+    finally:
+        reader.close()
+    return pbf_path
+
+
 def find_pbf(base_dir=BASE_DIR):
     """
     Locates the OSM extract. Order: $OSM_PBF, then this folder, then the
     sibling "update osm" folder used by the master updater. If several
-    extracts are present the newest one wins.
+    extracts are present the newest one wins. Only snapshot `*.osm.pbf`
+    files are considered, never `*.osh.pbf` history files.
     """
     env_path = os.environ.get("OSM_PBF")
     if env_path:
         if os.path.exists(env_path):
-            return env_path
+            return assert_snapshot_pbf(env_path)
         sys.exit(f"OSM_PBF is set but '{env_path}' does not exist.")
 
     search_dirs = [base_dir, os.path.abspath(os.path.join(base_dir, "..", "update osm"))]
     for d in search_dirs:
         if not os.path.isdir(d):
             continue
-        matches = set(glob.glob(os.path.join(d, "*.pbf")))
+        matches = set(glob.glob(os.path.join(d, "*.osm.pbf")))
         if matches:
-            return max(matches, key=os.path.getmtime)
+            chosen = assert_snapshot_pbf(max(matches, key=os.path.getmtime))
+            print(f"Using OSM extract: {chosen}", file=sys.stderr)
+            return chosen
     sys.exit("No .osm.pbf file found. Put one in this folder or in '../update osm', or set OSM_PBF.")
 
 
