@@ -23,4 +23,10 @@ USER manara
 
 EXPOSE 8010
 
+# Marks the container unhealthy when the API stops answering (e.g. wedged
+# under overload). Pair with Coolify's health-based restart or an autoheal
+# sidecar, since plain Docker does not restart unhealthy containers.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/api/healthz', timeout=4)"]
+
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8010", "--proxy-headers"]

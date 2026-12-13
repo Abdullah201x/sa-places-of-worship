@@ -7,6 +7,7 @@ from slowapi.middleware import SlowAPIMiddleware
 
 from app import database
 from app.limiter import limiter
+from app.overload import ConcurrencyLimitMiddleware
 from app.schema import init_app_tables
 from app.routers import (
     ai_detections,
@@ -69,6 +70,9 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"],
     allow_headers=["*"],
 )
+
+# Added last so it runs first: overflow is rejected before any other work.
+app.add_middleware(ConcurrencyLimitMiddleware)
 
 # Register routers
 app.include_router(healthz.router)

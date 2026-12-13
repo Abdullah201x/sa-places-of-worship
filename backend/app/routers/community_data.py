@@ -1,19 +1,25 @@
-from fastapi import APIRouter, Depends, Query
-from app.database import get_db
+from fastapi import APIRouter, Query, Response
+from app.cache import PUBLIC_TTL_SECONDS, cached, mark_public
+from app.database import get_db_context
 
 router = APIRouter(prefix="/api/v1", tags=["community_data"])
 
 
 @router.get("/leaderboard")
 def get_leaderboard(
+    response: Response,
     limit: int = Query(50, ge=1, le=100),
-    conn=Depends(get_db),
 ):
     """
     Returns public rankings of mappers who opted in (leaderboard_opt_in = TRUE).
     Ranked by verified review fixes and verified changesets.
     """
-    with conn.cursor() as cur:
+    mark_public(response)
+    return cached(("leaderboard", limit), PUBLIC_TTL_SECONDS, lambda: _leaderboard(limit))
+
+
+def _leaderboard(limit: int):
+    with get_db_context() as conn, conn.cursor() as cur:
         cur.execute("""
             WITH edit_counts AS (
                 SELECT osm_uid,
@@ -66,13 +72,18 @@ def get_leaderboard(
 
 @router.get("/edits/recent")
 def get_recent_edits(
+    response: Response,
     limit: int = Query(20, ge=1, le=50),
-    conn=Depends(get_db),
 ):
     """
     Returns the feed of recent verified OpenStreetMap edits uploaded with #sa-worship-map.
     """
-    with conn.cursor() as cur:
+    mark_public(response)
+    return cached(("edits/recent", limit), PUBLIC_TTL_SECONDS, lambda: _recent_edits(limit))
+
+
+def _recent_edits(limit: int):
+    with get_db_context() as conn, conn.cursor() as cur:
         cur.execute("""
             SELECT
                 e.changeset_id,

@@ -3,7 +3,8 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Request, Response
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from app.database import get_db
+from app.cache import cached
+from app.database import get_db, get_db_context
 
 router = APIRouter(tags=["seo"])
 
@@ -178,9 +179,21 @@ def get_place_page(
     )
 
 
+SITEMAP_TTL_SECONDS = 3600
+
+
 @router.get("/sitemap.xml")
-def get_sitemap(conn=Depends(get_db)):
-    """XML sitemap containing main pages, all 13 regions, and all named places."""
+def get_sitemap():
+    """XML sitemap containing main pages, all 13 regions, and all named places.
+    The ~0.5 MB body is built at most once an hour."""
+    return Response(
+        content=cached("sitemap.xml", SITEMAP_TTL_SECONDS, _build_sitemap),
+        media_type="application/xml",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
+def _build_sitemap() -> str:
     base_url = "https://manara.saudiosm.org"
 
     xml_lines = [
@@ -192,7 +205,7 @@ def get_sitemap(conn=Depends(get_db)):
         f'  <url><loc>{base_url}/privacy</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>',
     ]
 
-    with conn.cursor() as cur:
+    with get_db_context() as conn, conn.cursor() as cur:
         # All regions
         cur.execute("SELECT code FROM regions ORDER BY code ASC;")
         for r in cur.fetchall():
@@ -219,9 +232,4 @@ def get_sitemap(conn=Depends(get_db)):
             )
 
     xml_lines.append('</urlset>')
-
-    return Response(
-        content="\n".join(xml_lines),
-        media_type="application/xml",
-        headers={"Cache-Control": "public, max-age=86400"},
-    )
+    return "\n".join(xml_lines)

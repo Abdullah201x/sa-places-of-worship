@@ -1,12 +1,18 @@
-from fastapi import APIRouter, Depends, Query
-from app.database import get_db
+from fastapi import APIRouter, Depends, Query, Response
+from app.cache import PUBLIC_TTL_SECONDS, cached, mark_public
+from app.database import get_db, get_db_context
 
 router = APIRouter(prefix="/api/v1/stats", tags=["stats"])
 
 
 @router.get("")
-def get_overall_stats(conn=Depends(get_db)):
-    with conn.cursor() as cur:
+def get_overall_stats(response: Response):
+    mark_public(response)
+    return cached("stats", PUBLIC_TTL_SECONDS, _overall_stats)
+
+
+def _overall_stats():
+    with get_db_context() as conn, conn.cursor() as cur:
         cur.execute("""
         SELECT
             (SELECT COUNT(*) FROM places) AS total_places,
@@ -22,8 +28,13 @@ def get_overall_stats(conn=Depends(get_db)):
 
 
 @router.get("/regions")
-def get_region_stats(conn=Depends(get_db)):
-    with conn.cursor() as cur:
+def get_region_stats(response: Response):
+    mark_public(response)
+    return cached("stats/regions", PUBLIC_TTL_SECONDS, _region_stats)
+
+
+def _region_stats():
+    with get_db_context() as conn, conn.cursor() as cur:
         cur.execute("""
         WITH place_counts AS (
             SELECT region_code,

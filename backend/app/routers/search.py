@@ -19,7 +19,9 @@ def search_places(
     escaped_clean = clean_q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
     with conn.cursor() as cur:
-        # Search places using trigram index for both normalized Arabic and English
+        # Every OR branch must match an index, or Postgres scans all of places.
+        # name_norm / name_en are both GIN gin_trgm_ops indexed; pg_trgm already
+        # ignores case, so name_en is compared as-is (no LOWER/COALESCE wrapper).
         cur.execute("""
         SELECT 
             p.osm_type,
@@ -34,11 +36,11 @@ def search_places(
             r.name AS region_name,
             ST_X(p.geom) AS lon,
             ST_Y(p.geom) AS lat,
-            GREATEST(similarity(p.name_norm, %s), similarity(LOWER(COALESCE(p.name_en, '')), LOWER(%s))) AS sim
+            GREATEST(similarity(p.name_norm, %s), COALESCE(similarity(p.name_en, %s), 0)) AS sim
         FROM places p
         LEFT JOIN regions r ON r.code = p.region_code
         WHERE 
-            (p.name_norm %% %s OR LOWER(COALESCE(p.name_en, '')) %% LOWER(%s) OR p.name_norm ILIKE %s ESCAPE '\\' OR p.name_en ILIKE %s ESCAPE '\\')
+            (p.name_norm %% %s OR p.name_en %% %s OR p.name_norm ILIKE %s ESCAPE '\\' OR p.name_en ILIKE %s ESCAPE '\\')
         ORDER BY sim DESC, p.osm_id ASC
         LIMIT %s;
         """, (norm_q, clean_q, norm_q, clean_q, f"%{escaped_norm}%", f"%{escaped_clean}%", limit))

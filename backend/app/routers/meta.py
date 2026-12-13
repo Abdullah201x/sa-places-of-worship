@@ -1,12 +1,19 @@
-from fastapi import APIRouter, Depends, HTTPException
-from app.database import get_db
+from fastapi import APIRouter, HTTPException, Response
+from app.cache import PUBLIC_TTL_SECONDS, cached, mark_public
+from app.database import get_db_context
 
 router = APIRouter(prefix="/api/v1", tags=["metadata"])
 
 
 @router.get("/meta")
-def get_metadata(conn=Depends(get_db)):
-    with conn.cursor() as cur:
+def get_metadata(response: Response):
+    result = cached("meta", PUBLIC_TTL_SECONDS, _metadata)
+    mark_public(response)
+    return result
+
+
+def _metadata():
+    with get_db_context() as conn, conn.cursor() as cur:
         cur.execute("""
         SELECT version, pbf_date, pbf_timestamp, published_at, metadata
         FROM dataset_versions
