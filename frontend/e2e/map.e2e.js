@@ -53,9 +53,19 @@ test('clicking a cluster zooms in', async ({ page }) => {
 });
 
 test('right-click opens the add-mosque menu and drops the pin', async ({ page }) => {
+  // The add menu belongs to empty map space. An existing feature at the
+  // clicked pixel can consume the event as the published dataset changes.
+  await page.route('**/data/**', route => route.fulfill({
+    json: new URL(route.request().url()).pathname.endsWith('/places_of_worship_sa.geojson')
+      ? collection([])
+      : {},
+  }));
   await open(page, url('#map=14/24.7136/46.6753'));
-  await page.mouse.click(300, 300, { button: 'right' });
-  await page.locator('.custom-context-popup .ctx-add-mosque').click();
+  const centre = await mapCentre(page);
+  await page.mouse.click(centre.x, centre.y, { button: 'right' });
+  const addMosque = page.locator('.custom-context-popup .ctx-add-mosque');
+  await expect(addMosque).toBeVisible();
+  await addMosque.click();
   await expect(page.locator('.add-mosque-marker')).toBeVisible();
   await expect(page.locator('#add-mosque-coords-display')).toHaveText(/^\d+\.\d+, \d+\.\d+$/);
 });
