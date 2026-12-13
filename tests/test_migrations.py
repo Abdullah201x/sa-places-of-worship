@@ -7,7 +7,37 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "pipeline"))
 
 from app.database import run_migrations
-from load_db import run_retention_cleanup
+from load_db import NORMALIZE_INDEXES, run_retention_cleanup
+
+
+@pytest.mark.skipif(not os.getenv("MANARA_DATABASE_URL"), reason="requires PostGIS")
+def test_snapshot_indexes_do_not_multiply():
+    from uuid import uuid4
+
+    import psycopg
+    from psycopg import sql
+
+    with psycopg.connect(os.environ["MANARA_DATABASE_URL"]) as conn:
+        with conn.transaction(force_rollback=True):
+            schema = sql.Identifier("snapshot_" + uuid4().hex)
+            conn.execute(sql.SQL("CREATE SCHEMA {}").format(schema))
+            conn.execute(sql.SQL("SET LOCAL search_path TO {}").format(schema))
+            conn.execute("CREATE TABLE gaps (id int PRIMARY KEY, region_code text, grid_x int)")
+            conn.execute("CREATE INDEX gaps_staging_region_code_idx2 ON gaps (region_code)")
+            conn.execute("CREATE INDEX custom_grid ON gaps (grid_x)")
+            for _ in range(2):
+                conn.execute("CREATE INDEX IF NOT EXISTS idx_gaps_region ON gaps (region_code)")
+                conn.execute(NORMALIZE_INDEXES)
+                conn.execute("CREATE TABLE gaps_staging (LIKE gaps INCLUDING ALL)")
+                conn.execute("DROP TABLE gaps")
+                conn.execute("ALTER TABLE gaps_staging RENAME TO gaps")
+                conn.execute(NORMALIZE_INDEXES)
+                indexes = conn.execute(
+                    "SELECT indexname FROM pg_indexes WHERE schemaname=current_schema()"
+                    " AND tablename='gaps'"
+                ).fetchall()
+                assert len(indexes) == 3
+                assert ("idx_gaps_region",) in indexes
 
 
 def test_run_migrations_applies_unapplied(tmp_path):
