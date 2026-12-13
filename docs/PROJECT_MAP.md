@@ -24,6 +24,7 @@ Quick "where is X?" index for Manara. Check here before running broad file searc
 - `backend/app/main.py` — FastAPI entrypoint, middleware, router mounting
 - `backend/app/database.py`, `backend/app/schema.py`, `backend/migrations/` — PostGIS connection pool, schema, SQL migrations
 - `backend/app/auth.py`, `backend/app/limiter.py` — OSM OAuth / session auth and rate limiting
+- `backend/app/overload.py`, `backend/app/cache.py` — in-flight request cap (503 shedding) and 60 s response cache for public read endpoints
 - `backend/app/arabic.py`, `backend/app/transliteration.py`, `backend/app/ai_sync.py` — Arabic normalization, transliteration, VPS AI sync
 - `backend/app/routers/` — API endpoints (`places.py`, `issues.py`, `search.py`, `stats.py`, `edits.py`, `reviews.py`, `changes.py`, `sprints.py`, `suggestions.py`, `ai_detections.py`, `community_data.py`, `auth.py`, `meta.py`, `seo.py`, `healthz.py`)
 - `backend/app/templates/` — SSR SEO templates (`base_seo.html`, `place.html`, `region.html`)

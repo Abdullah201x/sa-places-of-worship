@@ -1,10 +1,11 @@
 from datetime import datetime, timezone
-from typing import Literal
+from typing import Any, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 
 from app.auth import get_current_user, get_optional_user, verify_csrf
-from app.database import get_db
+from app.cache import PUBLIC_TTL_SECONDS, cached, mark_public
+from app.database import get_db, get_db_context
 
 router = APIRouter(prefix="/api/v1", tags=["changes"])
 
@@ -189,18 +190,52 @@ def triage_change(
 
 
 @router.get("/freshness")
-def get_freshness(conn=Depends(get_db)):
+def get_freshness(response: Response):
     """
     Returns data age and replication age for topbar freshness labels.
+    The rows are cached briefly; the ages are computed for every request.
     """
+    d_row, r_row = cached("freshness", PUBLIC_TTL_SECONDS, _freshness_rows)
     now = datetime.now(timezone.utc)
     res: dict[str, Any] = {
         "data": None,
         "live": None,
     }
 
-    with conn.cursor() as cur:
-        # 1. Dataset version age
+    if d_row and d_row.get("published_at"):
+        pub_at = d_row["published_at"]
+        if pub_at.tzinfo is None:
+            pub_at = pub_at.replace(tzinfo=timezone.utc)
+        age_sec = (now - pub_at).total_seconds()
+        pbf_ts = d_row.get("pbf_timestamp")
+        res["data"] = {
+            "version": d_row["version"],
+            "pbf_date": str(d_row["pbf_date"]),
+            "pbf_timestamp": pbf_ts.isoformat() if pbf_ts else None,
+            "published_at": pub_at.isoformat(),
+            "age_seconds": max(0, int(age_sec)),
+            "status": "ok" if age_sec <= 36 * 3600 else ("warn" if age_sec <= 72 * 3600 else "stale"),
+        }
+
+    if r_row and r_row.get("osm_timestamp"):
+        osm_ts = r_row["osm_timestamp"]
+        if osm_ts.tzinfo is None:
+            osm_ts = osm_ts.replace(tzinfo=timezone.utc)
+        live_age_sec = (now - osm_ts).total_seconds()
+        res["live"] = {
+            "sequence": r_row["sequence"],
+            "osm_timestamp": osm_ts.isoformat(),
+            "age_seconds": max(0, int(live_age_sec)),
+            "status": "ok" if live_age_sec <= 900 else ("warn" if live_age_sec <= 7200 else "stale"),
+        }
+
+    mark_public(response)
+    return res
+
+
+def _freshness_rows():
+    d_row = r_row = None
+    with get_db_context() as conn, conn.cursor() as cur:
         try:
             cur.execute("""
             SELECT version, pbf_date, pbf_timestamp, published_at
@@ -209,24 +244,8 @@ def get_freshness(conn=Depends(get_db)):
             LIMIT 1;
             """)
             d_row = cur.fetchone()
-            if d_row and d_row.get("published_at"):
-                pub_at = d_row["published_at"]
-                if pub_at.tzinfo is None:
-                    pub_at = pub_at.replace(tzinfo=timezone.utc)
-                age_sec = (now - pub_at).total_seconds()
-                pbf_ts = d_row.get("pbf_timestamp")
-                res["data"] = {
-                    "version": d_row["version"],
-                    "pbf_date": str(d_row["pbf_date"]),
-                    "pbf_timestamp": pbf_ts.isoformat() if pbf_ts else None,
-                    "published_at": pub_at.isoformat(),
-                    "age_seconds": max(0, int(age_sec)),
-                    "status": "ok" if age_sec <= 36 * 3600 else ("warn" if age_sec <= 72 * 3600 else "stale"),
-                }
         except Exception:
             pass
-
-        # 2. Live replication state
         try:
             cur.execute("""
             SELECT sequence, osm_timestamp, processed_at
@@ -234,18 +253,6 @@ def get_freshness(conn=Depends(get_db)):
             WHERE id = 1;
             """)
             r_row = cur.fetchone()
-            if r_row and r_row.get("osm_timestamp"):
-                osm_ts = r_row["osm_timestamp"]
-                if osm_ts.tzinfo is None:
-                    osm_ts = osm_ts.replace(tzinfo=timezone.utc)
-                live_age_sec = (now - osm_ts).total_seconds()
-                res["live"] = {
-                    "sequence": r_row["sequence"],
-                    "osm_timestamp": osm_ts.isoformat(),
-                    "age_seconds": max(0, int(live_age_sec)),
-                    "status": "ok" if live_age_sec <= 900 else ("warn" if live_age_sec <= 7200 else "stale"),
-                }
         except Exception:
             pass
-
-    return res
+    return d_row, r_row
