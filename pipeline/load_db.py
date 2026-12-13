@@ -12,12 +12,14 @@ import json
 import os
 import sys
 import time
+from pathlib import Path
 
 from common import BASE_DIR, configure_utf8_output, normalize_arabic, read_summary
 
 configure_utf8_output()
 
 DATABASE_URL = os.environ.get("MANARA_DATABASE_URL") or os.environ.get("DATABASE_URL")
+NORMALIZE_INDEXES = Path(__file__).with_name("normalize_indexes.sql").read_text(encoding="utf-8")
 
 
 def get_connection(db_url):
@@ -148,6 +150,8 @@ def init_db(conn):
         CREATE INDEX IF NOT EXISTS idx_issues_region ON issues (region_code);
         CREATE INDEX IF NOT EXISTS idx_issues_osm ON issues (osm_type, osm_id);
         """)
+        # Repair legacy copies before LIKE clones them into the next snapshot.
+        cur.execute(NORMALIZE_INDEXES)
 
 
 def load_staging_data(conn, data_dir=BASE_DIR):
@@ -574,6 +578,8 @@ def swap_staging_to_production(conn):
             DROP TABLE IF EXISTS regions_old CASCADE;
             DROP TABLE IF EXISTS issues_old CASCADE;
             """)
+            # The old tables no longer own the canonical index names.
+            cur.execute(NORMALIZE_INDEXES)
             # Live rows are kept for one extra snapshot: anything older than the previous
             # snapshot's pbf_timestamp is already reflected in `places` (or was dropped).
             cur.execute(PRUNE_LIVE_SQL)
