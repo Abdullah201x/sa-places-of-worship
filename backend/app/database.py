@@ -45,7 +45,8 @@ def init_pool():
     pool = ConnectionPool(
         conninfo=DATABASE_URL,
         min_size=1,
-        max_size=10,
+        max_size=6,
+        max_idle=60,
         kwargs={"row_factory": dict_row, "autocommit": True},
         # Test each connection before handing it out, so connections killed by
         # a database restart (e.g. when Coolify applies a config change) are
