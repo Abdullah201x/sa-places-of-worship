@@ -16,11 +16,9 @@ Maintains a tiny memory footprint (<192 MiB) and respects OSMF policies:
 
 import gzip
 import io
-import math
 import os
 import sys
 import time
-import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from typing import Any

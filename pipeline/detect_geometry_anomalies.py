@@ -20,7 +20,7 @@ from shapely.geometry import Point, Polygon
 from sklearn.ensemble import IsolationForest
 
 from common import (BASE_DIR, axis_deviation, calculate_qibla_azimuth, configure_utf8_output,
-                    find_pbf, is_worship_tagged, load_boundary, ring_centroid, to_metres, worship_tag_filter,
+                    find_pbf, is_worship_tagged, load_boundary, ring_centroid, worship_tag_filter,
                     update_summary, write_json)
 
 configure_utf8_output()

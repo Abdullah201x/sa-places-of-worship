@@ -13,7 +13,6 @@ import csv
 import hashlib
 import json
 import os
-import sys
 
 from common import BASE_DIR, configure_utf8_output, normalize_arabic, read_summary, write_json
 

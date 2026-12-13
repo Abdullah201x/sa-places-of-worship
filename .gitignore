@@ -59,7 +59,8 @@ design prompt.md
 an idea.md
 *.bak
 .agent/
-.claude/
+.claude/*
+!.claude/settings.json
 
 # Satellite AI Datasets, Caches, & Model Weights (10k+ tiles & 100MB+ weights)
 poc_satellite_output/

@@ -7,7 +7,6 @@ and the live minutely replicator (manara-live).
 
 from typing import Any
 
-from worship_tags import is_worship_tagged
 
 
 CHANGE_FLAGS = {

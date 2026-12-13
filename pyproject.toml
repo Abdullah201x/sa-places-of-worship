@@ -1,0 +1,7 @@
+[tool.ruff]
+target-version = "py312"
+line-length = 140
+extend-exclude = ["ML", "by-region", "scratch", "frontend/node_modules", "frontend/dist"]
+
+[tool.ruff.lint]
+select = ["F"]

@@ -5,7 +5,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel, Field
 
-from app.auth import get_current_user, get_optional_user, require_admin, verify_csrf
+from app.auth import get_current_user, require_admin, verify_csrf
 from app.database import get_db
 from app.limiter import limiter
 

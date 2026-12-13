@@ -1,4 +1,3 @@
-import pytest
 import sys
 import os
 
@@ -7,8 +6,8 @@ pipeline_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "pi
 if pipeline_dir not in sys.path:
     sys.path.insert(0, pipeline_dir)
 
-from worship_tags import is_worship_tagged, is_mosque, worship_religion, worship_denomination
-from change_rules import CHANGE_FLAGS, compute_tag_diff, evaluate_change_flags
+from worship_tags import is_worship_tagged, is_mosque
+from change_rules import compute_tag_diff, evaluate_change_flags
 
 
 def test_worship_tags_predicate():

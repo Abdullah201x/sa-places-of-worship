@@ -6,7 +6,7 @@ import osmium
 from shapely.geometry import Point, Polygon
 
 from common import (BASE_DIR, find_pbf, is_worship_tagged, worship_tag_filter, load_boundary, ring_centroid,
-                    to_metres, update_summary, write_json)
+                    update_summary, write_json)
 
 # Default thresholds used only for the console summary below; the actual
 # too_small/too_large classification now happens client-side in app.js so

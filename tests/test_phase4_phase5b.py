@@ -2,14 +2,14 @@ import os
 import sys
 import pytest
 from datetime import datetime, timezone
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock, patch
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "backend"))
 
 from app.main import app
 from app.database import get_db
-from app.auth import get_current_user, hash_token
+from app.auth import hash_token
 
 
 @pytest.fixture

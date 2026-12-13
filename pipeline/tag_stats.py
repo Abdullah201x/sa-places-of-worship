@@ -23,11 +23,10 @@ except ImportError:
     yaml = None
 
 try:
-    from common import (BASE_DIR, CODE_DIR, configure_utf8_output, find_pbf, is_worship_tagged,
-                        load_boundary, write_json)
+    from common import (BASE_DIR, CODE_DIR, configure_utf8_output,
+                        write_json)
 except ImportError:
-    from pipeline.common import (BASE_DIR, CODE_DIR, configure_utf8_output, find_pbf, is_worship_tagged,
-                                 load_boundary, write_json)
+    from pipeline.common import (BASE_DIR, CODE_DIR, configure_utf8_output, write_json)
 
 configure_utf8_output()
 

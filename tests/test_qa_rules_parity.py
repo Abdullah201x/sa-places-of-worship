@@ -1,8 +1,7 @@
 import json
 import os
-import pytest
 
-from common import BASE_DIR, is_generic_mosque_name
+from common import is_generic_mosque_name
 
 
 def test_qa_rules_json_exists_and_has_13_rules():

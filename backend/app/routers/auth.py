@@ -1,6 +1,6 @@
 import logging
 import os
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.concurrency import run_in_threadpool
@@ -9,7 +9,6 @@ from pydantic import BaseModel, Field
 
 from app.auth import (
     can_view_suggestions,
-    SESSION_DURATION_DAYS,
     clear_session_cookie,
     dev_mode_enabled,
     generate_session_token,

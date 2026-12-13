@@ -10,7 +10,7 @@ import shapely
 from shapely.geometry import Point
 from shapely.strtree import STRtree
 
-from common import (BASE_DIR, M_PER_DEG_LAT, M_PER_DEG_LON, find_pbf, load_boundary,
+from common import (BASE_DIR, M_PER_DEG_LAT, find_pbf, load_boundary,
                     update_summary, write_json)
 
 # Through-traffic road classes are downweighted: OSM fragments them into many

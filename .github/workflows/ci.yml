@@ -40,6 +40,8 @@ jobs:
             pipeline/requirements.txt
             backend/requirements.txt
       - run: pip install -r pipeline/requirements.txt -r backend/requirements.txt httpx pytest-asyncio
+      - name: Lint with Ruff
+        run: pip install ruff && ruff check
       - name: Run Python tests with real PostGIS
         run: pytest
         env:
@@ -96,9 +98,22 @@ jobs:
             frontend/test-results
           retention-days: 7
 
+  # Catches broken Dockerfiles and an invalid Caddyfile (strict CSP) before deploy.
+  docker-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build web image
+        run: docker build -f Dockerfile -t manara-web:ci .
+      - name: Validate Caddyfile inside the web image
+        run: docker run --rm manara-web:ci caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - name: Build backend image
+        run: docker build -f backend/Dockerfile -t manara-api:ci .
+
   release-checks:
     name: Release checks
-    needs: [pipeline-tests, frontend, smoke]
+    needs: [pipeline-tests, frontend, smoke, docker-build]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
@@ -106,4 +121,5 @@ jobs:
           PIPELINE: ${{ needs.pipeline-tests.result }}
           FRONTEND: ${{ needs.frontend.result }}
           SMOKE: ${{ needs.smoke.result }}
-        run: test "$PIPELINE/$FRONTEND/$SMOKE" = 'success/success/success'
+          DOCKER: ${{ needs.docker-build.result }}
+        run: test "$PIPELINE/$FRONTEND/$SMOKE/$DOCKER" = 'success/success/success/success'

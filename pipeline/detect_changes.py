@@ -12,7 +12,6 @@ import json
 import math
 import os
 import sys
-import time
 from typing import Any
 
 from change_rules import compute_tag_diff, evaluate_change_flags

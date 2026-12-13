@@ -42,7 +42,7 @@ def check_cached_boundary(output_path, pbf_path):
     if "--force" not in sys.argv:
         pbf_mtime = os.path.getmtime(pbf_path) if os.path.exists(pbf_path) else 0
         if os.path.exists(output_path) and os.path.getmtime(output_path) >= pbf_mtime:
-            print(f"[SKIP] sa_boundary.geojson already exists and is up to date.")
+            print("[SKIP] sa_boundary.geojson already exists and is up to date.")
             return True
 
     return False
