@@ -39,6 +39,7 @@ let showSatelliteAt = null;
 let layer = null;
 let loading = null;
 let footprintsMounted = false;
+let reviewingCandidate = false;
 const byId = new Map(); // id -> { props, lat, lon, marker }
 
 /** Called once the backend has confirmed the viewer may see suggestions. */
@@ -72,7 +73,7 @@ function setVisible(visible) {
 
 function ensureLoaded() {
   if (!loading) {
-    loading = fetch('/api/v1/ai/detections', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    loading = fetch('/api/v1/ai/detections', { signal: AbortSignal.timeout(20000), credentials: 'same-origin', headers: { Accept: 'application/json' } })
       .then(r => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();
@@ -131,7 +132,7 @@ function mountFootprints() {
     map.addStyleLayer({ id: `${FOOTPRINT_SRC}-line`, type: 'line', source: FOOTPRINT_SRC, minzoom: 14,
       paint: { 'line-color': verdictColor(), 'line-width': 2.5 } }, 'places');
     footprintsMounted = true;
-    setFootprintsVisible(Boolean(document.getElementById('ai-toggle')?.checked));
+    setFootprintsVisible(reviewingCandidate || Boolean(document.getElementById('ai-toggle')?.checked));
   });
 }
 
@@ -227,30 +228,46 @@ function renderPopup(root, entry) {
   );
 }
 
+export async function queueDetections() {
+  await ensureLoaded();
+  return [...byId.values()];
+}
+
+export function highlightCandidate(active) {
+  reviewingCandidate = active;
+  setFootprintsVisible(active || !!document.getElementById('ai-toggle')?.checked);
+}
+
+export async function saveVerdict(id, verdict) {
+  const entry = byId.get(id);
+  const res = await fetch(`/api/v1/ai/detections/${encodeURIComponent(entry.props.id)}/review`, {
+    method: 'PUT',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Manara-CSRF': '1' },
+    body: JSON.stringify({ verdict }),
+  });
+  if (res.status === 401) {
+    showToast(t('aiSignIn'), 'error');
+    return false;
+  }
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const tally = await res.json();
+  Object.assign(entry.props, {
+    my_verdict: tally.my_verdict, n_positive: tally.n_positive, n_negative: tally.n_negative, n_unsure: tally.n_unsure,
+  });
+  // Re-colour the pin and outline: the cluster layer reads `cls` when its data is rebuilt.
+  entry.marker.cls = tally.my_verdict;
+  layer.removeLayer(entry.marker);
+  layer.addLayer(entry.marker);
+  refreshFootprints();
+  updateCounts();
+  return true;
+}
+
 async function submitVerdict(entry, verdict, root, button) {
   root.querySelectorAll('.btn-ai-verdict').forEach(b => { b.disabled = true; });
   try {
-    const res = await fetch(`/api/v1/ai/detections/${encodeURIComponent(entry.props.id)}/review`, {
-      method: 'PUT',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Manara-CSRF': '1' },
-      body: JSON.stringify({ verdict }),
-    });
-    if (res.status === 401) {
-      showToast(t('aiSignIn'), 'error');
-      return;
-    }
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const tally = await res.json();
-    Object.assign(entry.props, {
-      my_verdict: tally.my_verdict, n_positive: tally.n_positive, n_negative: tally.n_negative, n_unsure: tally.n_unsure,
-    });
-    // Re-colour the pin and outline: the cluster layer reads `cls` when its data is rebuilt.
-    entry.marker.cls = tally.my_verdict;
-    layer.removeLayer(entry.marker);
-    layer.addLayer(entry.marker);
-    refreshFootprints();
-    updateCounts();
+    if (!await saveVerdict(entry.props.id, verdict)) return;
     renderPopup(root, entry);
     showToast(t('aiSaved'));
     root.querySelector('.btn-ai-next')?.focus();

@@ -4,6 +4,17 @@
 // add the matching entry here.
 import { addStaticTranslations } from './i18n.js';
 addStaticTranslations({
+  "للتنقل": "Navigate",
+  "للمعاينة على الخريطة": "Inspect on map",
+  "تم الإصلاح": "Mark fixed",
+  "تخطي": "Skip",
+  "للعودة للخريطة": "Back to map",
+  "اعتماد (مراجعة)": "Review",
+  "تنبيه للتراجع": "Flag",
+  "سجل OSM": "OSM history",
+  "Osmose القريب": "Nearby Osmose",
+  "حالة حداثة البيانات": "Data freshness",
+  "المسح الميداني الذكي": "Field survey",
   "روابط الموقع": "Site links",
   "إحصاءات المجتمع": "Community stats",
   "عن المشروع": "About",

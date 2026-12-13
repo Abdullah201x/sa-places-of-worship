@@ -4,24 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>حملات التخطيط والتحرير | منارة: خريطة بيوت الله</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎯%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="/icon.svg">
   <link rel="canonical" href="https://manara.saudiosm.org/tasks">
   <meta name="description" content="حملات التخطيط وتنسيق التحرير لمساجد المملكة العربية السعودية في خريطة الشارع المفتوحة: تقسيم المربعات، قفل المهام، والتحقق المتبادل.">
 </head>
 <body data-title-key="tasksTitle">
   <header class="page-header">
-    <nav style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-      <a href="/"><span data-lang="ar">← العودة إلى الخريطة</span><span data-lang="en">← Back to Map</span></a>
-      <a href="/qa"><span data-lang="ar">الجودة</span><span data-lang="en">QA</span></a>
-      <a href="/changes"><span data-lang="ar">التعديلات</span><span data-lang="en">Changes</span></a>
-      <a href="/tasks" style="color: var(--color-primary); font-weight: 700;"><span data-lang="ar">الحملات</span><span data-lang="en">Tasks</span></a>
-      <a href="/tags"><span data-lang="ar">دليل الوسوم</span><span data-lang="en">Tags</span></a>
-      <a href="/community"><span data-lang="ar">المجتمع</span><span data-lang="en">Community</span></a>
-    </nav>
-    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-      <div id="user-auth-widget" class="user-auth-widget"></div>
-      <button type="button" id="btn-toggle-lang" lang="en">English</button>
-    </div>
+    <!-- site-navigation -->
+    <div id="user-auth-widget" class="user-auth-widget"></div>
+    <button type="button" id="btn-toggle-lang" lang="en">English</button>
   </header>
 
   <main class="tasks-container">
@@ -29,7 +20,7 @@
     <section id="sprints-list-view">
       <div class="tasks-hero">
         <h1 data-lang="ar">حملات تحسين وتوثيق المساجد</h1>
-        <h1 data-lang="en">Mosque Mapping Sprints & Task Tracker</h1>
+        <h1 data-lang="en">Mapping sprints</h1>
         <p data-lang="ar">
           نسق جهود المجتمع الجغرافي عبر حملات مركزة ومقسمة إلى مربعات (Tiles)، مع إمكانية القفل، التحرير المباشر في iD و JOSM، والتحقق المتبادل.
         </p>
@@ -141,6 +132,10 @@
         </aside>
       </div>
     </section>
+    <nav class="page-next">
+      <a href="/"><span data-lang="ar">استكشف الخريطة</span><span data-lang="en">Explore the map</span></a>
+      <a href="/review"><span data-lang="ar">ابدأ المراجعة</span><span data-lang="en">Start reviewing</span> ↗</a>
+    </nav>
   </main>
 
   <!-- Invalidation Reason Modal -->

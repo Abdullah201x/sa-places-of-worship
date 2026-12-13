@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 230" fill="none">
+  <defs>
+    <pattern id="mesh" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0h24" stroke="#9bf2ca" stroke-opacity=".16"/></pattern>
+    <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".52" stop-color="white"/></linearGradient>
+    <mask id="veil"><path fill="url(#fade)" d="M0 0h420v230H0z"/></mask>
+    <path id="ridge" d="M-10 60C80 120 60 5 160 25S260 155 330 92 385-30 465 8"/>
+    <g id="ridge-set" stroke="#80dfb9" stroke-opacity=".38">
+      <use href="#ridge"/><use href="#ridge" y="8"/><use href="#ridge" y="16"/><use href="#ridge" y="24"/><use href="#ridge" y="32"/><use href="#ridge" y="40"/>
+    </g>
+  </defs>
+  <g mask="url(#veil)">
+    <path fill="url(#mesh)" d="M0 0h420v230H0z"/>
+    <use href="#ridge-set" y="-40"/><use href="#ridge-set" y="8"/><use href="#ridge-set" y="56"/><use href="#ridge-set" y="104"/><use href="#ridge-set" y="152"/><use href="#ridge-set" y="200"/>
+    <path d="m80 175 108-53 60 13 111-80 61 17M219 0l-31 122 20 108" stroke="#ffe0a3" stroke-opacity=".8" stroke-dasharray="4 4"/>
+    <g fill="#efc084"><circle cx="188" cy="122" r="4"/><circle cx="359" cy="55" r="4"/></g>
+    <g transform="translate(290 105)" stroke="#9be7c0">
+      <circle r="58" stroke-opacity=".6"/><circle r="46" stroke-dasharray="2 4"/><circle r="33" fill="#103d33"/>
+      <path d="M-69 0h20M49 0h20M0-69v20M0 49v20"/>
+      <path fill="#efc084" stroke="none" d="M0 21c-6-9-15-17-15-25a15 15 0 0 1 30 0c0 8-9 16-15 25Z"/>
+      <circle cy="-4" r="6" fill="#103d33" stroke="none"/>
+    </g>
+  </g>
+</svg>

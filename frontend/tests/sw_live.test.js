@@ -15,7 +15,7 @@ function loadSw() {
 
 async function dispatch(fetchHandler, url) {
   let pending;
-  fetchHandler({ request: { url, headers: { get: () => null } }, respondWith: p => { pending = p; } });
+  fetchHandler({ request: { url, method: 'GET', headers: { get: () => null } }, respondWith: p => { pending = p; } });
   await pending;
   await new Promise(r => setTimeout(r, 0));
 }
@@ -26,6 +26,13 @@ describe('service worker', () => {
     await dispatch(fetchHandler, 'https://manara.saudiosm.org/api/v1/places/live?since=2026-11-25T00:00:00Z');
     expect(put).not.toHaveBeenCalled();
   });
+
+  it.each(['/api/v1/me', '/api/v1/ai/detections', '/data/suggested_mosques_sa.geojson?v=1'])(
+    'does not keep restricted review data in the offline cache (%s)', async path => {
+      const { fetchHandler, put } = loadSw();
+      await dispatch(fetchHandler, 'https://manara.saudiosm.org' + path);
+      expect(put).not.toHaveBeenCalled();
+    });
 
   it('still caches other API responses (sanity check of the harness)', async () => {
     const { fetchHandler, put } = loadSw();

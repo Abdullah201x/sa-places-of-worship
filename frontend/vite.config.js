@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { siteNavigation } from './navigation.js';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import idSchemaPlugin from './id-schema-plugin.js';
 
@@ -104,7 +105,7 @@ function serveData(req, res, next) {
 
 // Clean URLs for the content pages, as Caddy's try_files does in production.
 const PAGES = new Set(['/about', '/privacy', '/community', '/tags', '/guides', '/start', '/tasks', '/data', '/mapgl']);
-const WORKSPACES = new Set(['/qa', '/changes']);
+const WORKSPACES = new Set(['/qa', '/changes', '/review']);
 function cleanUrls(req, res, next) {
   const [pathname, query] = req.url.split('?');
   if (PAGES.has(pathname)) {
@@ -125,7 +126,7 @@ const dataPlugin = {
 // https://localhost:8000/ (the redirect URI registered for local testing).
 export default defineConfig({
   appType: 'mpa',
-  plugins: [basicSsl(), dataPlugin, idSchemaPlugin()],
+  plugins: [basicSsl(), siteNavigation, dataPlugin, idSchemaPlugin()],
   server: {
     port: 8000,
     strictPort: true,

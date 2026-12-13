@@ -112,20 +112,20 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: rgba(0, 242, 254, 0.15);
+  background: rgba(147, 230, 193, 0.15);
   border: 1px solid var(--color-primary);
   box-shadow: 0 0 10px var(--color-primary);
   transition: all 0.3s ease;
 }
 
 .custom-marker.muslim {
-  background: rgba(0, 255, 135, 0.15);
+  background: rgba(117, 223, 178, 0.15);
   border-color: var(--color-accent);
   box-shadow: 0 0 10px var(--color-accent);
 }
 
 .custom-marker.christian {
-  background: rgba(79, 172, 254, 0.15);
+  background: rgba(136, 201, 222, 0.15);
   border-color: var(--color-secondary);
   box-shadow: 0 0 10px var(--color-secondary);
 }
@@ -160,7 +160,7 @@
   height: 22px;
   border-radius: 50% 50% 50% 4px;
   background: rgba(255, 176, 58, 0.9);
-  border: 1px solid #ffb03a;
+  border: 1px solid #f7c480;
   box-shadow: 0 0 8px rgba(255, 176, 58, 0.6);
   font-size: 12px;
   line-height: 1;
@@ -205,12 +205,12 @@
 /* Custom Marker - Data Quality Warning Dot */
 .custom-marker.improve {
   background: rgba(255, 176, 58, 0.15);
-  border-color: #ffb03a;
-  box-shadow: 0 0 10px #ffb03a;
+  border-color: #f7c480;
+  box-shadow: 0 0 10px #f7c480;
 }
 
 .custom-marker.improve .custom-marker-inner {
-  background: #ffb03a;
+  background: #f7c480;
 }
 
 /* Quality Issues Warnings Card */
@@ -225,7 +225,7 @@
 .quality-issues-title {
   font-size: 13px;
   font-weight: 700;
-  color: #ff453a;
+  color: #ff9385;
   margin-bottom: 8px;
   display: flex;
   align-items: center;
@@ -251,7 +251,7 @@
   content: '•';
   position: absolute;
   inset-inline-start: 0;
-  color: #ff453a;
+  color: #ff9385;
   font-weight: bold;
 }
 
@@ -298,48 +298,48 @@
 }
 
 .mapper-btn:hover {
-  background: rgba(0, 242, 254, 0.1);
+  background: rgba(147, 230, 193, 0.1);
   border-color: var(--color-primary);
   color: var(--color-primary);
-  box-shadow: 0 0 10px rgba(0, 242, 254, 0.1);
+  box-shadow: 0 0 10px rgba(147, 230, 193, 0.1);
 }
 
 .mapper-btn.id-editor {
-  background: rgba(79, 172, 254, 0.08);
-  border-color: rgba(79, 172, 254, 0.2);
+  background: rgba(136, 201, 222, 0.08);
+  border-color: rgba(136, 201, 222, 0.2);
 }
 
 .mapper-btn.id-editor:hover {
-  background: rgba(79, 172, 254, 0.15);
+  background: rgba(136, 201, 222, 0.15);
   border-color: var(--color-secondary);
   color: #fff;
-  box-shadow: 0 0 10px rgba(79, 172, 254, 0.2);
+  box-shadow: 0 0 10px rgba(136, 201, 222, 0.2);
 }
 
 .mapper-btn.josm-editor {
-  background: rgba(0, 255, 135, 0.08);
-  border-color: rgba(0, 255, 135, 0.2);
+  background: rgba(117, 223, 178, 0.08);
+  border-color: rgba(117, 223, 178, 0.2);
 }
 
 .mapper-btn.josm-editor:hover {
-  background: rgba(0, 255, 135, 0.15);
+  background: rgba(117, 223, 178, 0.15);
   border-color: var(--color-accent);
   color: #fff;
-  box-shadow: 0 0 10px rgba(0, 255, 135, 0.2);
+  box-shadow: 0 0 10px rgba(117, 223, 178, 0.2);
 }
 
 .mapper-btn.direct-editor {
-  background: linear-gradient(135deg, rgba(0, 255, 135, 0.15), rgba(0, 242, 254, 0.12));
-  border-color: rgba(0, 255, 135, 0.45);
-  color: #00ff87;
+  background: linear-gradient(135deg, rgba(117, 223, 178, 0.15), rgba(147, 230, 193, 0.12));
+  border-color: rgba(117, 223, 178, 0.45);
+  color: #75dfb2;
   font-weight: 700;
 }
 
 .mapper-btn.direct-editor:hover {
-  background: linear-gradient(135deg, rgba(0, 255, 135, 0.28), rgba(0, 242, 254, 0.22));
-  border-color: #00ff87;
+  background: linear-gradient(135deg, rgba(117, 223, 178, 0.28), rgba(147, 230, 193, 0.22));
+  border-color: #75dfb2;
   color: #ffffff;
-  box-shadow: 0 0 14px rgba(0, 255, 135, 0.35);
+  box-shadow: 0 0 14px rgba(117, 223, 178, 0.35);
   transform: translateY(-1px);
 }
 
@@ -403,7 +403,7 @@
   -webkit-backdrop-filter: blur(14px) !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
   border-radius: 14px !important;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 20px rgba(0, 242, 254, 0.08) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 20px rgba(147, 230, 193, 0.08) !important;
   color: #f1f5f9 !important;
   padding: 4px !important;
 }
@@ -569,15 +569,15 @@
 }
 
 .btn-sug-satellite {
-  background: rgba(0, 242, 254, 0.12);
-  border-color: rgba(0, 242, 254, 0.35);
-  color: #4facfe;
+  background: rgba(147, 230, 193, 0.12);
+  border-color: rgba(147, 230, 193, 0.35);
+  color: #88c9de;
   grid-column: span 2;
 }
 
 .btn-sug-satellite:hover {
-  background: rgba(0, 242, 254, 0.22);
-  border-color: #00f2fe;
+  background: rgba(147, 230, 193, 0.22);
+  border-color: #93e6c1;
   color: #ffffff;
   transform: translateY(-1px);
 }
@@ -619,19 +619,19 @@
 }
 
 .btn-sug-direct {
-  background: linear-gradient(135deg, rgba(0, 255, 135, 0.18), rgba(0, 242, 254, 0.12));
-  border-color: rgba(0, 255, 135, 0.5);
-  color: #00ff87;
+  background: linear-gradient(135deg, rgba(117, 223, 178, 0.18), rgba(147, 230, 193, 0.12));
+  border-color: rgba(117, 223, 178, 0.5);
+  color: #75dfb2;
   grid-column: span 2;
   font-weight: 700;
 }
 
 .btn-sug-direct:hover {
-  background: linear-gradient(135deg, rgba(0, 255, 135, 0.3), rgba(0, 242, 254, 0.22));
-  border-color: #00ff87;
+  background: linear-gradient(135deg, rgba(117, 223, 178, 0.3), rgba(147, 230, 193, 0.22));
+  border-color: #75dfb2;
   color: #ffffff;
   transform: translateY(-1px);
-  box-shadow: 0 0 12px rgba(0, 255, 135, 0.35);
+  box-shadow: 0 0 12px rgba(117, 223, 178, 0.35);
 }
 
 
@@ -692,7 +692,7 @@
 #review-nav-counter {
   font-size: 12px;
   font-weight: 700;
-  color: #ffb03a;
+  color: #f7c480;
 }
 
 .review-today {
@@ -706,14 +706,14 @@
   border-radius: 8px;
   width: 32px;
   height: 28px;
-  color: #ffb03a;
+  color: #f7c480;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .review-nav-btn:hover {
   background: rgba(255, 176, 58, 0.12);
-  border-color: #ffb03a;
+  border-color: #f7c480;
 }
 
 [dir="ltr"] .review-nav-btn {
@@ -737,7 +737,7 @@
 }
 
 .review-option input {
-  accent-color: #ffb03a;
+  accent-color: #f7c480;
 }
 
 /* Fixed / skip marks in the details card */
@@ -769,7 +769,7 @@
 }
 
 .review-action-btn.fixed {
-  border-color: rgba(0, 255, 135, 0.35);
+  border-color: rgba(117, 223, 178, 0.35);
   color: var(--color-accent);
 }
 
@@ -789,8 +789,8 @@
 }
 
 .export-btn {
-  background: rgba(79, 172, 254, 0.06);
-  border: 1px solid rgba(79, 172, 254, 0.25);
+  background: rgba(136, 201, 222, 0.06);
+  border: 1px solid rgba(136, 201, 222, 0.25);
   border-radius: 8px;
   padding: 7px 8px;
   font-family: var(--font-body);
@@ -801,7 +801,7 @@
 }
 
 .export-btn:hover {
-  background: rgba(79, 172, 254, 0.14);
+  background: rgba(136, 201, 222, 0.14);
   border-color: var(--color-secondary);
 }
 
@@ -874,8 +874,8 @@
 #details-guest-tools-notice {
   margin-top: 16px;
   margin-bottom: 0;
-  background: rgba(0, 242, 254, 0.04);
-  border-color: rgba(0, 242, 254, 0.15);
+  background: rgba(147, 230, 193, 0.04);
+  border-color: rgba(147, 230, 193, 0.15);
   color: #c4f7ff;
 }
 
@@ -956,14 +956,14 @@
 
 .coords-box--accent {
   background: rgba(0, 0, 0, 0.25);
-  border-color: rgba(0, 242, 254, 0.2);
+  border-color: rgba(147, 230, 193, 0.2);
   padding: 10px 14px;
   gap: 4px;
 }
 
 .coords-hint {
   font-size: 10.5px;
-  color: #00ff87;
+  color: #75dfb2;
 }
 
 /* Coordinates are LTR data in both languages. */
@@ -1021,7 +1021,7 @@
 }
 
 #btn-submit-add-mosque {
-  background: linear-gradient(135deg, #00ff87, #60efff);
+  background: linear-gradient(135deg, #75dfb2, #60efff);
   color: #071714;
   font-weight: 700;
 }
@@ -1083,7 +1083,7 @@
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 14px;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 20px rgba(0, 242, 254, 0.08);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 20px rgba(147, 230, 193, 0.08);
   color: #f1f5f9;
   padding: 8px;
 }
@@ -1110,7 +1110,7 @@
 
 #map .custom-context-popup .maplibregl-popup-content {
   background: rgba(13, 17, 23, 0.95);
-  border: 1px solid rgba(0, 242, 254, 0.3);
+  border: 1px solid rgba(147, 230, 193, 0.3);
   border-radius: 12px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
   padding: 4px;
@@ -1136,7 +1136,7 @@
 
 .duplicate-inspector-card {
   background: rgba(22, 27, 34, 0.85);
-  border: 1px solid rgba(0, 242, 254, 0.25);
+  border: 1px solid rgba(147, 230, 193, 0.25);
   border-radius: 12px;
   padding: 12px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
@@ -1155,8 +1155,8 @@
 .dup-loading-spinner {
   width: 14px;
   height: 14px;
-  border: 2px solid rgba(0, 242, 254, 0.2);
-  border-top-color: var(--color-primary, #00f2fe);
+  border: 2px solid rgba(147, 230, 193, 0.2);
+  border-top-color: var(--color-primary, #93e6c1);
   border-radius: 50%;
   animation: dup-spin 0.8s linear infinite;
 }
@@ -1176,7 +1176,7 @@
   margin: 0;
   font-size: 12.5px;
   font-weight: 700;
-  color: #00f2fe;
+  color: #93e6c1;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1236,8 +1236,8 @@
 }
 
 .dup-diagnosis-banner.guidance {
-  background: rgba(0, 242, 254, 0.08);
-  border: 1px solid rgba(0, 242, 254, 0.3);
+  background: rgba(147, 230, 193, 0.08);
+  border: 1px solid rgba(147, 230, 193, 0.3);
   color: #a5f3fc;
 }
 
@@ -1280,7 +1280,7 @@
 }
 
 .dup-meta-title a {
-  color: var(--color-primary, #00f2fe);
+  color: var(--color-primary, #93e6c1);
   text-decoration: none;
   font-size: 11px;
 }
@@ -1291,7 +1291,7 @@
 }
 
 .dup-meta-info.gone {
-  color: #ff453a;
+  color: #ff9385;
   font-weight: 600;
 }
 
@@ -1347,7 +1347,7 @@
 }
 
 .dup-diff-row.node-only {
-  background: rgba(0, 255, 135, 0.05);
+  background: rgba(117, 223, 178, 0.05);
 }
 
 .dup-col-key {
@@ -1372,18 +1372,18 @@
 }
 
 .dup-diff-badge.conflict {
-  color: #ffb03a;
+  color: #f7c480;
   background: rgba(255, 176, 58, 0.2);
 }
 
 .dup-diff-badge.node-only {
-  color: #00ff87;
-  background: rgba(0, 255, 135, 0.15);
+  color: #75dfb2;
+  background: rgba(117, 223, 178, 0.15);
 }
 
 .dup-diff-badge.way-only {
-  color: #4facfe;
-  background: rgba(79, 172, 254, 0.15);
+  color: #88c9de;
+  background: rgba(136, 201, 222, 0.15);
 }
 
 .dup-col-val.empty {
@@ -1418,15 +1418,15 @@
 }
 
 .dup-action-btn.josm {
-  background: rgba(0, 255, 135, 0.1);
-  border-color: rgba(0, 255, 135, 0.3);
-  color: #00ff87;
+  background: rgba(117, 223, 178, 0.1);
+  border-color: rgba(117, 223, 178, 0.3);
+  color: #75dfb2;
 }
 
 .dup-action-btn.josm:hover {
-  background: rgba(0, 255, 135, 0.2);
-  border-color: #00ff87;
-  box-shadow: 0 0 10px rgba(0, 255, 135, 0.2);
+  background: rgba(117, 223, 178, 0.2);
+  border-color: #75dfb2;
+  box-shadow: 0 0 10px rgba(117, 223, 178, 0.2);
 }
 
 .dup-action-btn.resolve {

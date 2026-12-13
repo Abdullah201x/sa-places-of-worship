@@ -68,7 +68,7 @@ export async function loadManifest() {
     renderFilesTable();
     renderOverpassPresets(manifestData.overpass_presets || []);
   } catch (err) {
-    tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--color-danger); padding: 24px;">فشل في تحميل بيانات الفهرس (manifest.json)</td></tr>`;
+    tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--color-danger); padding: 24px;"><span data-lang="ar">تعذّر تحميل فهرس الملفات</span><span data-lang="en">Could not load the file index</span></td></tr>`;
   }
 }
 
@@ -86,7 +86,7 @@ function renderFilesTable() {
   const files = filterManifestFiles(manifestData.files || [], activeFilters);
 
   if (!files.length) {
-    tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--color-text-muted); padding: 32px;">لا توجد ملفات مطابقة للبحث</td></tr>`;
+    tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--color-text-muted); padding: 32px;"><span data-lang="ar">لا توجد ملفات مطابقة للبحث</span><span data-lang="en">No matching files</span></td></tr>`;
     return;
   }
 

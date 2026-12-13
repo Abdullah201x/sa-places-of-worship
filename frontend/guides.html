@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>أدلة التحرير ورسم المساجد | منارة: خريطة بيوت الله</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📖%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="/icon.svg">
   <link rel="canonical" href="https://manara.saudiosm.org/guides">
   <meta name="description" content="أدلة وإرشادات رسم المساجد وبيوت الله في خريطة الشارع المفتوحة بالمملكة العربية السعودية: معايير الأسماء والترجمة الصوتية، رسم حدود المباني، وإعداد JOSM.">
   <link rel="stylesheet" href="./src/styles/page.css">
@@ -12,20 +12,14 @@
 </head>
 <body data-title-key="guidesTitle">
   <header class="page-header">
-    <nav style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-      <a href="/"><span data-lang="ar">← العودة إلى الخريطة</span><span data-lang="en">← Back to Map</span></a>
-      <a href="/start"><span data-lang="ar">ابدأ هنا (مسار المبتدئين)</span><span data-lang="en">Start Here</span></a>
-      <a href="/tags"><span data-lang="ar">دليل الوسوم</span><span data-lang="en">Tags</span></a>
-      <a href="/qa"><span data-lang="ar">الجودة</span><span data-lang="en">QA</span></a>
-      <a href="/community"><span data-lang="ar">المجتمع</span><span data-lang="en">Community</span></a>
-    </nav>
+    <!-- site-navigation -->
     <button type="button" id="btn-toggle-lang" lang="en">English</button>
   </header>
 
   <main class="guides-container">
     <div class="guides-hero">
       <h1 data-lang="ar">أدلة وإرشادات رسم المساجد</h1>
-      <h1 data-lang="en">Mosque Mapping & Documentation Guides</h1>
+      <h1 data-lang="en">Mapping guides</h1>
       <p data-lang="ar">
         دليل شامل للمساهمين في خريطة الشارع المفتوحة بالمملكة: قواعد الأسماء، التمييز بين المباني والنقاط، إعداد المحررات، وآداب التعاون.
       </p>
@@ -34,12 +28,18 @@
       </p>
     </div>
 
+    <nav class="guide-index">
+      <a href="#names-and-transliteration"><span data-lang="ar">التسمية</span><span data-lang="en">Naming</span></a>
+      <a href="#outlines-vs-nodes"><span data-lang="ar">حدود المباني</span><span data-lang="en">Building outlines</span></a>
+      <a href="#josm-setup">JOSM</a>
+      <a href="#review-etiquette"><span data-lang="ar">آداب المراجعة</span><span data-lang="en">Review etiquette</span></a>
+    </nav>
     <div class="guides-list">
       <!-- Guide 1: Naming & Transliteration -->
       <article class="guide-article" id="names-and-transliteration">
         <div class="guide-header">
           <div class="guide-title-group">
-            <span class="guide-icon">🔤</span>
+            <span class="guide-icon">01</span>
             <h2 class="guide-title">
               <span data-lang="ar">دليل تسمية المساجد والترجمة الصوتية</span>
               <span data-lang="en">Mosque Naming & Transliteration Guide</span>
@@ -97,7 +97,7 @@
       <article class="guide-article" id="outlines-vs-nodes">
         <div class="guide-header">
           <div class="guide-title-group">
-            <span class="guide-icon">📐</span>
+            <span class="guide-icon">02</span>
             <h2 class="guide-title">
               <span data-lang="ar">رسم حدود المباني مقابل النقاط</span>
               <span data-lang="en">Building Outlines vs POI Nodes</span>
@@ -139,7 +139,7 @@
       <article class="guide-article" id="josm-setup">
         <div class="guide-header">
           <div class="guide-title-group">
-            <span class="guide-icon">⚡</span>
+            <span class="guide-icon">03</span>
             <h2 class="guide-title">
               <span data-lang="ar">إعداد التحكم عن بُعد في JOSM</span>
               <span data-lang="en">JOSM Remote Control Setup</span>
@@ -182,7 +182,7 @@
       <article class="guide-article" id="review-etiquette">
         <div class="guide-header">
           <div class="guide-title-group">
-            <span class="guide-icon">🤝</span>
+            <span class="guide-icon">04</span>
             <h2 class="guide-title">
               <span data-lang="ar">آداب مراجعة التعديلات والتواصل</span>
               <span data-lang="en">Review Etiquette & Collaboration</span>
@@ -213,6 +213,10 @@
         </div>
       </article>
     </div>
+    <nav class="page-next">
+      <a href="/"><span data-lang="ar">استكشف الخريطة</span><span data-lang="en">Explore the map</span></a>
+      <a href="/review"><span data-lang="ar">ابدأ المراجعة</span><span data-lang="en">Start reviewing</span> ↗</a>
+    </nav>
   </main>
 
   <script type="module" src="/src/guides.js"></script>

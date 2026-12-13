@@ -1,34 +1,14 @@
 /* ==========================================================================
    Manara - Glassmorphism Sidebar & Navigation
    ========================================================================== */
-/* Glassmorphism Sidebar */
 #sidebar {
   position: absolute;
-  top: 52px; /* below the 40px top bar */
-  right: 20px; /* Positioned on the right for RTL layout */
-  bottom: 20px;
-  width: 420px;
-  background: var(--panel-bg);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--panel-border);
-  border-radius: 20px;
   z-index: 10;
   display: flex;
   flex-direction: column;
-  box-shadow: var(--shadow-lg);
-  padding: 24px;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   overflow-y: auto;
 }
 
-#sidebar:hover {
-  border-color: rgba(0, 242, 254, 0.25);
-  box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.6), 
-              0 0 30px rgba(0, 242, 254, 0.1);
-}
-
-/* Header & Gradient Text */
 header {
   margin-bottom: 24px;
 }
@@ -81,7 +61,7 @@ h1 {
 
 .stat-card:hover {
   background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(0, 242, 254, 0.15);
+  border-color: rgba(147, 230, 193, 0.15);
   transform: translateY(-2px);
 }
 
@@ -190,13 +170,13 @@ h1 {
 }
 
 .chip.active[data-religion="muslim"] {
-  background: rgba(0, 255, 135, 0.15);
+  background: rgba(117, 223, 178, 0.15);
   border-color: var(--color-accent);
   color: var(--color-accent);
 }
 
 .chip.active[data-religion="musalla"] {
-  background: rgba(79, 172, 254, 0.15);
+  background: rgba(136, 201, 222, 0.15);
   border-color: var(--color-secondary);
   color: var(--color-secondary);
 }
@@ -208,13 +188,13 @@ h1 {
 }
 
 .chip.active[data-religion="all"] {
-  background: rgba(0, 242, 254, 0.15);
+  background: rgba(147, 230, 193, 0.15);
   border-color: var(--color-primary);
   color: var(--color-primary);
 }
 
 .chip.active[data-basemap] {
-  background: rgba(0, 242, 254, 0.15);
+  background: rgba(147, 230, 193, 0.15);
   border-color: var(--color-primary);
   color: var(--color-primary);
 }
@@ -291,7 +271,7 @@ h1 {
 }
 
 .mode-btn.active {
-  background: rgba(0, 242, 254, 0.12);
+  background: rgba(147, 230, 193, 0.12);
   border: 1px solid var(--color-primary);
   color: var(--color-primary);
 }
@@ -322,7 +302,7 @@ h1 {
 
 .switch-control-wrapper:hover {
   background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(0, 242, 254, 0.15);
+  border-color: rgba(147, 230, 193, 0.15);
 }
 
 .switch {
@@ -364,7 +344,7 @@ h1 {
 }
 
 .switch input:checked + .slider-switch {
-  background-color: rgba(0, 242, 254, 0.15);
+  background-color: rgba(147, 230, 193, 0.15);
   border-color: var(--color-primary);
 }
 
@@ -413,8 +393,8 @@ h1 {
 
 .user-avatar {
   font-size: 18px;
-  background: rgba(0, 242, 254, 0.08);
-  border: 1px solid rgba(0, 242, 254, 0.2);
+  background: rgba(147, 230, 193, 0.08);
+  border: 1px solid rgba(147, 230, 193, 0.2);
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -497,8 +477,8 @@ h1 {
 
 /* Sidebar Guest Small Login Button */
 .osm-login-btn-small {
-  background: rgba(0, 242, 254, 0.08);
-  border: 1px solid rgba(0, 242, 254, 0.2);
+  background: rgba(147, 230, 193, 0.08);
+  border: 1px solid rgba(147, 230, 193, 0.2);
   border-radius: 8px;
   padding: 6px 12px;
   font-family: var(--font-body);
@@ -510,7 +490,7 @@ h1 {
 }
 
 .osm-login-btn-small:hover {
-  background: rgba(0, 242, 254, 0.18);
+  background: rgba(147, 230, 193, 0.18);
   color: #fff;
 }
 
@@ -544,7 +524,7 @@ h1 {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: rgba(0, 242, 254, 0.1);
+  background: rgba(147, 230, 193, 0.1);
   border: 1px solid var(--color-primary);
   color: var(--color-primary);
   display: flex;
@@ -603,7 +583,7 @@ h1 {
 }
 
 .sidebar-toggle-btn:hover {
-  border-color: rgba(0, 242, 254, 0.25);
+  border-color: rgba(147, 230, 193, 0.25);
   color: var(--color-primary);
 }
 

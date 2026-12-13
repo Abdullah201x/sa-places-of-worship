@@ -1,7 +1,8 @@
 // Manara PWA Service Worker (Field Surveyor Offline Support)
-const CACHE_NAME = 'manara-shell-v2';
+const CACHE_NAME = 'manara-shell-v3';
 const STATIC_ASSETS = [
   '/',
+  '/review',
   '/manifest.webmanifest',
   '/icon.svg',
   '/data',
@@ -37,7 +38,9 @@ self.addEventListener('fetch', (event) => {
 
   // Live mosque delta: always the network, never cached (a stale delta would
   // resurrect deleted mosques or hide new ones; LocalAdds covers offline uploaders).
-  if (url.pathname === '/api/v1/places/live') {
+  if (event.request.method !== 'GET' || url.pathname === '/api/v1/places/live' ||
+      url.pathname === '/api/v1/me' || url.pathname.startsWith('/api/v1/ai/') ||
+      url.pathname.startsWith('/data/suggested_mosques_sa.')) {
     event.respondWith(fetch(event.request));
     return;
   }

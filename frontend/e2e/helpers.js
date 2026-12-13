@@ -47,7 +47,9 @@ export async function open(page, path, { settle = 1000 } = {}) {
   await page.goto(path, { waitUntil: 'domcontentloaded' });
   const overlay = page.locator('#loading-overlay');
   if (await overlay.count() > 0) {
-    await expect(overlay).toHaveClass(/hidden/, { timeout: 15_000 });
+    // SwiftShader can delay DOM polling while the first full-data desktop map renders.
+    await expect(overlay).toHaveClass(/\b(?:hidden|error)\b/, { timeout: 60_000 });
+    expect(await overlay.getAttribute('class'), await overlay.innerText()).toMatch(/\bhidden\b/);
   }
   await page.waitForTimeout(settle);
 }

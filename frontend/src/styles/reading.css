@@ -1,0 +1,104 @@
+/* The same atlas masthead frames the directory, guides and community tools. */
+body > main[class] {
+  max-width: 1180px;
+  padding: clamp(18px, 3vw, 38px) clamp(16px, 3vw, 32px) 56px;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+body > main:is(.about-container,.privacy-container,.start-container) { max-width: 900px; }
+main :is(.reading-hero,.community-hero,.tasks-hero,.start-hero,.guides-hero,.data-hero,.tag-hero) {
+  margin: 0 0 28px;
+  padding: clamp(24px, 3.4vw, 48px);
+  padding-inline-end: 29%;
+  position: relative;
+  isolation: isolate;
+  border-radius: 17px;
+  border: 1px solid #35584f;
+  background: #12352f;
+  overflow: hidden;
+  text-align: start;
+  max-width: none;
+}
+main :is(.reading-hero,.community-hero,.tasks-hero,.start-hero,.guides-hero,.data-hero,.tag-hero)::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('/atlas.svg') right center / auto 105% no-repeat;
+}
+[dir=rtl] main :is(.reading-hero,.community-hero,.tasks-hero,.start-hero,.guides-hero,.data-hero,.tag-hero)::before { transform: scaleX(-1); }
+body > main[class] h1 {
+  font-size: clamp(27px, 3vw, 40px);
+  line-height: 1.25;
+  font-weight: 760;
+  margin: 0;
+  text-wrap: balance;
+}
+body main :is(.community-hero,.tasks-hero,.start-hero,.guides-hero,.data-hero,.tag-hero) p {
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #c2d9cd;
+  max-width: 68ch;
+}
+main .community-meta-bar { margin-top: 16px; }
+main .community-section { margin-top: 36px; }
+main .section-heading h2 { font-size: 22px; }
+main .kpi-grid { gap: 12px; grid-template-columns: repeat(auto-fit,minmax(min(205px,100%),1fr)); }
+main .kpi-card { border-radius: 10px; }
+main .kpi-value { font-variant-numeric: tabular-nums; }
+main .issues-breakdown-grid, main .community-split-grid { grid-template-columns: repeat(auto-fit,minmax(min(340px,100%),1fr)); }
+main .data-license-banner { flex-wrap: wrap; margin-bottom: 20px; }
+main .data-license-banner > div { flex-wrap: wrap; }
+main .data-filter-group { max-width: 100%; }
+main .data-search-input, main .data-filter-select, main .search-input-wrapper { min-width: 0; max-width: 100%; }
+main .sprints-grid { grid-template-columns: repeat(auto-fill,minmax(min(340px,100%),1fr)); }
+main .start-step-card { box-shadow: none; }
+main .tags-grid { max-width: none; padding: 0; }
+main .ribbon-val { font-family: var(--font-body); font-size: 28px; line-height: 1.25; }
+main .tag-stats-ribbon { margin-bottom: 18px; }
+main .guide-icon { color: var(--color-warn); font: 16px var(--font-mono); }
+main .guide-header { flex-wrap: wrap; }
+main .guide-article { scroll-margin-block-start: 24px; }
+main .guide-article:target { border-color: var(--color-primary); }
+.guide-index { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.guide-index a, .page-next a {
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  text-decoration: none;
+  padding: 8px 15px;
+  color: var(--color-text);
+  background: var(--panel-bg);
+  font-weight: 650;
+  font-size: 14px;
+}
+.guide-index a:hover, .page-next a:hover { border-color: var(--color-primary); }
+.page-next { border-top: 1px solid var(--panel-border); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 24px; margin-top: 36px; }
+.page-next a:last-child { background: var(--color-primary); color: #10352c; }
+main:is(.privacy-container,.about-container) article { font-size: 17px; line-height: 1.9; }
+main:is(.privacy-container,.about-container) h2 { font-size: 23px; border-top: 1px solid var(--panel-border); padding-top: 24px; }
+main :is(p,li) { color: #c2d1cd; }
+main :is(ul,ol) { padding-inline-start: 24px; }
+@media (min-width: 920px) {
+  .guides-container { display: grid; grid-template-columns: 210px minmax(0,1fr); column-gap: 24px; }
+  .guides-hero, .guides-container .page-next { grid-column: 1 / -1; }
+  .guide-index { flex-direction: column; position: sticky; top: 24px; align-self: start; }
+}
+@media (max-width: 840px) {
+  main :is(.reading-hero,.community-hero,.tasks-hero,.start-hero,.guides-hero,.data-hero,.tag-hero) { padding: 23px; }
+  main :is(.reading-hero,.community-hero,.tasks-hero,.start-hero,.guides-hero,.data-hero,.tag-hero)::before { opacity: .18; }
+  main .tag-stats-ribbon { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  main .ribbon-card { padding: 9px; }
+  main .ribbon-val { font-size: 19px; }
+  main .ribbon-label { font-size: 12px; }
+  main .guide-article, main .start-step-card { padding: 16px; }
+  main .page-next a { padding-inline: 10px; }
+  main .data-search-input { width: 100%; }
+}
+
+main .guide-icon, main .community-btn { white-space: nowrap; flex: none; }
+main .community-error { flex-wrap: wrap; }
+main .community-error p { flex: 1 1 220px; }
+main .sprint-notice { grid-column: 1 / -1; padding: 22px; border: 1px solid var(--panel-border); border-radius: 12px; color: var(--color-text-muted); }
+.sprint-notice button { background: transparent; cursor: pointer; color: var(--color-primary); border: 0; font-size: inherit; margin-inline-start: 8px; text-decoration: underline; }

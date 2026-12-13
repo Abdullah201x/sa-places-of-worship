@@ -4,20 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>عن المشروع | منارة: خارطة أماكن العبادة</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🕌%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="/icon.svg">
   <link rel="canonical" href="https://manara.saudiosm.org/about">
   <meta name="description" content="منارة: خارطة مفتوحة لأماكن العبادة في المملكة العربية السعودية مبنية على بيانات OpenStreetMap، مع تحليل فجوات التغطية وأدوات لتحسين البيانات.">
   <link rel="stylesheet" href="./src/styles/page.css">
 </head>
 <body data-title-key="aboutTitle">
   <header class="page-header">
-    <a href="/"><span data-lang="ar">→ العودة إلى الخارطة</span><span data-lang="en">← Back to the map</span></a>
+    <!-- site-navigation -->
     <button type="button" id="btn-toggle-lang" lang="en">English</button>
   </header>
 
-  <main>
+  <main class="about-container">
     <article data-lang="ar">
-      <h1>عن منارة</h1>
+      <div class="reading-hero"><h1>عن منارة</h1></div>
       <p>منارة خارطة تفاعلية لأماكن العبادة في المملكة العربية السعودية، مبنية بالكامل على بيانات <a href="https://www.openstreetmap.org">OpenStreetMap</a> المفتوحة. تهدف إلى إظهار توزيع المساجد وكثافتها، وكشف الأحياء المأهولة التي تفتقر إليها، ومساعدة المخططين على إصلاح أخطاء البيانات.</p>
 
       <h2>ماذا تقدم الخارطة؟</h2>
@@ -37,7 +37,7 @@
     </article>
 
     <article data-lang="en" lang="en" dir="ltr">
-      <h1>About Manara</h1>
+      <div class="reading-hero"><h1>About Manara</h1></div>
       <p>Manara is an interactive map of places of worship in Saudi Arabia, built entirely on open <a href="https://www.openstreetmap.org">OpenStreetMap</a> data. It shows where mosques are and how dense they are, highlights inhabited neighbourhoods that lack one, and helps mappers fix data problems.</p>
 
       <h2>What the map offers</h2>
@@ -55,6 +55,10 @@
       <h2>Contributing</h2>
       <p>Log in with your OpenStreetMap account to fix issues from the map or to add field notes. Every edit is uploaded in a changeset under your own name and tagged <code>#sa-worship-map</code>. The source code is on <a href="https://github.com/Abdullah201x/sa-places-of-worship">GitHub</a>; bug reports and ideas are welcome there.</p>
     </article>
+    <nav class="page-next">
+      <a href="/"><span data-lang="ar">استكشف الخريطة</span><span data-lang="en">Explore the map</span></a>
+      <a href="/review"><span data-lang="ar">ابدأ المراجعة</span><span data-lang="en">Start reviewing</span> ↗</a>
+    </nav>
   </main>
 
   <footer class="page-footer">

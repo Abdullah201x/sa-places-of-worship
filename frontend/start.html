@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ابدأ هنا: مسار المبتدئين | منارة: خريطة بيوت الله</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🚀%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="/icon.svg">
   <link rel="canonical" href="https://manara.saudiosm.org/start">
   <meta name="description" content="مسار المبتدئين للمساهمين الجدد في خريطة الشارع المفتوحة بالمملكة: سجل دخولك، أصلح اسماً مقترحاً لمسجد، وتعرف على قواعد التوسيم في 3 خطوات بسيطة.">
   <link rel="stylesheet" href="./src/styles/page.css">
@@ -12,20 +12,14 @@
 </head>
 <body data-title-key="startTitle">
   <header class="page-header">
-    <nav style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-      <a href="/"><span data-lang="ar">← العودة إلى الخريطة</span><span data-lang="en">← Back to Map</span></a>
-      <a href="/guides"><span data-lang="ar">الأدلة والإرشادات</span><span data-lang="en">Guides</span></a>
-      <a href="/tags"><span data-lang="ar">دليل الوسوم</span><span data-lang="en">Tags</span></a>
-      <a href="/qa"><span data-lang="ar">الجودة</span><span data-lang="en">QA</span></a>
-      <a href="/community"><span data-lang="ar">المجتمع</span><span data-lang="en">Community</span></a>
-    </nav>
+    <!-- site-navigation -->
     <button type="button" id="btn-toggle-lang" lang="en">English</button>
   </header>
 
   <main class="start-container">
     <div class="start-hero">
       <h1 data-lang="ar">مسار المساهمين الجدد في 3 خطوات</h1>
-      <h1 data-lang="en">New Contributor Path in 3 Steps</h1>
+      <h1 data-lang="en">Your first map edit</h1>
       <p data-lang="ar">
         ابدأ رحلتك في تحسين خريطة بيوت الله في المملكة: سجل دخولك، أصلح اسماً إنجليزياً واحداً مع الاقتراح الآلي، وتعرف على قواعد التوسيم.
       </p>
@@ -109,6 +103,10 @@
         </a>
       </div>
     </section>
+    <nav class="page-next">
+      <a href="/"><span data-lang="ar">استكشف الخريطة</span><span data-lang="en">Explore the map</span></a>
+      <a href="/review"><span data-lang="ar">ابدأ المراجعة</span><span data-lang="en">Start reviewing</span> ↗</a>
+    </nav>
   </main>
 
   <script type="module" src="/src/start.js"></script>

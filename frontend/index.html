@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>خارطة الكثافة وفجوات التغطية لأماكن العبادة بالمملكة</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🕌%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="/icon.svg">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#0a0b10">
+  <meta name="theme-color" content="#0c1e1d">
   <link rel="canonical" href="https://manara.saudiosm.org/">
   <meta name="description" content="خارطة تفاعلية لعرض التوزيع الجغرافي ونقاط الكثافة وفجوات التغطية لأماكن العبادة في المملكة العربية السعودية مع إمكانية التعديل عبر OpenStreetMap.">
   <link rel="stylesheet" href="./src/styles/tokens.css">
@@ -15,41 +15,12 @@
 <body>
 
   <div id="app-container">
-    <!-- AppShell Top Bar (40px) -->
+    <!-- Workspace navigation -->
     <header id="app-topbar" class="app-topbar" role="banner">
-      <div class="topbar-start">
-        <a href="/" class="topbar-brand" title="منارة — خارطة أماكن العبادة">
-          <span class="brand-badge">م</span>
-          <span class="brand-title">منارة</span>
-        </a>
-        <nav class="topbar-tabs" aria-label="مساحات العمل">
-          <button type="button" class="topbar-tab active" data-workspace="map" id="tab-workspace-map">
-            <span data-lang="ar">الخريطة</span><span data-lang="en">Map</span>
-          </button>
-          <button type="button" class="topbar-tab" data-workspace="qa" id="tab-workspace-qa">
-            <span data-lang="ar">الجودة</span><span data-lang="en">QA</span>
-          </button>
-          <button type="button" class="topbar-tab" data-workspace="changes" id="tab-workspace-changes">
-            <span data-lang="ar">التغييرات</span><span data-lang="en">Changes</span>
-          </button>
-          <a href="/tasks" class="topbar-tab">
-            <span data-lang="ar">الحملات</span><span data-lang="en">Tasks</span>
-          </a>
-          <a href="/tags" class="topbar-tab">
-            <span data-lang="ar">دليل الوسوم</span><span data-lang="en">Tags</span>
-          </a>
-          <a href="/data" class="topbar-tab">
-            <span data-lang="ar">البيانات</span><span data-lang="en">Data</span>
-          </a>
-          <a href="/community" class="topbar-tab">
-            <span data-lang="ar">المجتمع</span><span data-lang="en">Community</span>
-          </a>
-        </nav>
-      </div>
-
+      <!-- site-navigation -->
       <div class="topbar-center">
         <button type="button" id="btn-command-palette" class="topbar-search-trigger" title="لوحة الأوامر (Ctrl+K)">
-          <span class="search-trigger-icon">🔍</span>
+          <span class="search-trigger-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></span>
           <span class="search-trigger-text" data-lang="ar">ابحث أو نفّذ أمراً...</span>
           <span class="search-trigger-text" data-lang="en">Search or command...</span>
           <kbd class="search-trigger-kbd">⌘K</kbd>
@@ -69,9 +40,9 @@
             <time id="freshness-data-time" class="freshness-time" datetime="">–</time>
           </div>
         </div>
-        <button type="button" id="topbar-btn-field" class="topbar-btn" title="المسح الميداني الذكي (منارة فيلد)" aria-label="المسح الميداني الذكي">📱</button>
+        <button type="button" id="topbar-btn-field" class="topbar-btn" title="المسح الميداني الذكي (منارة فيلد)" aria-label="المسح الميداني الذكي"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2m-4-8 2 2 4-4"/></svg></button>
         <button type="button" id="topbar-btn-lang" class="topbar-btn" title="English / العربية" lang="en">EN</button>
-        <button type="button" id="topbar-btn-auth" class="topbar-btn user-btn" title="تسجيل الدخول عبر OpenStreetMap">👤</button>
+        <button type="button" id="topbar-btn-auth" class="topbar-btn user-btn" title="تسجيل الدخول عبر OpenStreetMap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
       </div>
     </header>
     
@@ -79,31 +50,30 @@
     <aside id="sidebar">
       <header>
         <div class="title-container">
-          <div class="logo-glow"></div>
-          <h1>خارطة أماكن العبادة</h1>
+          <h1><span data-lang="ar">خريطة أماكن العبادة</span><span data-lang="en">Places of worship</span></h1>
           <div class="header-actions">
             <button type="button" id="btn-edit-history" class="header-action-btn">سجل تعديلاتي</button>
-            <button type="button" id="btn-toggle-lang" class="header-action-btn" lang="en">English</button>
             <button type="button" id="btn-shortcuts" class="header-action-btn" title="اختصارات لوحة المفاتيح (?)" aria-label="اختصارات لوحة المفاتيح">?</button>
           </div>
         </div>
-        <p class="subtitle">عرض تفاعلي للتوزيع الجغرافي ونقاط الكثافة وفجوات التغطية لأماكن العبادة في المملكة العربية السعودية. تم تحليل البيانات خارج نطاق الإنترنت بالاعتماد على قاعدة بيانات OSM للخليج العربي.</p>
+
         <p class="data-updated" id="data-updated" hidden></p>
       </header>
 
-      <!-- User Profile Widget (OSM Auth) -->
-      <div id="user-profile-widget" class="user-profile-card" style="display: none;">
-        <div class="user-avatar" id="user-avatar-lbl">👤</div>
-        <div class="user-info">
-          <span class="user-status-text">مرحباً، <strong id="user-display-name">-</strong></span>
-          <span class="user-role-text">مساهم في OpenStreetMap</span>
+      <!-- Search Section -->
+      <div class="control-group" id="search-section">
+        <h2 class="section-title">البحث عن موقع</h2>
+        <div class="search-wrapper">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="search-input" class="search-input" placeholder="ابحث بالاسم (بالعربية أو الإنجليزية)..." aria-label="البحث عن أماكن العبادة بالاسم">
         </div>
-        <button id="btn-user-settings" class="user-settings-btn" title="إعدادات الحساب والخصوصية" aria-label="إعدادات الحساب والخصوصية" style="background: none; border: none; cursor: pointer; font-size: 16px; padding: 4px; color: var(--color-text-muted);">⚙️</button>
-        <button id="btn-osm-logout" class="osm-logout-btn" title="تسجيل الخروج">تسجيل خروج</button>
       </div>
 
       <!-- Mode Toggle -->
-      <div class="control-group">
+      <div class="control-group map-modes">
         <h2 class="section-title">وضع لوحة التحكم</h2>
         <div class="mode-toggle-container">
           <button class="mode-btn active" id="mode-poi" data-mode="poi">كثافة الأماكن</button>
@@ -123,6 +93,12 @@
           <span class="stat-lbl" id="visible-count-label">في النطاق المرئي</span>
         </div>
       </section>
+
+      <button type="button" id="start-review">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 2 2 4-5m-6 13 2 2 4-5M13 6h8m-8 10h8"/></svg>
+        <span data-lang="ar">ابدأ المراجعة حسب الأولوية</span><span data-lang="en">Start priority review</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </button>
 
       <!-- Review queue: N / P step through the current list -->
       <div id="review-nav-box" class="review-nav-box">
@@ -176,10 +152,10 @@
           </button>
         </div>
         <div class="chips-container" id="basemap-filters" role="group" aria-label="أزرار اختيار خارطة الأساس">
-          <button class="chip active" data-basemap="dark">داكن (Dark)</button>
-          <button class="chip" data-basemap="satellite">أقمار صناعية (Esri)</button>
-          <button class="chip" data-basemap="light">فاتح (Light)</button>
-          <button class="chip" data-basemap="streets">شوارع (Streets)</button>
+          <button class="chip active" data-basemap="dark"><span data-lang="ar">داكن</span><span data-lang="en">Dark</span></button>
+          <button class="chip" data-basemap="satellite"><span data-lang="ar">فضائي</span><span data-lang="en">Satellite</span></button>
+          <button class="chip" data-basemap="light"><span data-lang="ar">فاتح</span><span data-lang="en">Light</span></button>
+          <button class="chip" data-basemap="streets"><span data-lang="ar">الشوارع</span><span data-lang="en">Streets</span></button>
         </div>
       </div>
 
@@ -270,18 +246,6 @@
           <span class="suggestions-viewport-text">المجموع: <strong id="ai-count-total">–</strong></span>
         </div>
         <button type="button" class="btn-sug-action btn-ai-start" id="ai-review-next">ابدأ المراجعة</button>
-      </div>
-
-      <!-- Search Section -->
-      <div class="control-group" id="search-section">
-        <h2 class="section-title">البحث عن موقع</h2>
-        <div class="search-wrapper">
-          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input type="text" id="search-input" class="search-input" placeholder="ابحث بالاسم (بالعربية أو الإنجليزية)..." aria-label="البحث عن أماكن العبادة بالاسم">
-        </div>
       </div>
 
       <!-- Filters Section -->
@@ -758,6 +722,17 @@
         </div>
       </section>
 
+      <!-- User Profile Widget (OSM Auth) -->
+      <div id="user-profile-widget" class="user-profile-card" style="display: none;">
+        <div class="user-avatar" id="user-avatar-lbl">👤</div>
+        <div class="user-info">
+          <span class="user-status-text">مرحباً، <strong id="user-display-name">-</strong></span>
+          <span class="user-role-text">مساهم في OpenStreetMap</span>
+        </div>
+        <button id="btn-user-settings" class="user-settings-btn" title="إعدادات الحساب والخصوصية" aria-label="إعدادات الحساب والخصوصية" style="background: none; border: none; cursor: pointer; font-size: 16px; padding: 4px; color: var(--color-text-muted);">⚙️</button>
+        <button id="btn-osm-logout" class="osm-logout-btn" title="تسجيل الخروج">تسجيل خروج</button>
+      </div>
+
       <nav class="site-links" aria-label="روابط الموقع">
         <a href="/start">ابدأ هنا</a>
         <a href="/guides">الأدلة</a>
@@ -777,6 +752,25 @@
         <polyline points="9 18 15 12 9 6"></polyline>
       </svg>
     </button>
+
+    <aside id="review-desk" aria-labelledby="desk-title">
+      <div class="desk-heading">
+        <div>
+          <h1 id="desk-title"><span data-lang="ar">قائمة المراجعة</span><span data-lang="en">Review queue</span> <b id="desk-count"></b></h1>
+          <p id="desk-session"></p>
+        </div>
+        <button id="desk-toggle" type="button" aria-controls="desk-filters" aria-expanded="false">
+          <span data-lang="ar">تصفية</span><span data-lang="en">Filters</span>
+        </button>
+        <button id="desk-close" type="button"><span data-lang="ar">إغلاق</span><span data-lang="en">Close</span> ×</button>
+      </div>
+      <div id="desk-content">
+        <div id="desk-filters"></div>
+        <div id="desk-feedback" role="status"></div>
+        <div id="desk-body"></div>
+      </div>
+    </aside>
+    <div id="desk-map-tools"></div>
 
     <!-- Map Container -->
     <main id="map" aria-label="الخارطة التفاعلية"></main>
@@ -1226,26 +1220,27 @@
             <div class="qa-filter-group">
               <label for="qa-filter-rule" class="qa-filter-label"><span data-lang="ar">القاعدة:</span><span data-lang="en">Rule:</span></label>
               <select id="qa-filter-rule" class="qa-select">
-                <option value="all">الكل / All Rules</option>
-                <option value="missing_name_en">missing_name_en (الاسم بالإنجليزي)</option>
-                <option value="missing_denom">missing_denom (المذهب)</option>
-                <option value="qibla_deviation">qibla_deviation (انحراف القبلة)</option>
-                <option value="ml_geometry_anomaly">ml_geometry_anomaly (شذوذ هندسي)</option>
-                <option value="building_yes">building_yes (تصنيف مبنى عام)</option>
-                <option value="missing_amenity">missing_amenity (مبنى بدون وسم)</option>
-                <option value="duplicate_poi">duplicate_poi (مكرر)</option>
-                <option value="mapped_as_node">mapped_as_node (نقطة بدلاً من مبنى)</option>
-                <option value="size_too_small">size_too_small (مساحة صغيرة)</option>
-                <option value="size_too_large">size_too_large (مساحة كبيرة)</option>
-                <option value="stale_data">stale_data (بيانات قديمة)</option>
-                <option value="outdated_tags">outdated_tags (وسوم قديمة)</option>
+                <option value="all" data-ar="الكل" data-en="All Rules">الكل</option>
+                <option value="missing_name" data-ar="الاسم العربي" data-en="Arabic name">الاسم العربي</option>
+                <option value="missing_name_en" data-ar="الاسم بالإنجليزي" data-en="Missing English name">الاسم بالإنجليزي</option>
+                <option value="missing_denom" data-ar="المذهب" data-en="Missing denomination">المذهب</option>
+                <option value="qibla_deviation" data-ar="انحراف القبلة" data-en="Qibla deviation">انحراف القبلة</option>
+                <option value="ml_geometry_anomaly" data-ar="شذوذ هندسي" data-en="Unusual geometry">شذوذ هندسي</option>
+                <option value="building_yes" data-ar="تصنيف مبنى عام" data-en="Generic building tag">تصنيف مبنى عام</option>
+                <option value="missing_amenity" data-ar="مبنى بدون وسم" data-en="Missing amenity">مبنى بدون وسم</option>
+                <option value="duplicate_poi" data-ar="مكرر" data-en="Duplicate poi">مكرر</option>
+                <option value="mapped_as_node" data-ar="نقطة بدلاً من مبنى" data-en="Mapped as a point">نقطة بدلاً من مبنى</option>
+                <option value="size_too_small" data-ar="مساحة صغيرة" data-en="Size too small">مساحة صغيرة</option>
+                <option value="size_too_large" data-ar="مساحة كبيرة" data-en="Size too large">مساحة كبيرة</option>
+                <option value="stale_data" data-ar="بيانات قديمة" data-en="Stale data">بيانات قديمة</option>
+                <option value="outdated_tags" data-ar="وسوم قديمة" data-en="Outdated tags">وسوم قديمة</option>
               </select>
             </div>
 
             <div class="qa-filter-group">
               <label for="qa-filter-region" class="qa-filter-label"><span data-lang="ar">المنطقة:</span><span data-lang="en">Region:</span></label>
               <select id="qa-filter-region" class="qa-select">
-                <option value="all">جميع المناطق / All Regions</option>
+                <option value="all" data-ar="جميع المناطق" data-en="All Regions">جميع المناطق</option>
                 <option value="SA-01">الرياض (SA-01)</option>
                 <option value="SA-02">مكة المكرمة (SA-02)</option>
                 <option value="SA-03">المدينة المنورة (SA-03)</option>
@@ -1265,19 +1260,19 @@
             <div class="qa-filter-group">
               <label for="qa-filter-status" class="qa-filter-label"><span data-lang="ar">الحالة:</span><span data-lang="en">Status:</span></label>
               <select id="qa-filter-status" class="qa-select">
-                <option value="all">الكل / All</option>
-                <option value="open" selected>مفتوحة / Open</option>
-                <option value="fixed">تم الإصلاح / Fixed</option>
-                <option value="skipped">تم التخطي / Skipped</option>
+                <option value="all" data-ar="الكل" data-en="All">الكل</option>
+                <option value="open" selected data-ar="مفتوحة" data-en="Open">مفتوحة</option>
+                <option value="fixed" data-ar="تم الإصلاح" data-en="Fixed">تم الإصلاح</option>
+                <option value="skipped" data-ar="تم التخطي" data-en="Skipped">تم التخطي</option>
               </select>
             </div>
 
             <div class="qa-filter-group">
               <label for="qa-filter-sort" class="qa-filter-label"><span data-lang="ar">الترتيب:</span><span data-lang="en">Sort:</span></label>
               <select id="qa-filter-sort" class="qa-select">
-                <option value="severity">الأهمية (الأشد أولاً) / Severity</option>
-                <option value="distance">الأقرب للخريطة / Distance</option>
-                <option value="name">أبجدياً بالاسم / Name</option>
+                <option value="severity" data-ar="الأهمية (الأشد أولاً)" data-en="Severity">الأهمية (الأشد أولاً)</option>
+                <option value="distance" data-ar="الأقرب للخريطة" data-en="Distance">الأقرب للخريطة</option>
+                <option value="name" data-ar="أبجدياً بالاسم" data-en="Name">أبجدياً بالاسم</option>
               </select>
             </div>
           </div>
@@ -1346,16 +1341,16 @@
             <div class="qa-filter-group">
               <label for="changes-filter-source" class="qa-filter-label"><span data-lang="ar">المصدر:</span><span data-lang="en">Source:</span></label>
               <select id="changes-filter-source" class="qa-select">
-                <option value="all">الكل / All</option>
-                <option value="daily">يومي / Daily</option>
-                <option value="live">مباشر / Live</option>
+                <option value="all" data-ar="الكل" data-en="All">الكل</option>
+                <option value="daily" data-ar="يومي" data-en="Daily">يومي</option>
+                <option value="live" data-ar="مباشر" data-en="Live">مباشر</option>
               </select>
             </div>
 
             <div class="qa-filter-group">
               <label for="changes-filter-region" class="qa-filter-label"><span data-lang="ar">المنطقة:</span><span data-lang="en">Region:</span></label>
               <select id="changes-filter-region" class="qa-select">
-                <option value="all">جميع المناطق / All Regions</option>
+                <option value="all" data-ar="جميع المناطق" data-en="All Regions">جميع المناطق</option>
                 <option value="SA-01">الرياض (SA-01)</option>
                 <option value="SA-02">مكة المكرمة (SA-02)</option>
                 <option value="SA-03">المدينة المنورة (SA-03)</option>
@@ -1375,37 +1370,38 @@
             <div class="qa-filter-group">
               <label for="changes-filter-kind" class="qa-filter-label"><span data-lang="ar">النوع:</span><span data-lang="en">Kind:</span></label>
               <select id="changes-filter-kind" class="qa-select">
-                <option value="all">جميع الأنواع / All</option>
-                <option value="created">إضافة جديدة / Created</option>
-                <option value="modified">تعديل / Modified</option>
-                <option value="deleted">حذف / Deleted</option>
-                <option value="upgraded">ترقية لمبنى / Upgraded</option>
+                <option value="all" data-ar="جميع الأنواع" data-en="All">جميع الأنواع</option>
+                <option value="created" data-ar="إضافة جديدة" data-en="Created">إضافة جديدة</option>
+                <option value="modified" data-ar="تعديل" data-en="Modified">تعديل</option>
+                <option value="deleted" data-ar="حذف" data-en="Deleted">حذف</option>
+                <option value="upgraded" data-ar="ترقية لمبنى" data-en="Upgraded">ترقية لمبنى</option>
               </select>
             </div>
 
             <div class="qa-filter-group">
               <label for="changes-filter-flag" class="qa-filter-label"><span data-lang="ar">الإشارة:</span><span data-lang="en">Flag:</span></label>
               <select id="changes-filter-flag" class="qa-select">
-                <option value="all">جميع الإشارات / All Flags</option>
-                <option value="deleted-named-mosque">deleted-named-mosque (حذف مسمى)</option>
-                <option value="name-removed">name-removed (إزالة اسم)</option>
-                <option value="religion-changed">religion-changed (تغيير مذهب/دين)</option>
-                <option value="amenity-removed">amenity-removed (إزالة وسم عبادة)</option>
-                <option value="building-downgraded">building-downgraded (تخفيض تصنيف)</option>
-                <option value="new-duplicate">new-duplicate (احتمال تكرار)</option>
-                <option value="name-ar-mismatch">name-ar-mismatch (تعارض الأسماء)</option>
-                <option value="left-boundary">left-boundary (خارج الحدود)</option>
-                <option value="issue-fixed">issue-fixed (تم الإصلاح)</option>
+                <option value="all" data-ar="جميع الإشارات" data-en="All Flags">جميع الإشارات</option>
+                <option value="deleted-named-mosque" data-ar="حذف مسمى" data-en="Deleted named mosque">حذف مسمى</option>
+                <option value="name-removed" data-ar="إزالة اسم" data-en="Name removed">إزالة اسم</option>
+                <option value="religion-changed" data-ar="تغيير مذهب/دين" data-en="Religion changed">تغيير مذهب/دين</option>
+                <option value="amenity-removed" data-ar="إزالة وسم عبادة" data-en="Amenity removed">إزالة وسم عبادة</option>
+                <option value="building-downgraded" data-ar="تخفيض تصنيف" data-en="Building downgraded">تخفيض تصنيف</option>
+                <option value="new-duplicate" data-ar="احتمال تكرار" data-en="New duplicate">احتمال تكرار</option>
+                <option value="name-ar-mismatch" data-ar="تعارض الأسماء" data-en="Arabic name mismatch">تعارض الأسماء</option>
+                <option value="left-boundary" data-ar="خارج الحدود" data-en="Left boundary">خارج الحدود</option>
+                <option value="moved-far" data-ar="تغيير كبير في الموقع" data-en="Large move">تغيير كبير في الموقع</option>
+                <option value="issue-fixed" data-ar="تم الإصلاح" data-en="Issue fixed">تم الإصلاح</option>
               </select>
             </div>
 
             <div class="qa-filter-group">
               <label for="changes-filter-status" class="qa-filter-label"><span data-lang="ar">المراجعة:</span><span data-lang="en">Triage:</span></label>
               <select id="changes-filter-status" class="qa-select">
-                <option value="all">الكل / All</option>
-                <option value="unreviewed" selected>غير مراجع / Unreviewed</option>
-                <option value="reviewed">تمت المراجعة / Reviewed</option>
-                <option value="flagged">بحاجة لتراجع / Flagged</option>
+                <option value="all" data-ar="الكل" data-en="All">الكل</option>
+                <option value="unreviewed" selected data-ar="غير مراجع" data-en="Unreviewed">غير مراجع</option>
+                <option value="reviewed" data-ar="تمت المراجعة" data-en="Reviewed">تمت المراجعة</option>
+                <option value="flagged" data-ar="بحاجة لتراجع" data-en="Flagged">بحاجة لتراجع</option>
               </select>
             </div>
           </div>
@@ -1476,17 +1472,17 @@
     <!-- AppShell Status Bar (24px) -->
     <footer id="app-statusbar" class="app-statusbar" role="status">
       <div class="statusbar-start">
-        <span id="sb-version">منارة v1.0</span>
+        <span id="sb-version">OpenStreetMap</span>
         <span class="statusbar-sep">·</span>
         <span id="sb-visible-count">0 في العرض</span>
       </div>
       <div class="statusbar-center">
-        <span id="sb-selection">لم يتم تحديد مكان</span>
+        <span id="sb-selection"><span data-lang="ar">لم يتم تحديد مكان</span><span data-lang="en">No place selected</span></span>
       </div>
       <div class="statusbar-end">
         <span id="sb-batch" style="display: none;">دفعة: 0</span>
         <span class="statusbar-sep" id="sb-batch-sep" style="display: none;">·</span>
-        <button type="button" id="sb-btn-shortcuts" class="statusbar-action" title="اختصارات لوحة المفاتيح (?)">? اختصارات</button>
+        <button type="button" id="sb-btn-shortcuts" class="statusbar-action" title="اختصارات لوحة المفاتيح (?)"><span data-lang="ar">? اختصارات</span><span data-lang="en">? Shortcuts</span></button>
       </div>
     </footer>
 

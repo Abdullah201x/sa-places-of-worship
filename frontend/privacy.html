@@ -4,20 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>الخصوصية | منارة: خارطة أماكن العبادة</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🕌%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="/icon.svg">
   <link rel="canonical" href="https://manara.saudiosm.org/privacy">
   <meta name="description" content="ما الذي تجمعه منارة وما الذي لا تجمعه: إحصاءات زيارات مجمّعة دون ملفات تعريف ارتباط.">
   <link rel="stylesheet" href="./src/styles/page.css">
 </head>
 <body data-title-key="privacyTitle">
   <header class="page-header">
-    <a href="/"><span data-lang="ar">→ العودة إلى الخارطة</span><span data-lang="en">← Back to the map</span></a>
+    <!-- site-navigation -->
     <button type="button" id="btn-toggle-lang" lang="en">English</button>
   </header>
 
-  <main>
+  <main class="privacy-container">
     <article data-lang="ar">
-      <h1>الخصوصية</h1>
+      <div class="reading-hero"><h1>الخصوصية</h1></div>
       <p>باختصار: لا نستخدم ملفات تعريف الارتباط (الكوكيز) للتتبع، ولا نعرض إعلانات، ولا نبيع أي بيانات أو نشاركها.</p>
 
       <h2>إحصاءات الزيارات</h2>
@@ -44,7 +44,7 @@
     </article>
 
     <article data-lang="en" lang="en" dir="ltr">
-      <h1>Privacy</h1>
+      <div class="reading-hero"><h1>Privacy</h1></div>
       <p>In short: no tracking cookies, no ads, and we never sell or share data.</p>
 
       <h2>Visit statistics</h2>
@@ -69,6 +69,10 @@
       <h2>Contact</h2>
       <p>For any question, open an issue on <a href="https://github.com/Abdullah201x/sa-places-of-worship/issues">GitHub</a>.</p>
     </article>
+    <nav class="page-next">
+      <a href="/"><span data-lang="ar">استكشف الخريطة</span><span data-lang="en">Explore the map</span></a>
+      <a href="/review"><span data-lang="ar">ابدأ المراجعة</span><span data-lang="en">Start reviewing</span> ↗</a>
+    </nav>
   </main>
 
   <footer class="page-footer">

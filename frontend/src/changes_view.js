@@ -1,7 +1,7 @@
 // Changes & Activity Monitor Workspace (List-first change triage view with keyboard navigation)
 // Toggleable with the 'Changes' topbar tab or shortcut.
 import { escapeHtml } from './escape.js';
-import { currentLang, fmtNum } from './i18n.js';
+import { onLanguageChange, currentLang, fmtNum } from './i18n.js';
 import { shortcutKey } from './keys.js';
 
 export function formatKindBadge(kind, lang = 'ar') {
@@ -145,6 +145,7 @@ export function toggleChangesWorkspace() {
 }
 
 export function setupChangesWorkspace(callbacks = {}) {
+  onLanguageChange(() => { if (changesActive) renderChangesTable(); });
   changesCallbacks = callbacks;
 
   const ws = document.getElementById('changes-workspace');

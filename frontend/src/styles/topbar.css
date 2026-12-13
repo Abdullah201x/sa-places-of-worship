@@ -1,125 +1,3 @@
-/* ==========================================================================
-   Manara - AppShell Topbar & Statusbar
-   ========================================================================== */
-/* ==========================================================================
-   AppShell Styles (Top Bar, Status Bar, Command Palette)
-   ========================================================================== */
-
-/* The top bar holds both languages in [data-lang] spans (as the content pages do);
-   show the one matching <html lang>. */
-html[lang="ar"] [data-lang="en"],
-html[lang="en"] [data-lang="ar"] {
-  display: none;
-}
-
-.app-topbar {
-  margin: 0; /* a generic header rule adds a 24px bottom margin */
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 40px;
-  padding: 0 16px;
-  background: #0d0f17;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  z-index: 20;
-  font-size: 13px;
-  user-select: none;
-}
-
-.topbar-start, .topbar-center, .topbar-end {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.topbar-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--color-text);
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 14.5px;
-}
-
-.brand-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  background: var(--color-primary);
-  color: #000;
-  border-radius: 6px;
-  font-weight: 800;
-  font-size: 13px;
-}
-
-.topbar-tabs {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  background: rgba(255, 255, 255, 0.04);
-  padding: 2px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.topbar-tab {
-  background: transparent;
-  border: none;
-  color: var(--color-text-muted);
-  font-family: inherit;
-  font-size: 12px;
-  padding: 4px 10px;
-  border-radius: 6px;
-  cursor: pointer;
-  text-decoration: none;
-  transition: all 0.15s ease;
-}
-
-.topbar-tab:hover {
-  color: var(--color-text);
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.topbar-tab.active {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.12);
-  font-weight: 600;
-}
-
-.topbar-search-trigger {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 6px;
-  color: var(--color-text-muted);
-  font-family: inherit;
-  font-size: 12px;
-  padding: 4px 12px;
-  cursor: pointer;
-  width: 280px;
-  transition: all 0.15s ease;
-}
-
-.topbar-search-trigger:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
-  color: var(--color-text);
-}
-
-.search-trigger-kbd {
-  margin-inline-start: auto;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  background: rgba(255, 255, 255, 0.1);
-  padding: 1px 5px;
-  border-radius: 4px;
-}
-
 .topbar-freshness {
   display: flex;
   align-items: center;
@@ -143,19 +21,19 @@ html[lang="en"] [data-lang="ar"] {
 }
 
 .dot-live {
-  color: #00ff87;
+  color: #75dfb2;
 }
 
 .dot-data {
-  color: #00f2fe;
+  color: #93e6c1;
 }
 
 .freshness-tag.warn .freshness-dot {
-  color: #ffb03a;
+  color: #f7c480;
 }
 
 .freshness-tag.stale .freshness-dot {
-  color: #ff453a;
+  color: #ff9385;
 }
 
 .freshness-lbl {
@@ -168,22 +46,6 @@ html[lang="en"] [data-lang="ar"] {
   color: var(--color-text);
 }
 
-.topbar-btn {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: var(--color-text);
-  font-family: inherit;
-  font-size: 12px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.topbar-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-
 /* AppShell Status Bar - Flex row below #map to prevent attribution collision */
 .app-statusbar {
   position: relative;
@@ -194,7 +56,7 @@ html[lang="en"] [data-lang="ar"] {
   justify-content: space-between;
   height: 24px;
   padding: 0 16px;
-  background: #08090d;
+  background: #0c191a;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 11px;
   color: var(--color-text-muted);
@@ -233,8 +95,8 @@ html[lang="en"] [data-lang="ar"] {
   margin-top: 8px;
   padding: 8px 12px;
   border-radius: 8px;
-  border: 1px solid rgba(0, 242, 254, 0.4);
-  background: rgba(0, 242, 254, 0.1);
+  border: 1px solid rgba(147, 230, 193, 0.4);
+  background: rgba(147, 230, 193, 0.1);
   color: var(--color-primary);
   font-size: 12.5px;
   font-weight: 700;
@@ -245,8 +107,8 @@ html[lang="en"] [data-lang="ar"] {
 }
 
 .quick-fix-focus-btn:hover {
-  background: rgba(0, 242, 254, 0.2);
-  border-color: rgba(0, 242, 254, 0.7);
+  background: rgba(147, 230, 193, 0.2);
+  border-color: rgba(147, 230, 193, 0.7);
 }
 
 .qa-focus-btn {
@@ -255,8 +117,8 @@ html[lang="en"] [data-lang="ar"] {
   gap: 6px;
   padding: 6px 14px;
   border-radius: 8px;
-  border: 1px solid rgba(0, 242, 254, 0.4);
-  background: rgba(0, 242, 254, 0.12);
+  border: 1px solid rgba(147, 230, 193, 0.4);
+  background: rgba(147, 230, 193, 0.12);
   color: var(--color-primary);
   font-size: 12.5px;
   font-weight: 700;
@@ -266,7 +128,7 @@ html[lang="en"] [data-lang="ar"] {
 }
 
 .qa-focus-btn:hover {
-  background: rgba(0, 242, 254, 0.25);
-  border-color: rgba(0, 242, 254, 0.8);
+  background: rgba(147, 230, 193, 0.25);
+  border-color: rgba(147, 230, 193, 0.8);
 }
 

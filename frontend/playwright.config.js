@@ -32,7 +32,7 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { viewport: { width: 1280, height: 800 } } },
     // Phone-sized: every route must still load and not overflow sideways.
-    { name: 'mobile', testMatch: '**/routes.e2e.js', use: { viewport: { width: 390, height: 844 }, hasTouch: true } },
+    { name: 'mobile', testMatch: ['**/routes.e2e.js', '**/review.e2e.js'], use: { viewport: { width: 390, height: 844 }, hasTouch: true } },
   ],
   webServer: {
     command: 'npx vite preview',

@@ -296,6 +296,9 @@ export function updateReviewNavUI() {
 // Permalinks: #mode=improve&issue=missing_name&rel=all&q=...&map=15/24.71/46.67&place=way/123&lang=en
 // ---------------------------------------------------------------------------
 export const Permalink = {
+  // Layout changes can emit moveend while the first data request is pending.
+  // Preserve the incoming hash until apply() has read it.
+  _initialized: false,
   _applying: false,
 
   read() {
@@ -303,7 +306,7 @@ export const Permalink = {
   },
 
   update() {
-    if (this._applying || !map) return;
+    if (!this._initialized || this._applying || !map) return;
     const p = new URLSearchParams();
     p.set('mode', currentMode);
     if (currentMode === 'improve' && currentImprovementFilter !== 'all') p.set('issue', currentImprovementFilter);
@@ -323,6 +326,7 @@ export const Permalink = {
   // Called once after the data has loaded.
   apply() {
     const p = this.read();
+    this._initialized = true;
     if (![...p.keys()].length) return;
     this._applying = true;
     try {
@@ -371,7 +375,7 @@ export function updatePermalinkSoon() {
 // ---------------------------------------------------------------------------
 export function setupKeyboardShortcuts() {
   document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || document.getElementById('app-container')?.classList.contains('review-open')) return;
     const tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
     const anyModalOpen = [...document.querySelectorAll('.auth-overlay')].some(o => !o.classList.contains('hidden'));
