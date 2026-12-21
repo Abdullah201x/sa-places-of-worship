@@ -165,6 +165,7 @@ export const OsmApi = {
       showLoadingText(t('authExchanging'));
       const response = await fetch(this.urls().token, {
         method: 'POST',
+        signal: AbortSignal.timeout(10000),
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
           client_id: this.clientId(),
@@ -182,6 +183,7 @@ export const OsmApi = {
       try {
         await fetch('/auth/session', {
           method: 'POST',
+          signal: AbortSignal.timeout(10000),
           headers: { 'Content-Type': 'application/json', 'X-Manara-CSRF': '1' },
           body: JSON.stringify({
             access_token: data.access_token,
@@ -208,8 +210,9 @@ export const OsmApi = {
   async checkAuth() {
     const token = this.token();
     if (!token) return false;
+    const signal = AbortSignal.timeout(10000);
     try {
-      const response = await fetch(this.urls().userDetails, { headers: { Authorization: `Bearer ${token}` } });
+      const response = await fetch(this.urls().userDetails, { signal, headers: { Authorization: `Bearer ${token}` } });
       if (response.ok) {
         const data = await response.json();
         if (data.user) {
@@ -221,10 +224,11 @@ export const OsmApi = {
           }
           // Verify backend session cookie via /api/v1/me, re-POSTing /auth/session if expired
           try {
-            const meRes = await fetch('/api/v1/me');
+            const meRes = await fetch('/api/v1/me', { signal });
             if (meRes.status === 401) {
               await fetch('/auth/session', {
                 method: 'POST',
+                signal,
                 headers: { 'Content-Type': 'application/json', 'X-Manara-CSRF': '1' },
                 body: JSON.stringify({
                   access_token: token,
