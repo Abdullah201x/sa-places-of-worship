@@ -1,5 +1,5 @@
 // Manara PWA Service Worker (Field Surveyor Offline Support)
-const CACHE_NAME = 'manara-shell-v3';
+const CACHE_NAME = 'manara-shell-v4';
 const STATIC_ASSETS = [
   '/',
   '/review',
@@ -44,8 +44,9 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(event.request));
     return;
   }
-  // Network-first for dynamic API routes, summary metadata & OSM replication
+  // Load fresh HTML so it references the current deployment's bundles.
   if (
+    event.request.mode === 'navigate' ||
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/auth/') ||
     url.pathname.endsWith('/summary.json') ||
@@ -61,7 +62,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(event.request))
+        .catch(async () => await caches.match(event.request) || Response.error())
     );
     return;
   }

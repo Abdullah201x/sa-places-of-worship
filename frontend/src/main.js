@@ -7,17 +7,24 @@ import './styles/index.css';
 import './translations.js';
 import './translations_static.js';
 import { initAnalytics } from './analytics.js';
+import { t } from './i18n.js';
 import { setKit } from './map_kit.js';
-
-const { kit } = await import('./kit_gl.js');
-setKit(kit);
-const { boot } = await import('./app.js');
-if (boot) boot();
-
-initAnalytics();
 
 if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }
+
+try {
+  const { kit } = await import('./kit_gl.js');
+  setKit(kit);
+  const { boot } = await import('./app.js');
+  await boot();
+} catch (error) {
+  console.error('Map startup failed:', error);
+  document.getElementById('loading-overlay').classList.add('error');
+  document.getElementById('loading-text').textContent = t('loadError');
+}
+
+initAnalytics();

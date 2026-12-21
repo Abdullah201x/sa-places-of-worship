@@ -1193,9 +1193,7 @@ export function boot() {
   setupAppShell();
   // Handle OAuth callback first, then load the data
   setupEditing();
-  OsmApi.handleCallback().then(() => {
-    loadData();
-  });
+  return OsmApi.handleCallback().then(loadData);
 }
 
 // Build basemap layers according to whether a CARTO API key is provided
@@ -1525,7 +1523,7 @@ export function refreshSummary() {
 }
 
 export function loadData() {
-  dataLoadedPromise = fetch(`${DATA_BASE}summary.json`, { cache: 'no-store' })
+  dataLoadedPromise = fetch(`${DATA_BASE}summary.json`, { cache: 'no-store', signal: AbortSignal.timeout(10000) })
     .then(r => {
       clockSkewMs = clockOffset(r.headers.get('Date'), Date.now());
       return r.ok ? r.json() : {};
@@ -1545,14 +1543,15 @@ export function loadData() {
           if (document.visibilityState === 'visible') refreshSummary();
         });
       }
+      const options = { signal: AbortSignal.timeout(45000) };
       return Promise.all([
-        fetchJson('places_of_worship_sa.geojson'),
-        fetchJson('worship_gaps_sa.json'),
-        fetchJson('sa_boundary.geojson'),
+        fetchJson('places_of_worship_sa.geojson', true, options),
+        fetchJson('worship_gaps_sa.json', true, options),
+        fetchJson('sa_boundary.geojson', true, options),
         // Best-effort: building footprint areas (calculate_mosque_sizes.py)
-        fetchJson('mosque_sizes.json', false),
+        fetchJson('mosque_sizes.json', false, options),
         // Best-effort: ML spatial anomaly detection (detect_geometry_anomalies.py)
-        fetchJson('mosque_anomalies.json', false)
+        fetchJson('mosque_anomalies.json', false, options)
       ]);
     })
   .then(([poiData, gapData, boundaryData, sizeData, anomalyData]) => {
