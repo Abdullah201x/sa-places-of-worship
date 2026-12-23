@@ -14,7 +14,7 @@
   },
   "devDependencies": {
     "@openstreetmap/id-tagging-schema": "^7.3.0",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.1",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
@@ -27,7 +27,7 @@
     "leaflet": "1.9.4",
     "leaflet.heat": "1.0.1",
     "leaflet.markercluster": "^2.0.0",
-    "maplibre-gl": "^6.21.0",
+    "maplibre-gl": "^6.23.0",
     "pmtiles": "^4.5.0"
   },
   "overrides": {
