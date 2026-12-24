@@ -334,7 +334,7 @@ function renderAnalysisView(containerEl, props, lat, lon, { wayEl, nodeEl, analy
         <strong>${isAr ? 'العلاقات المرتبطة بالنقطة:' : 'Relations containing this node:'}</strong>
         ${analysis.relations.map(r => `
           <a href="${siteUrl}/relation/${r.id}" target="_blank" rel="noopener noreferrer" class="dup-rel-link">
-            #${r.id} (${r.tags && r.tags.type ? r.tags.type : 'relation'})
+            #${r.id} (${escapeHtml(r.tags?.type || 'relation')})
           </a>
         `).join(', ')}
       </div>
@@ -411,7 +411,7 @@ function renderAnalysisView(containerEl, props, lat, lon, { wayEl, nodeEl, analy
             <a href="${siteUrl}/${wayType}/${wayId}" target="_blank" rel="noopener noreferrer">↗</a>
           </div>
           ${wayMeta ? `
-            <div class="dup-meta-info">${t('dupVersion')} ${wayMeta.v} • ${wayMeta.user} • ${wayMeta.date}</div>
+            <div class="dup-meta-info">${t('dupVersion')} ${wayMeta.v} • ${escapeHtml(wayMeta.user)} • ${wayMeta.date}</div>
           ` : `<div class="dup-meta-info gone">${t('dupMissing')}</div>`}
         </div>
 
@@ -421,7 +421,7 @@ function renderAnalysisView(containerEl, props, lat, lon, { wayEl, nodeEl, analy
             <a href="${siteUrl}/node/${nodeId}" target="_blank" rel="noopener noreferrer">↗</a>
           </div>
           ${nodeMeta ? `
-            <div class="dup-meta-info">${t('dupVersion')} ${nodeMeta.v} • ${nodeMeta.user} • ${nodeMeta.date}</div>
+            <div class="dup-meta-info">${t('dupVersion')} ${nodeMeta.v} • ${escapeHtml(nodeMeta.user)} • ${nodeMeta.date}</div>
           ` : `<div class="dup-meta-info gone">❌ ${isAr ? 'محذوفة' : 'Deleted'}</div>`}
         </div>
       </div>

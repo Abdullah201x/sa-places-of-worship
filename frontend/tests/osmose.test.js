@@ -60,4 +60,12 @@ describe('Osmose QA Integration', () => {
     expect(container.innerHTML).toContain('Wrong road tag');
     expect(container.innerHTML).toContain('#9999');
   });
+
+  it('shows an alert title as text, never as HTML', () => {
+    const container = { style: {}, innerHTML: '' };
+    const issues = [{ id: 1, title: { en: '<img src=x onerror=alert(1)>' }, severity: 1 }];
+    renderOsmoseResults(container, { issues }, 24.7136, 46.6753);
+    expect(container.innerHTML).toContain('&lt;img');
+    expect(container.innerHTML).not.toContain('<img');
+  });
 });

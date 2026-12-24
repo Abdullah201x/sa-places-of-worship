@@ -16,7 +16,7 @@ const mockSession = new MockStorage();
 vi.stubGlobal('localStorage', mockLocal);
 vi.stubGlobal('sessionStorage', mockSession);
 
-const { computeHaversineDistance, findNearbyPlaces, queueSurveyAnswer, SURVEY_QUESTIONS } = await import('../src/field_mode.js');
+const { computeHaversineDistance, findNearbyPlaces, queueSurveyAnswer, renderFieldSurveyorUI, SURVEY_QUESTIONS } = await import('../src/field_mode.js');
 const { EditBatch } = await import('../src/editing.js');
 
 describe('Manara Field: Surveyor Mode', () => {
@@ -71,5 +71,13 @@ describe('Manara Field: Surveyor Mode', () => {
     expect(questionIds).toContain('female_prayer_room');
     expect(questionIds).toContain('wheelchair_access');
     expect(questionIds).toContain('place_of_worship_type');
+  });
+
+  it('shows a place name from OSM as text, never as HTML', () => {
+    const container = { innerHTML: '', querySelectorAll: () => [] };
+    const place = { properties: { osm_id: 1, name: '<img src=x onerror=alert(1)>' }, distanceMeters: 40 };
+    renderFieldSurveyorUI(container, 24.7, 46.6, [place]);
+    expect(container.innerHTML).toContain('&lt;img');
+    expect(container.innerHTML).not.toContain('<img');
   });
 });

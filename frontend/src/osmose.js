@@ -2,6 +2,7 @@
 // Fetches nearby issues on user demand (GET https://osmose.openstreetmap.fr/api/0.3/issues.json).
 // Zero background polling; cached in sessionStorage.
 import { currentLang } from './i18n.js';
+import { escapeHtml } from './escape.js';
 
 export function buildOsmoseApiUrl(lat, lon, delta = 0.01) {
   const west = (lon - delta).toFixed(4);
@@ -99,7 +100,7 @@ export function renderOsmoseResults(containerEl, result, lat, lon) {
     const badgeColor = issue.severity === 1 ? 'var(--color-danger, #ff453a)' : 'var(--color-warn, #ffb03a)';
     return `
       <li style="margin-bottom: 6px; font-size: 11px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px;">
-        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: ${badgeColor};">⚠️ ${title}</span>
+        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: ${badgeColor};">⚠️ ${escapeHtml(title)}</span>
         <a href="${issueUrl}" target="_blank" rel="noopener noreferrer" style="color: var(--color-primary); flex-shrink: 0; text-decoration: underline;">
           #${issue.id} ↗
         </a>
