@@ -89,3 +89,16 @@ def test_run_retention_cleanup():
     assert any("DELETE FROM sessions" in s for s in executed)
     assert any("DELETE FROM review_events" in s for s in executed)
     assert any("DELETE FROM tile_events" in s for s in executed)
+
+
+@pytest.mark.parametrize("row,expected", [({"can_migrate": False}, False), ((True,), True)])
+def test_startup_respects_schema_permissions(monkeypatch, row, expected):
+    from app import schema
+
+    conn = MagicMock()
+    conn.cursor.return_value.__enter__.return_value.fetchone.return_value = row
+    init, migrate = MagicMock(), MagicMock()
+    monkeypatch.setattr(schema, "init_app_tables", init)
+    monkeypatch.setattr(schema, "run_migrations", migrate)
+    assert schema.migrate_on_startup(conn) is expected
+    assert init.called == migrate.called == expected

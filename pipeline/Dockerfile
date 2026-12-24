@@ -28,6 +28,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy pipeline scripts
 COPY pipeline/ /app/
+COPY backend/app/schema.py /app/manara_schema/schema.py
+COPY backend/migrations/ /app/migrations/
+ENV MANARA_UPDATER_MIGRATIONS=1
 COPY content/ /app/content/
 
 # Create unprivileged manara user and group for container security

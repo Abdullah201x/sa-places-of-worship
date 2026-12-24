@@ -8,7 +8,7 @@ from slowapi.middleware import SlowAPIMiddleware
 from app import database
 from app.limiter import limiter
 from app.overload import ConcurrencyLimitMiddleware
-from app.schema import init_app_tables
+from app.schema import migrate_on_startup
 from app.routers import (
     ai_detections,
     auth,
@@ -35,9 +35,10 @@ async def lifespan(app: FastAPI):
     if database.pool is not None:
         try:
             with database.pool.connection() as conn:
-                init_app_tables(conn)
-                database.run_migrations(conn)
-                print("[INFO] Phase 4 tables and migrations initialized successfully.")
+                if migrate_on_startup(conn):
+                    print("[INFO] Phase 4 tables and migrations initialized successfully.")
+                else:
+                    print("[INFO] Schema migrations are managed by the updater.")
         except Exception as e:
             print(f"[WARN] Could not initialize Phase 4 tables: {e}")
     yield

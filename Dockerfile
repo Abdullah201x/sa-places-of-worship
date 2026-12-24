@@ -49,6 +49,7 @@ FROM caddy:2.11-alpine
 COPY deploy/Caddyfile.container /etc/caddy/Caddyfile
 COPY --from=compress /srv/manara /srv/manara
 
+USER 65534:65534
 EXPOSE 80
 
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \

@@ -4,6 +4,9 @@ users, sessions, review_marks, review_events, and edits.
 """
 
 
+import os
+
+
 def init_app_tables(conn):
     """Ensure Phase 4 tables and their indexes exist."""
     with conn.cursor() as cur:
@@ -263,3 +266,50 @@ def init_app_tables(conn):
         CREATE INDEX IF NOT EXISTS idx_ai_detection_reviews_uid ON ai_detection_reviews (osm_uid);
         """)
 
+
+def run_migrations(conn, migrations_dir=None):
+    """Executes unapplied SQL migration files in alphanumeric order."""
+    if migrations_dir is None:
+        migrations_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "migrations"))
+
+    applied = []
+    with conn.cursor() as cur:
+        cur.execute("""
+        CREATE TABLE IF NOT EXISTS schema_migrations (
+            id VARCHAR(64) PRIMARY KEY,
+            applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+        """)
+
+        cur.execute("SELECT id FROM schema_migrations;")
+        already_applied = {row["id"] if isinstance(row, dict) else row[0] for row in cur.fetchall()}
+
+        if not os.path.isdir(migrations_dir):
+            return applied
+
+        sql_files = sorted(f for f in os.listdir(migrations_dir) if f.endswith(".sql"))
+        for filename in sql_files:
+            if filename in already_applied:
+                continue
+            filepath = os.path.join(migrations_dir, filename)
+            with open(filepath, "r", encoding="utf-8") as f:
+                sql_content = f.read()
+
+            if sql_content.strip():
+                cur.execute(sql_content)
+            cur.execute("INSERT INTO schema_migrations (id) VALUES (%s);", (filename,))
+            applied.append(filename)
+            print(f"[INFO] Applied database migration: {filename}")
+
+    return applied
+
+def migrate_on_startup(conn):
+    # The production API may read and write application rows but cannot run DDL.
+    with conn.cursor() as cur:
+        cur.execute("SELECT has_schema_privilege(current_user, 'public', 'CREATE') AS can_migrate")
+        row = cur.fetchone()
+    if not (row["can_migrate"] if isinstance(row, dict) else row[0]):
+        return False
+    init_app_tables(conn)
+    run_migrations(conn)
+    return True
