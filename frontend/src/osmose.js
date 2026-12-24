@@ -1,8 +1,8 @@
 // Osmose QA Ecosystem Integration
 // Fetches nearby issues on user demand (GET https://osmose.openstreetmap.fr/api/0.3/issues.json).
-import { escapeHtml } from './escape.js';
 // Zero background polling; cached in sessionStorage.
 import { currentLang } from './i18n.js';
+import { escapeHtml } from './escape.js';
 
 export function buildOsmoseApiUrl(lat, lon, delta = 0.01) {
   const west = (lon - delta).toFixed(4);

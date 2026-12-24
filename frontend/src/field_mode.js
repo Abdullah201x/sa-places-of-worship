@@ -1,7 +1,7 @@
 // Manara Field: Lightweight Mobile On-The-Ground Resurvey Mode
 // Rapid tap-based amenities survey (women's facilities, wheelchair access, Jumu'ah status, sign name check).
-import { escapeHtml } from './escape.js';
 import { currentLang } from './i18n.js';
+import { escapeHtml } from './escape.js';
 import { EditBatch, createBatchEditItem } from './editing.js';
 
 export function computeHaversineDistance(lat1, lon1, lat2, lon2) {

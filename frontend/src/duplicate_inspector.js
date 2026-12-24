@@ -334,7 +334,7 @@ function renderAnalysisView(containerEl, props, lat, lon, { wayEl, nodeEl, analy
         <strong>${isAr ? 'العلاقات المرتبطة بالنقطة:' : 'Relations containing this node:'}</strong>
         ${analysis.relations.map(r => `
           <a href="${siteUrl}/relation/${r.id}" target="_blank" rel="noopener noreferrer" class="dup-rel-link">
-            #${r.id} (${r.tags && r.tags.type ? r.tags.type : 'relation'})
+            #${r.id} (${escapeHtml(r.tags?.type || 'relation')})
           </a>
         `).join(', ')}
       </div>

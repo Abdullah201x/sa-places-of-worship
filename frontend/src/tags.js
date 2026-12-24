@@ -4,6 +4,7 @@ import './styles/page.css';
 import './translations_static.js';
 import { currentLang, setLanguage, addTranslations } from './i18n.js';
 import { ArabicText } from './arabic.js';
+import { escapeHtml } from './escape.js';
 import { initAnalytics } from './analytics.js';
 
 addTranslations({
@@ -124,7 +125,7 @@ function formatTagsObj(tags) {
     .join('\n');
 }
 
-function createTagCard(doc, lang) {
+export function createTagCard(doc, lang) {
   const card = document.createElement('article');
   const tagSlug = doc.value ? `${doc.key}=${doc.value}` : doc.key;
   card.className = 'tag-card';
@@ -155,7 +156,7 @@ function createTagCard(doc, lang) {
     const pct = doc.usage_sa.percentage ? `${doc.usage_sa.percentage}%` : '';
     const withKeys = Object.entries(doc.usage_sa.with_key || {})
       .slice(0, 5)
-      .map(([k, c]) => `<span class="cooccur-pill">${k} (${c.toLocaleString()})</span>`)
+      .map(([k, c]) => `<span class="cooccur-pill">${escapeHtml(k)} (${c.toLocaleString()})</span>`)
       .join('');
 
     usageHtml = `
