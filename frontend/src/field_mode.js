@@ -1,6 +1,7 @@
 // Manara Field: Lightweight Mobile On-The-Ground Resurvey Mode
 // Rapid tap-based amenities survey (women's facilities, wheelchair access, Jumu'ah status, sign name check).
 import { currentLang } from './i18n.js';
+import { escapeHtml } from './escape.js';
 import { EditBatch, createBatchEditItem } from './editing.js';
 
 export function computeHaversineDistance(lat1, lon1, lat2, lon2) {
@@ -142,7 +143,7 @@ export function renderFieldSurveyorUI(containerEl, userLat, userLon, nearbyPlace
     return `
       <div class="field-place-card" style="padding: 14px; margin-bottom: 12px; background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 14px;">
         <div style="display: flex; justify-content: space-between; align-items: baseline;">
-          <h3 style="font-size: 15px; font-weight: 700; color: var(--color-text); margin: 0;">${name}</h3>
+          <h3 style="font-size: 15px; font-weight: 700; color: var(--color-text); margin: 0;">${escapeHtml(name)}</h3>
           <span style="font-size: 11px; font-weight: 700; color: var(--color-accent); padding: 2px 6px; background: rgba(0,255,135,0.1); border-radius: 6px;">📍 ${dist}</span>
         </div>
         ${questionsHtml}
