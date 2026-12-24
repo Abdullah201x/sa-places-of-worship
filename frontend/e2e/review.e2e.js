@@ -110,7 +110,7 @@ test('review scope remains anchored to the original map area across navigation',
   await expect(page.locator('#desk-count')).toHaveText('3');
   await page.locator('#desk-close').click();
   await expect(page.locator('#tab-workspace-map')).toHaveClass(/active/);
-  await expect(page.locator('[data-basemap=dark]')).toHaveClass(/active/);
+  await expect(page.locator('[data-basemap=light]')).toHaveClass(/active/);
   await expect(page.locator('#qibla-compass-toggle')).not.toBeChecked();
   await expect(page).toHaveURL(/map=20[/]24[.]71210[/]46[.]67790/);
 });

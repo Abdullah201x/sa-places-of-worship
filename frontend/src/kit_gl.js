@@ -22,7 +22,7 @@ const ESRI_ATTR = 'Tiles &copy; Esri';
 const ESRI_IMAGERY_ATTR = 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community';
 const ESRI_STREETS_ATTR = 'Tiles &copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand), TomTom, 2012';
 const CARTO_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
-const BG = '#0c191a';
+const BG = '#e1e6e9';
 
 // Draw order, bottom to top. Each slot is an invisible background layer that
 // real layers are inserted in front of, so basemap swaps keep the overlays on top.
@@ -308,7 +308,7 @@ function createBasemaps({ cartoKey }) {
   const canvas = name => new GlBasemap([
     esri(`Canvas/World_${name}_Gray_Base`, ESRI_ATTR),
     esri(`Canvas/World_${name}_Gray_Reference`, ''),
-  ], { maxZoom: 20, maxNativeZoom: 19 });
+  ], { maxZoom: 20, maxNativeZoom: 16 }); // Esri draws these two maps down to zoom 16; deeper tiles say "not yet available".
 
   return {
     dark: cartoKey ? new GlBasemap([{ tiles: carto('dark_all', cartoKey), attribution: CARTO_ATTR }], { maxZoom: 20 }) : canvas('Dark'),
@@ -325,10 +325,10 @@ function createClippedSatellite(boundaryGeometry) {
 // ---------------------------------------------------------------- clustered points
 
 const POINT_COLORS = {
-  muslim: '#93e6c1',
-  christian: '#88c9de',
-  improve: '#f7c480',
-  unknown: '#a2d5e8',
+  muslim: '#006b4f',
+  christian: '#3c464e',
+  improve: '#e07a00',
+  unknown: '#3c464e',
 };
 let markerUid = 0;
 
@@ -501,22 +501,17 @@ function createPlaceLayer({ getMode }) {
     clusterMaxZoom: toGlZoom(18),
     clusterHtml: count => {
       const improve = getMode() === 'improve';
-      const colorPrimary = improve ? '#f7c480' : 'var(--color-primary)';
-      let c = improve ? 'rgba(255, 176, 58, ' : 'rgba(45, 154, 113, ';
-      let size = 30;
-      if (count < 10) c += '0.2)';
-      else if (count < 100) { c += '0.4)'; size = 40; } else { c += '0.6)'; size = 50; }
+      const size = count < 10 ? 32 : count < 100 ? 40 : 50;
       return {
         className: 'marker-cluster-custom',
         size,
-        html: `<div style="background-color: ${c}; width: ${size}px; height: ${size}px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid ${colorPrimary}; box-shadow: 0 2px 5px #001d1680; text-shadow: 0 1px 3px #001d16; font-weight: bold; color: white;"><span>${count}</span></div>`,
+        html: `<div class="map-cluster${improve ? ' map-cluster--improve' : ''}"><span>${count}</span></div>`,
       };
     },
     pointLayers: () => {
       const id = nextId('places');
       return [
-        { id: `${id}-ring`, type: 'circle', paint: { 'circle-radius': 7, 'circle-color': byClass(Object.fromEntries(Object.entries(POINT_COLORS).map(([k, v]) => [k, rgba(v, 0.15)])), rgba(POINT_COLORS.unknown, 0.15)), 'circle-stroke-width': 1, 'circle-stroke-color': byClass(POINT_COLORS, POINT_COLORS.unknown), 'circle-blur': 0 } },
-        { id: `${id}-dot`, type: 'circle', paint: { 'circle-radius': 3.5, 'circle-color': byClass(POINT_COLORS, POINT_COLORS.unknown) } },
+        { id: `${id}-dot`, type: 'circle', paint: { 'circle-radius': 5.5, 'circle-color': byClass(POINT_COLORS, POINT_COLORS.unknown), 'circle-stroke-width': 2, 'circle-stroke-color': '#ffffff' } },
       ];
     },
     onPointClick: (map, m) => {
@@ -540,21 +535,19 @@ function createSuggestionLayer({ formatCount }) {
       return {
         className: 'marker-cluster-custom',
         size,
-        html: `<div class="suggestion-cluster" style="width: ${size}px; height: ${size}px; font-size: ${size > 40 ? 12 : 11}px;"><span>${formatCount(count)}</span></div>`,
+        html: `<div class="map-cluster suggestion-cluster"><span>${formatCount(count)}</span></div>`,
       };
     },
     pointLayers: () => {
       const id = nextId('sug');
-      const fill = byClass({ unnamed: '#94a3b8' }, '#f59e0b');
       return [{
         id: `${id}-dot`,
         type: 'circle',
         paint: {
           'circle-radius': 6,
-          'circle-color': fill,
-          'circle-opacity': 0.85,
-          'circle-stroke-width': 1.5,
-          'circle-stroke-color': byClass({ unnamed: '#64748b' }, '#d97706'),
+          'circle-color': '#ffffff',
+          'circle-stroke-width': 3,
+          'circle-stroke-color': byClass({ unnamed: '#7d888f' }, '#17202a'),
         },
       }];
     },
@@ -571,7 +564,7 @@ function createSuggestionMarker({ lat, lon, unnamed, popupContent }) {
 }
 
 // Satellite AI mosque candidates, coloured by the viewer's own verdict.
-const AI_VERDICT_COLORS = { pending: '#06b6d4', positive: '#22c55e', negative: '#ef4444', unsure: '#a855f7' };
+const AI_VERDICT_COLORS = { pending: '#f6a800', positive: '#006b4f', negative: '#c8102e', unsure: '#7d888f' };
 
 function createAiDetectionLayer({ formatCount }) {
   return new GlClusterLayer({
@@ -582,7 +575,7 @@ function createAiDetectionLayer({ formatCount }) {
       return {
         className: 'marker-cluster-custom',
         size,
-        html: `<div class="ai-cluster" style="width: ${size}px; height: ${size}px;"><span>${formatCount(count)}</span></div>`,
+        html: `<div class="map-cluster ai-cluster"><span>${formatCount(count)}</span></div>`,
       };
     },
     pointLayers: () => {
@@ -652,14 +645,15 @@ class GlHeatLayer {
     });
     // leaflet.heat keeps each pixel's alpha tied to its density, so faint areas fade out
     // instead of showing the first colour at full strength; stop alpha rises with the stop.
-    const ramp = Object.entries(this.opts.gradient).sort((a, b) => a[0] - b[0])
+    const stops = Object.entries(this.opts.gradient).sort((a, b) => a[0] - b[0]);
+    const ramp = stops
       .flatMap(([stop, color]) => [Number(stop), rgba(color, 0.3 + 0.7 * Number(stop))]);
     map.addStyleLayer({
       id, type: 'heatmap', source: id,
       paint: {
         'heatmap-radius': this._radius(),
         'heatmap-intensity': heatIntensity(this.opts.maxZoom),
-        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', ...ramp],
+        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, rgba(stops[0][1], 0), ...ramp],
         'heatmap-opacity': 1,
       },
     }, 'field');
@@ -790,7 +784,7 @@ class GlNoteLayer {
   addLayer(item) {
     const el = document.createElement('div');
     el.className = `note-marker ${item.closed ? 'closed' : ''}`;
-    el.innerHTML = '<div class="note-marker-inner">📝</div>';
+    el.innerHTML = '<div class="note-marker-inner"></div>';
     const popup = new maplibregl.Popup({ closeButton: false, offset: 18 }).setHTML(item.popupHtml);
     item._marker = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([item.lon, item.lat]).setPopup(popup).addTo(this._map.gl);
     this._items.add(item);
@@ -813,7 +807,7 @@ function createNoteMarker({ lat, lon, closed, popupHtml }) {
 function createPendingMarker(map, { lat, lon, onDrag }) {
   const el = document.createElement('div');
   el.className = 'add-mosque-marker';
-  el.innerHTML = '<div class="add-mosque-marker-pin"><span class="marker-pulse"></span><span class="marker-icon-inner">🕌</span></div>';
+  el.innerHTML = '<div class="add-mosque-marker-pin"></div>';
   const marker = new maplibregl.Marker({ element: el, anchor: 'bottom', draggable: true }).setLngLat([lon, lat]).addTo(map.gl);
   marker.on('drag', () => {
     const p = marker.getLngLat();

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}منارة: خارطة أماكن العبادة بالمملكة{% endblock %}</title>
   <link rel="icon" href="/icon.svg">
+  <meta name="theme-color" content="#006b4f">
   <link rel="canonical" href="{{ canonical_url }}">
   {% if not indexable %}
   <meta name="robots" content="noindex, follow">
@@ -25,153 +26,54 @@
 
   <!-- Fonts & Styles -->
   <style>
+    /* The road-sign look of the site (frontend/src/styles). These pages do not pass through Vite, so the few rules they need are here. */
+    @font-face { font-family: 'Overpass'; font-weight: 700; src: url('/fonts/overpass-700.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: 'Noto Kufi Arabic'; font-weight: 700; src: url('/fonts/noto-kufi-arabic-700.woff2') format('woff2'); font-display: swap; unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF; }
+    @font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 400; src: url('/fonts/plex-arabic-400.woff2') format('woff2'); font-display: swap; unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF; }
+    @font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 400; src: url('/fonts/plex-latin-400.woff2') format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
     :root {
-      --bg-dark: #0c191a;
-      --panel-bg: #122324;
-      --panel-border: #294140;
-      --color-primary: #93e6c1;
-      --color-emerald: #75dfb2;
-      --color-amber: #f7c480;
-      --color-text: #f3f6ec;
-      --color-text-muted: #aec2bc;
+      color-scheme: light;
+      --ink: #17202a;
+      --muted: #4d5a65;
+      --line: #c9d0d4;
+      --manara: #006b4f;
+      --font-sign: 'Overpass', 'Noto Kufi Arabic', system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg-dark);
-      color: var(--color-text);
-      line-height: 1.8;
-    }
-    header.seo-header {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 14px 20px;
-      gap: 12px;
-      flex-wrap: wrap;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--panel-border);
-    }
-    header.seo-header a {
-      color: var(--color-primary);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 14px;
-    }
-    main.seo-main {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 24px 20px 48px;
-    }
-    h1 {
-      font-size: clamp(24px, 3vw, 34px);
-      margin: 0 0 8px;
-      line-height: 1.3;
-    }
-    .subtitle {
-      color: var(--color-text-muted);
-      font-size: 15px;
-      margin: 0 0 24px;
-    }
-    .panel {
-      background: var(--panel-bg);
-      border: 1px solid var(--panel-border);
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .stat-card {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--panel-border);
-      border-radius: 10px;
-      padding: 14px;
-    }
-    .stat-val {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--color-primary);
-      display: block;
-    }
-    .stat-lbl {
-      font-size: 13px;
-      color: var(--color-text-muted);
-    }
-    a.btn {
-      display: inline-block;
-      background: rgba(147, 230, 193, 0.12);
-      border: 1px solid rgba(147, 230, 193, 0.35);
-      color: var(--color-primary);
-      text-decoration: none;
-      border-radius: 8px;
-      padding: 8px 16px;
-      font-weight: 600;
-      font-size: 13px;
-      margin-inline-end: 8px;
-      margin-bottom: 8px;
-    }
-    a.btn:hover {
-      background: rgba(147, 230, 193, 0.22);
-    }
-    table.seo-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-    }
-    table.seo-table th, table.seo-table td {
-      padding: 8px 12px;
-      text-align: start;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    table.seo-table th {
-      color: var(--color-text-muted);
-    }
-    footer.seo-footer {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 24px 20px;
-      border-top: 1px solid var(--panel-border);
-      font-size: 13px;
-      color: var(--color-text-muted);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    footer.seo-footer a {
-      color: var(--color-primary);
-      text-decoration: none;
-    }
-    code {
-      background: rgba(255,255,255,0.06);
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-family: monospace;
-    }
-    .seo-main { overflow-wrap: anywhere; }
-    .seo-main a:not(.btn) { color: var(--color-primary); }
-    .seo-header nav, .seo-header .brand { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-    header.seo-header .brand { color: var(--color-text); font-size: 22px; gap: 8px; font-weight: 800; }
-    .seo-main .profile-heading {
-      background: linear-gradient(90deg, #12352f55, #12352f 50%), #12352f url('/atlas.svg') left center / auto 100% no-repeat;
-      border: 1px solid #35584f;
-      border-radius: 16px;
-      padding: 26px;
-      margin-bottom: 22px;
-    }
-    .profile-heading code { display: inline-block; color: var(--color-primary); margin-bottom: 10px; direction: ltr; }
-    .profile-heading .subtitle { margin: 6px 0 0; }
-    .panel { overflow-x: auto; }
+    body { margin: 0; background: #eceeef; color: var(--ink); font: 400 17px/1.75 'IBM Plex Sans Arabic', system-ui, sans-serif; overflow-wrap: anywhere; }
+    a { color: inherit; text-underline-offset: 4px; }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    h1, h2, p { margin: 0; }
+    h2 { font: 700 21px/1.6 var(--font-sign); }
+    .seo-header, .seo-main, .seo-footer { width: min(900px, 100% - 32px); margin-inline: auto; }
+    .seo-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding-block: 12px; font: 700 15px/1.6 var(--font-sign); }
+    .seo-header nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+    .seo-header nav a { padding-block: 8px; text-decoration: none; }
+    .seo-header nav a:hover { text-decoration: underline; }
+    .sign { display: block; padding: 24px 28px; border-radius: 12px; background: var(--manara); box-shadow: inset 0 0 0 3px var(--manara), inset 0 0 0 5.5px #fff; color: #fff; font: 700 31px/1.6 var(--font-sign); text-decoration: none; }
+    .sign small { display: block; font-size: .65em; line-height: 1.4; }
+    .sign.brand { padding: 7px 16px; border-radius: 9px; font-size: 17px; }
+    .seo-main { padding-block: 24px 48px; }
+    .shield { display: inline-block; margin-block: 16px 24px; padding: 4px 14px 5px; border: 2.5px solid var(--ink); border-radius: 7px 7px 15px 15px; background: #fff; font: 700 15px/1.6 var(--font-sign); }
+    .board { display: grid; gap: 0; margin: 0 0 24px; padding: 16px 24px; font-size: 18px; }
+    .board div { display: flex; align-items: center; justify-content: space-between; gap: 16px; line-height: 2.1; }
+    .board dd { margin: 0; font-size: 1.2em; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 24px; }
+    .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 18px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; font: 700 15px/1.6 var(--font-sign); text-decoration: none; }
+    .btn:hover { background: #e1e6e9; }
+    .btn.main { border-color: var(--manara); background: var(--manara); color: #fff; }
+    .btn.main:hover { background: #005741; }
+    .note { margin-bottom: 10px; color: var(--muted); font-size: 15px; }
+    .table-wrap { overflow-x: auto; }
+    .seo-table { width: 100%; border-collapse: collapse; background: #fff; border: 2px solid var(--ink); font-size: 16px; }
+    .seo-table :is(th, td) { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: right; }
+    .seo-table thead th { background: var(--ink); color: #fff; font: 700 15px/1.6 var(--font-sign); white-space: nowrap; }
+    .seo-table tbody th { width: 34%; color: var(--muted); font-weight: 400; }
+    .problem { color: #b00d26; }
+    .seo-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 20px 32px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
     @media (max-width: 600px) {
-      .panel { padding: 12px; }
-      .seo-table th { max-width: 35vw; }
+      .sign { padding: 18px 20px; font-size: 25px; }
+      .seo-table :is(th, td) { padding: 9px 10px; }
     }
   </style>
 
@@ -179,7 +81,7 @@
 </head>
 <body>
   <header class="seo-header">
-    <a href="/" class="brand"><img src="/icon.svg" width="34" height="34" alt="">منارة</a>
+    <a href="/" class="sign brand">منارة <span lang="en">Manara</span></a>
     <nav>
       <a href="/">الخريطة</a>
       <a href="/review">المراجعة</a>

@@ -96,7 +96,7 @@ function nearby(task) {
   close.sort((a, b) => a.dist - b.dist);
   const rows = close.slice(0, 3).map(({ dist, p }) => link('https://www.openstreetmap.org/' + ReviewMarks.keyOf(p),
     `<bdi>${esc(title({ props: p }))}</bdi> · ${fmtNum(dist)}${tr(' م', ' m')}`));
-  return `<details class="nearby"><summary>${tr('أماكن مسجلة ضمن ٥٠٠ م', 'Mapped within 500 m')} · ${fmtNum(close.length)}</summary>
+  return `<details class="nearby"><summary>${tr('أماكن مسجلة ضمن 500 م', 'Mapped within 500 m')} · ${fmtNum(close.length)}</summary>
     ${rows.join('') || tr('لا توجد نتائج', 'No matches')}</details>`;
 }
 
@@ -258,7 +258,7 @@ async function act(action) {
   if (action === 'next' || action === 'prev') return navigate(index + (action === 'next' ? 1 : -1));
   if (action === 'center') return focus(task);
   if (action === 'base') {
-    changeBase(currentBasemapKey === 'satellite' ? 'dark' : 'satellite');
+    changeBase(currentBasemapKey === 'satellite' ? 'light' : 'satellite');
     return render();
   }
   if (action.startsWith('fix-') && task.kind === 'qa') {

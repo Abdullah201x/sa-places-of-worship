@@ -44,12 +44,12 @@ export function t(key, vars) {
 }
 
 export function fmtNum(n) {
-  return Number(n).toLocaleString(currentLang === 'ar' ? 'ar-SA' : 'en-US');
+  return Number(n).toLocaleString(currentLang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US');
 }
 
 export function fmtDate(value, withTime = false) {
   const d = new Date(value);
-  const locale = currentLang === 'ar' ? 'ar-SA' : 'en-GB';
+  const locale = currentLang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-GB';
   return withTime ? d.toLocaleString(locale) : d.toLocaleDateString(locale);
 }
 
@@ -79,7 +79,7 @@ export function staticPair(value) {
 export function applyStaticTranslations(root = document.body) {
   const en = currentLang === 'en';
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode: n => (n.parentElement && n.parentElement.closest('#map, script, style')
+    acceptNode: n => (n.parentElement && n.parentElement.closest('#map, script, style, .sign-names')
       ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)
   });
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {

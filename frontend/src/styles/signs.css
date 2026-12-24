@@ -1,0 +1,186 @@
+/* Road signs: the design shared by saudiosm.org and its tools.
+   Plain CSS with no dependencies, so each tool can copy this file as it is.
+   The rules for using it are in DESIGN.md. */
+
+:root {
+  --ink: #17202a;
+  --road: #3c464e;
+  --steel: #7d888f;
+  --muted: #4d5a65;
+  --line: #c9d0d4;
+  --land: #e1e6e9;
+  --ground: #eceeef;
+  --panel: #fff;
+
+  --manara: #006b4f;
+  --undermapped: #0a57a4;
+  --wikidata: #74452a;
+
+  --stop: #c8102e;
+  --works: #f6a800;
+
+  --font-sign: 'Overpass', 'Noto Kufi Arabic', system-ui, sans-serif;
+  --font-text: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* Panel. Set --sign to a tool colour; without it the sign is ink. */
+.sign {
+  --sign-now: var(--sign, var(--ink));
+  display: block;
+  padding: 18px 22px;
+  border-radius: 12px;
+  background: var(--sign-now);
+  box-shadow: inset 0 0 0 3px var(--sign-now), inset 0 0 0 5.5px #fff;
+  color: #fff;
+  font-family: var(--font-sign);
+  font-weight: 700;
+  text-decoration: none;
+}
+.sign--white {
+  background: #fff;
+  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5.5px var(--ink);
+  color: var(--ink);
+}
+a.sign:hover, button.sign:hover { --sign-now: color-mix(in srgb, var(--sign, var(--ink)) 82%, #000); }
+a.sign--white:hover, button.sign--white:hover { background: var(--ground); box-shadow: inset 0 0 0 3px var(--ground), inset 0 0 0 5.5px var(--ink); }
+
+/* A name in both languages. The page language comes first. */
+.sign-names { display: block; }
+.sign-names > span { display: block; text-align: -webkit-match-parent; text-align: match-parent; }
+/* Kufi letters sit high in their line, so nudge the pair to the optical centre. */
+.sign .sign-names { position: relative; top: .1em; }
+.sign-names > [lang='ar'] { line-height: 1.65; }
+.sign-names > [lang='en'] { font-size: .94em; line-height: 1.3; }
+
+/* Button on a coloured sign. */
+.sign-button {
+  display: inline-block;
+  padding: 11px 22px;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: 700 17px/1.6 var(--font-sign);
+  text-decoration: none;
+}
+.sign-button:hover { background: var(--land); }
+.sign .sign-button:focus-visible { outline-color: #fff; }
+
+/* Gantry: two or three choices of equal weight. */
+.sign-gantry {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin: 0;
+  padding: 28px 18px 0;
+  list-style: none;
+  text-align: center;
+}
+.sign-gantry::before {
+  content: '';
+  position: absolute;
+  inset: 6px 0 auto;
+  height: 38px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='38'%3E%3Cpath d='M0 2.5h44M0 35.5h44' stroke='%237d888f' stroke-width='5'/%3E%3Cpath d='M0 35 22 3l22 32' fill='none' stroke='%237d888f' stroke-width='2.6'/%3E%3C/svg%3E") 50% 0 / 44px 38px repeat-x;
+}
+.sign-gantry > * { position: relative; }
+
+/* Exit plate: a numbered step. */
+.sign-exit {
+  display: grid;
+  place-content: center;
+  min-width: 74px;
+  padding: 7px 12px;
+  border-radius: 7px;
+  background: var(--sign, var(--ink));
+  color: #fff;
+  font: 700 13px/1.5 var(--font-sign);
+  text-align: center;
+}
+.sign-exit b { display: block; font-size: 27px; line-height: 1.1; }
+
+/* Exits along a road: steps that are done in order. */
+.sign-exits { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.sign-exits > li { position: relative; padding-inline-end: 28px; }
+.sign-exits .sign-exit { position: relative; width: max-content; margin-bottom: 56px; }
+/* The slip road that leads from the main road to the plate. */
+.sign-exits .sign-exit::after { content: ''; position: absolute; top: 100%; inset-inline-start: 50%; width: 5px; height: 18px; background: var(--steel); }
+.sign-exits > li::before {
+  content: '';
+  position: absolute;
+  inset: 79px 0 auto;
+  height: 20px;
+  background: linear-gradient(90deg, #fff 14px, transparent 0) 0 50% / 26px 2px repeat-x var(--road);
+}
+
+/* Distance board: a list with one number per row. A row may be a link. */
+.sign-board { margin: 0; list-style: none; }
+.sign-board:not(.sign) { padding: 0; }
+.sign-board li > a { color: inherit; text-decoration: none; }
+.sign-board li > a:hover [lang] { text-decoration: underline; text-decoration-thickness: 2px; }
+.sign-board li > a:focus-visible { outline-color: #fff; outline-offset: 0; }
+.sign-board li:not(:has(> a)), .sign-board li > a {
+  display: grid;
+  grid-template-columns: 1fr auto 3.2em;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+  line-height: 2;
+}
+.sign-board b { font-size: 1.2em; text-align: end; }
+
+/* Route shield: an OSM or Wikidata ID. */
+.sign-shield {
+  display: inline-block;
+  padding: 4px 14px 5px;
+  border: 2.5px solid var(--ink);
+  border-radius: 7px 7px 15px 15px;
+  background: #fff;
+  color: var(--ink);
+  font: 700 15px/1.6 var(--font-sign);
+}
+
+/* Road progress. Set --done to a percentage. */
+.sign-road {
+  position: relative;
+  overflow: hidden;
+  height: 20px;
+  border-radius: 3px;
+  background: var(--road);
+}
+.sign-road::before {
+  content: '';
+  position: absolute;
+  inset: 9px 0;
+  background: repeating-linear-gradient(90deg, #fff 0 14px, transparent 14px 26px);
+}
+.sign-road::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--done, 0%);
+  background: var(--sign, var(--ink));
+}
+
+/* Town entry sign: a place that is now fully mapped. */
+.sign-town { padding: 26px 34px 24px; text-align: center; }
+.sign-town small { display: block; font-size: 17px; line-height: 1.7; }
+.sign-town strong { display: block; font-size: 42px; line-height: 1.5; }
+.sign-town strong + strong { font-size: 30px; line-height: 1.2; }
+.sign-town hr { height: 2.5px; margin: 16px 0 10px; border: 0; background: #fff; }
+
+@media (max-width: 640px) {
+  .sign-gantry { gap: 8px; padding-inline: 6px; }
+
+  /* The road turns to run down the page. */
+  .sign-exits { grid-auto-flow: row; }
+  .sign-exits > li { padding: 0 38px 26px 0; padding-inline: 38px 0; }
+  .sign-exits > li:last-child { padding-bottom: 0; }
+  .sign-exits .sign-exit { margin-bottom: 10px; }
+  .sign-exits .sign-exit::after { inset: calc(50% - 2.5px) auto auto; inset-inline: -20px auto; width: 20px; height: 5px; }
+  .sign-exits > li::before { inset: 0 auto; inset-inline: 0 auto; width: 20px; height: auto; background: linear-gradient(#fff 14px, transparent 0) 50% 0 / 2px 26px repeat-y var(--road); }
+}

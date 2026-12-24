@@ -1,9 +1,9 @@
 // Data Hub & Open Data Catalog (/data)
 import './styles/fonts.css';
 import './styles/page.css';
-import './styles/data.css';
 import './translations_static.js';
-import { currentLang, setLanguage, addTranslations, fmtNum } from './i18n.js';
+import { currentLang, setLanguage, addTranslations, fmtNum, t } from './i18n.js';
+import { escapeHtml } from './escape.js';
 import { initAnalytics } from './analytics.js';
 import {
   formatBytes,
@@ -25,8 +25,8 @@ addTranslations({
   ],
   searchPlaceholder: ['ابحث بالاسم أو الطبقة أو المسار...', 'Search by name, layer, or filename...'],
   allLayers: ['جميع الطبقات', 'All Layers'],
-  layerPlaces: ['بيوت العبادة (Places)', 'Places of Worship'],
-  layerGaps: ['فجوات التغطية (Gaps)', 'Coverage Gaps'],
+  layerPlaces: ['بيوت العبادة', 'Places of Worship'],
+  layerGaps: ['فجوات التغطية', 'Coverage Gaps'],
   layerSuggestions: ['اقتراحات ويكي بيانات', 'Wikidata Suggestions'],
   layerBoundary: ['الحدود والمناطق', 'Boundaries & Regions'],
   allFormats: ['جميع الصيغ', 'All Formats'],
@@ -68,7 +68,7 @@ export async function loadManifest() {
     renderFilesTable();
     renderOverpassPresets(manifestData.overpass_presets || []);
   } catch (err) {
-    tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--color-danger); padding: 24px;"><span data-lang="ar">تعذّر تحميل فهرس الملفات</span><span data-lang="en">Could not load the file index</span></td></tr>`;
+    tableBody.innerHTML = `<tr><td colspan="8" class="table-note error"><span data-lang="ar">تعذّر تحميل فهرس الملفات</span><span data-lang="en">Could not load the file index</span></td></tr>`;
   }
 }
 
@@ -79,6 +79,9 @@ function renderMetadata(manifest) {
   if (metaDate) metaDate.textContent = manifest.pbf_date || '–';
 }
 
+const LAYER_NAMES = { places: 'layerPlaces', gaps: 'layerGaps', suggestions: 'layerSuggestions', boundary: 'layerBoundary' };
+const layerName = layer => (LAYER_NAMES[layer] ? t(LAYER_NAMES[layer]) : layer);
+
 function renderFilesTable() {
   const tableBody = document.getElementById('data-table-body');
   if (!tableBody || !manifestData) return;
@@ -86,7 +89,7 @@ function renderFilesTable() {
   const files = filterManifestFiles(manifestData.files || [], activeFilters);
 
   if (!files.length) {
-    tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--color-text-muted); padding: 32px;"><span data-lang="ar">لا توجد ملفات مطابقة للبحث</span><span data-lang="en">No matching files</span></td></tr>`;
+    tableBody.innerHTML = `<tr><td colspan="8" class="table-note"><span data-lang="ar">لا توجد ملفات مطابقة للبحث</span><span data-lang="en">No matching files</span></td></tr>`;
     return;
   }
 
@@ -100,22 +103,21 @@ function renderFilesTable() {
     return `
       <tr>
         <td>
-          <div style="font-weight: 600; color: var(--color-text);">${f.path}</div>
-          <div style="font-size: 0.78rem; color: var(--color-text-muted); font-family: monospace;">${f.id}</div>
+          ${f.path}<span class="file-id">${f.id}</span>
         </td>
-        <td><span style="font-family: monospace; font-size: 0.85rem; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.06);">${scopeStr}</span></td>
-        <td><span style="text-transform: capitalize;">${f.layer}</span></td>
+        <td><span class="file-scope">${scopeStr}</span></td>
+        <td>${escapeHtml(layerName(f.layer))}</td>
         <td><span class="file-format-badge ${formatClass}">${f.format}</span></td>
         <td>${countStr}</td>
         <td>${sizeStr}</td>
         <td>
-          <button type="button" class="sha-badge-btn" data-sha="${f.sha256}" title="انقر لنسخ SHA-256 بالكامل">
-            ${shaShort} 📋
+          <button type="button" class="sha-badge-btn" data-sha="${f.sha256}" title="${currentLang === 'ar' ? 'نسخ بصمة SHA-256 كاملة' : 'Copy the full SHA-256'}">
+            ${shaShort}
           </button>
         </td>
         <td>
           <a href="/data/${f.path}" class="download-link-btn" download>
-            ↓ تحميل
+            ${currentLang === 'ar' ? 'تحميل' : 'Download'}
           </a>
         </td>
       </tr>
@@ -154,8 +156,8 @@ function renderOverpassPresets(presets) {
     return `
       <div class="preset-card">
         <div>
-          <h3>${label} ${customBbox ? `<span class="badge-scope" style="font-size: 11px; margin-inline-start: 8px; color: var(--color-primary);">${isAr ? '📍 النطاق المحدد' : '📍 Current Viewport'}</span>` : ''}</h3>
-          <pre><code>${p.query}</code></pre>
+          <h3>${label} ${customBbox ? `<span class="badge-scope">${isAr ? 'النطاق المحدد' : 'Current Viewport'}</span>` : ''}</h3>
+          <pre tabindex="0"><code>${p.query}</code></pre>
         </div>
         <a href="${overpassUrl}" target="_blank" rel="noopener noreferrer" class="btn-overpass">
           ${isAr ? 'تشغيل في Overpass Turbo ↗' : 'Run in Overpass Turbo ↗'}

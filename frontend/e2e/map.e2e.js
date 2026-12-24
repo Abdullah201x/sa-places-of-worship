@@ -92,6 +92,7 @@ test('gap and improve modes redraw, and the density sliders work', async ({ page
     await expect(page.locator(`#mode-${mode}`)).toHaveClass(/active/);
     expect(await viewCount(page)).toBeGreaterThan(0);
   }
+  await page.locator('.more-settings summary').click();
   await page.locator('#slider-radius').fill('40');
   await page.locator('#slider-blur').fill('30');
   await page.waitForTimeout(500);

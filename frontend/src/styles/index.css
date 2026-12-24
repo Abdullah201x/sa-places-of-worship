@@ -1,13 +1,8 @@
-/* ==========================================================================
-   Manara - Core App Stylesheet
-   Decomposed into modular domain stylesheets bundled automatically by Vite.
-   ========================================================================== */
-@import './tokens.css';
-@import './topbar.css';
-@import './sidebar.css';
-@import './details.css';
+/* The map: side panel, map, quality and changes tables, review desk, dialogs. */
+@import './identity.css';
+@import './controls.css';
+@import './panel.css';
+@import './map.css';
 @import './workspaces.css';
-@import './modals.css';
-@import './mobile.css';
-@import './atlas.css';
 @import './desk.css';
+@import './dialogs.css';

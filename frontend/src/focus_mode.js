@@ -25,25 +25,25 @@ export const CHANGESET_LIMITS = {
 };
 
 addTranslations({
-  focusModeBadge: ['🎯 وضع التركيز', '🎯 Focus Mode'],
+  focusModeBadge: ['وضع التركيز', 'Focus Mode'],
   focusModeTitle: ['وضع التركيز: {rule}', 'Focus Mode: {rule}'],
   focusRemainingCount: ['متبقي {n} مكان مشابه', '{n} similar places remaining'],
   focusNearestInfo: ['الأقرب: {name} ({dist})', 'Nearest: {name} ({dist})'],
-  focusFixAndNext: ['⚡ إضافة للدفعة والتالي', '⚡ Add to Batch & Next'],
-  focusNextNearest: ['⏩ الأقرب التالي', '⏩ Next Nearest'],
-  focusPrev: ['⏪ السابق', '⏪ Previous'],
-  focusSkip: ['⏭️ تخطي', '⏭️ Skip'],
-  focusExit: ['✕ إنهاء التركيز', '✕ Exit Focus'],
-  focusBatchBtn: ['🧺 الدفعة ({n})', '🧺 Batch ({n})'],
-  focusEnterBtn: ['🎯 وضع التركيز لمشابهات هذا الخطأ', '🎯 Focus on similar issues'],
-  focusStartRule: ['🎯 بدء وضع التركيز ({rule})', '🎯 Start Focus Mode ({rule})'],
-  focusAllDone: ['🎉 اكتملت مراجعة جميع المساجد المشابهة لهذا الخطأ!', '🎉 All similar places for this rule have been reviewed!'],
+  focusFixAndNext: ['إضافة للدفعة والتالي', 'Add to Batch & Next'],
+  focusNextNearest: ['الأقرب التالي', 'Next Nearest'],
+  focusPrev: ['السابق', 'Previous'],
+  focusSkip: ['تخطي', 'Skip'],
+  focusExit: ['إنهاء التركيز', 'Exit Focus'],
+  focusBatchBtn: ['الدفعة ({n})', 'Batch ({n})'],
+  focusEnterBtn: ['وضع التركيز لمشابهات هذا الخطأ', 'Focus on similar issues'],
+  focusStartRule: ['بدء وضع التركيز ({rule})', 'Start Focus Mode ({rule})'],
+  focusAllDone: ['اكتملت مراجعة جميع المساجد المشابهة لهذا الخطأ!', 'All similar places for this rule have been reviewed!'],
   focusBatchAdded: ['✓ أضيف للدفعة ({n} تعديل) · الأقرب: {dist}', '✓ Added to batch ({n} edits) · Nearest: {dist}'],
   focusLoginRequired: ['سجّل الدخول بحساب OSM أولاً لتتمكن من إضافة التعديلات إلى الدفعة.', 'Log in with OSM first to add fixes to the batch.'],
   focusNoPrevious: ['لا توجد أماكن سابقة في هذه الجلسة.', 'No previous places in this focus session.'],
-  changesetSizeTip: ['💡 حجم مناسب: {n} تعديل (يُنصح بـ 20-30 تعديل للمجموعة).', '💡 Good batch size: {n} edits (20–30 edits recommended per changeset).'],
-  changesetSizeWarn: ['⚠️ تذكير: بلغت الدفعة {n} تعديلاً. يُنصح برفع مجموعة التغييرات الآن للحفاظ على حجم معتدل ومراجعة أسهل على OSM.', '⚠️ Reminder: Batch has {n} edits. Uploading now is recommended to keep your changeset size moderate for peer review.'],
-  changesetSizeAlert: ['🛑 تنبيه: وصلت الدفعة إلى {n} تعديلاً (الحد الأقصى الموصى به 50). يرجى رفع مجموعة التغييرات الآن لتفادي المجموعات الضخمة على OSM!', '🛑 Alert: Batch reached {n} edits (50 is max recommended). Please upload your changeset now to avoid massive diffs on OSM!'],
+  changesetSizeTip: ['حجم مناسب: {n} تعديل (يُنصح بـ 20-30 تعديل للمجموعة).', 'Good batch size: {n} edits (20–30 edits recommended per changeset).'],
+  changesetSizeWarn: ['تذكير: بلغت الدفعة {n} تعديلاً. يُنصح برفع مجموعة التغييرات الآن للحفاظ على حجم معتدل ومراجعة أسهل على OSM.', 'Reminder: Batch has {n} edits. Uploading now is recommended to keep your changeset size moderate for peer review.'],
+  changesetSizeAlert: ['تنبيه: وصلت الدفعة إلى {n} تعديلاً (الحد الأقصى الموصى به 50). يرجى رفع مجموعة التغييرات الآن لتفادي المجموعات الضخمة على OSM!', 'Alert: Batch reached {n} edits (50 is max recommended). Please upload your changeset now to avoid massive diffs on OSM!'],
   changesetUploadNow: ['رفع الدفعة الآن', 'Upload Batch Now'],
   changesetGuideTitle: ['إرشادات حجم مجموعة التغييرات (OSM Changeset Size)', 'OSM Changeset Size Guidelines'],
   changesetGuideBody: ['توصي إرشادات مجتمع خريطة الشارع المفتوحة بإبقاء مجموعات التغييرات صغيرة ومحددة (بين 20 و 50 تعديلاً كحد أقصى) لتسهيل مراجعتها على أدوات مثل OSMCha وتجنب التعارضات الكبيرة.', 'OpenStreetMap community best practices recommend keeping changesets small (20 to 50 edits maximum) so peer mappers can easily inspect them on OSMCha and merge conflicts are minimized.'],
@@ -93,9 +93,9 @@ export function getChangesetSizeReminder(count, lang = 'ar') {
     return {
       level: 'alert',
       text: isAr
-        ? `🛑 تنبيه: وصلت الدفعة إلى ${count} تعديلاً (الحد الأقصى الموصى به 50). يرجى رفع مجموعة التغييرات الآن لتفادي المجموعات الضخمة على OSM!`
-        : `🛑 Alert: Batch reached ${count} edits (50 is max recommended). Please upload your changeset now to avoid massive diffs on OSM!`,
-      shortText: isAr ? `🛑 الحد الأقصى (${count})` : `🛑 Limit reached (${count})`,
+        ? `تنبيه: وصلت الدفعة إلى ${count} تعديلاً (الحد الأقصى الموصى به 50). يرجى رفع مجموعة التغييرات الآن لتفادي المجموعات الضخمة على OSM!`
+        : `Alert: Batch reached ${count} edits (50 is max recommended). Please upload your changeset now to avoid massive diffs on OSM!`,
+      shortText: isAr ? `الحد الأقصى (${count})` : `Limit reached (${count})`,
       shouldWarn: true,
     };
   }
@@ -103,9 +103,9 @@ export function getChangesetSizeReminder(count, lang = 'ar') {
     return {
       level: 'warn',
       text: isAr
-        ? `⚠️ تذكير: بلغت الدفعة ${count} تعديلاً. يُنصح برفع مجموعة التغييرات الآن للحفاظ على حجم معتدل ومراجعة أسهل على OSM.`
-        : `⚠️ Reminder: Batch has ${count} edits. Uploading now is recommended to keep your changeset size moderate for peer review.`,
-      shortText: isAr ? `⚠️ يُنصح بالرفع (${count})` : `⚠️ Upload recommended (${count})`,
+        ? `تذكير: بلغت الدفعة ${count} تعديلاً. يُنصح برفع مجموعة التغييرات الآن للحفاظ على حجم معتدل ومراجعة أسهل على OSM.`
+        : `Reminder: Batch has ${count} edits. Uploading now is recommended to keep your changeset size moderate for peer review.`,
+      shortText: isAr ? `يُنصح بالرفع (${count})` : `Upload recommended (${count})`,
       shouldWarn: true,
     };
   }
@@ -113,9 +113,9 @@ export function getChangesetSizeReminder(count, lang = 'ar') {
     return {
       level: 'tip',
       text: isAr
-        ? `💡 حجم مناسب: ${count} تعديل (يُنصح بـ 20-30 تعديل للمجموعة).`
-        : `💡 Good batch size: ${count} edits (20–30 edits recommended per changeset).`,
-      shortText: isAr ? `💡 حجم مناسب (${count})` : `💡 Good size (${count})`,
+        ? `حجم مناسب: ${count} تعديل (يُنصح بـ 20-30 تعديل للمجموعة).`
+        : `Good batch size: ${count} edits (20–30 edits recommended per changeset).`,
+      shortText: isAr ? `حجم مناسب (${count})` : `Good size (${count})`,
       shouldWarn: false,
     };
   }
@@ -472,13 +472,13 @@ export const FocusMode = {
     // Rule display title
     const ruleTitles = {
       building_yes: isAr ? 'building=yes (تصنيف مبنى عام)' : 'building=yes (Generic Building)',
-      missing_amenity: isAr ? 'missing_amenity (مبنى بدون وسم)' : 'missing_amenity (Untagged Outline)',
-      missing_name_en: isAr ? 'missing_name_en (الاسم بالإنجليزي)' : 'missing_name_en (English Name)',
-      missing_denom: isAr ? 'missing_denom (المذهب)' : 'missing_denom (Denomination)',
-      qibla_deviation: isAr ? 'qibla_deviation (انحراف القبلة)' : 'qibla_deviation (Qibla Deviation)',
-      ml_geometry_anomaly: isAr ? 'ml_geometry_anomaly (شذوذ هندسي)' : 'ml_geometry_anomaly (ML Anomaly)',
-      duplicate_poi: isAr ? 'duplicate_poi (مكرر)' : 'duplicate_poi (Duplicate POI)',
-      outdated_tags: isAr ? 'outdated_tags (وسوم قديمة)' : 'outdated_tags (Outdated Tags)',
+      missing_amenity: isAr ? 'مبنى بدون وسم' : 'Untagged Outline',
+      missing_name_en: isAr ? 'الاسم بالإنجليزي' : 'English Name',
+      missing_denom: isAr ? 'المذهب' : 'Denomination',
+      qibla_deviation: isAr ? 'انحراف القبلة' : 'Qibla Deviation',
+      ml_geometry_anomaly: isAr ? 'شذوذ هندسي' : 'ML Anomaly',
+      duplicate_poi: isAr ? 'مكرر' : 'Duplicate POI',
+      outdated_tags: isAr ? 'وسوم قديمة' : 'Outdated Tags',
     };
     const ruleLabel = ruleTitles[focusRuleId] || focusRuleId;
 
@@ -486,7 +486,7 @@ export const FocusMode = {
       <div class="focus-hud-container" dir="${isAr ? 'rtl' : 'ltr'}">
         <div class="focus-hud-header">
           <div class="focus-hud-title-wrap">
-            <span class="focus-hud-badge">🎯 ${isAr ? 'وضع التركيز' : 'Focus Mode'}</span>
+            <span class="focus-hud-badge">${isAr ? 'وضع التركيز' : 'Focus Mode'}</span>
             <span class="focus-hud-rule">${escapeHtml(ruleLabel)}</span>
             <span class="focus-hud-count">(${fmtNum(remainingCount)} ${isAr ? 'مشابه متبقي' : 'similar left'})</span>
           </div>
@@ -499,33 +499,27 @@ export const FocusMode = {
             <span class="focus-next-name">${escapeHtml(nextName)} (${distText})</span>
           </div>
 
-          <button type="button" id="focus-btn-exit" class="focus-btn-exit" title="${t('focusExit')} (Esc)">
-            ✕
-          </button>
+          <button type="button" id="focus-btn-exit" class="focus-btn-exit" title="Esc">${t('focusExit')}</button>
         </div>
 
         <div class="focus-hud-toolbar">
           <div class="focus-hud-actions-primary">
             <button type="button" id="focus-btn-fix" class="focus-action-btn primary" title="${t('focusFixAndNext')} (Space / F)">
-              <span class="btn-icon">⚡</span>
               <span>${t('focusFixAndNext')}</span>
               <kbd class="focus-kbd">Space</kbd>
             </button>
 
             <button type="button" id="focus-btn-next" class="focus-action-btn" title="${t('focusNextNearest')} (] / N)">
-              <span class="btn-icon">⏩</span>
               <span>${t('focusNextNearest')}</span>
               <kbd class="focus-kbd">]</kbd>
             </button>
 
             <button type="button" id="focus-btn-skip" class="focus-action-btn subtle" title="${t('focusSkip')} (S)">
-              <span class="btn-icon">⏭️</span>
               <span>${t('focusSkip')}</span>
               <kbd class="focus-kbd">S</kbd>
             </button>
 
             <button type="button" id="focus-btn-prev" class="focus-action-btn subtle" title="${t('focusPrev')} ([ / P)" ${focusHistory.length === 0 ? 'disabled' : ''}>
-              <span class="btn-icon">⏪</span>
               <span>${t('focusPrev')}</span>
               <kbd class="focus-kbd">[</kbd>
             </button>
@@ -533,7 +527,6 @@ export const FocusMode = {
 
           <div class="focus-hud-batch-section">
             <button type="button" id="focus-btn-batch" class="focus-batch-btn ${reminder.level !== 'ok' ? reminder.level : ''}" title="${escapeHtml(reminder.text)}">
-              <span class="batch-icon">🧺</span>
               <span class="batch-text">${t('focusBatchBtn', { n: fmtNum(batchCount) })}</span>
               ${reminder.shouldWarn ? `<span class="reminder-tag">${reminder.shortText}</span>` : ''}
             </button>
@@ -542,10 +535,9 @@ export const FocusMode = {
 
         ${reminder.shouldWarn ? `
           <div class="focus-changeset-warning ${reminder.level}">
-            <span class="warn-icon">${reminder.level === 'alert' ? '🛑' : '⚠️'}</span>
             <span class="warn-text">${escapeHtml(reminder.text)}</span>
             <button type="button" id="focus-btn-upload-now" class="focus-warn-action">
-              ${t('changesetUploadNow')} 🚀
+              ${t('changesetUploadNow')}
             </button>
           </div>
         ` : ''}

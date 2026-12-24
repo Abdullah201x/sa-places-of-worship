@@ -2,7 +2,6 @@
 import { escapeHtml } from './escape.js';
 import './styles/fonts.css';
 import './styles/page.css';
-import './styles/tasks.css';
 import './translations_static.js';
 import { currentLang, setLanguage, addTranslations } from './i18n.js';
 import { initAnalytics, trackEvent } from './analytics.js';
@@ -45,8 +44,8 @@ addTranslations({
   btnNewSprint: ['+ إنشاء حملة جديدة (للمشرفين)', '+ New Sprint (Admin)'],
   activeSprintsHeading: ['الحملات الجارية والنشطة', 'Active Sprints'],
   noSprintsFound: ['لا توجد حملات نشطة حالياً. يمكنك للمشرفين إنشاء حملة جديدة.', 'No active sprints found. Admins can create a new sprint.'],
-  openBoardBtn: ['فتح لوحة الحملة ←', 'Open Sprint Board ←'],
-  backToSprints: ['← العودة إلى قائمة الحملات', '← Back to Sprints'],
+  openBoardBtn: ['فتح لوحة الحملة ←', 'Open Sprint Board →'],
+  backToSprints: ['→ العودة إلى قائمة الحملات', '← Back to Sprints'],
   exportMapRoulette: ['تصدير كـ MapRoulette', 'Export MapRoulette'],
   totalTiles: ['إجمالي المربعات:', 'Total Tiles:'],
   completedTiles: ['المعتمدة:', 'Validated:'],
@@ -57,11 +56,11 @@ addTranslations({
   tileLock: ['القفل الحالي:', 'Current Lock:'],
   tileMapper: ['رُسم بواسطة:', 'Mapped by:'],
   tileValidator: ['اعتُمد بواسطة:', 'Validated by:'],
-  lockMappingBtn: ['🔒 قفل للرسم (L)', '🔒 Lock for Mapping (L)'],
-  lockValidationBtn: ['🔍 قفل للتحقق (L)', '🔍 Lock for Validation (L)'],
-  markDoneBtn: ['✓ تم الانتهاء (D)', '✓ Mark Done (D)'],
-  approveBtn: ['★ اعتماد المربع (A)', '★ Approve Tile (A)'],
-  invalidateBtn: ['✕ طلب تصحيح (X)', '✕ Invalidate (X)'],
+  lockMappingBtn: ['قفل للرسم (L)', 'Lock for Mapping (L)'],
+  lockValidationBtn: ['قفل للتحقق (L)', 'Lock for Validation (L)'],
+  markDoneBtn: ['تم الانتهاء (D)', 'Mark Done (D)'],
+  approveBtn: ['اعتماد المربع (A)', 'Approve Tile (A)'],
+  invalidateBtn: ['طلب تصحيح (X)', 'Invalidate (X)'],
   releaseLockBtn: ['إلغاء القفل', 'Release Lock'],
   skipTileBtn: ['تخطي المربع (S)', 'Skip Tile (S)'],
   openInId: ['فتح في iD', 'Open in iD'],
@@ -89,13 +88,13 @@ let mapInstance = null;
 let mapInitializedForSlug = null;
 
 const STATE_COLORS = {
-  ready: { stroke: '#00f2fe', fill: '#00f2fe', fillOpacity: 0.22 },
-  mapping: { stroke: '#f59e0b', fill: '#f59e0b', fillOpacity: 0.4 },
-  mapped: { stroke: '#a855f7', fill: '#a855f7', fillOpacity: 0.4 },
-  validating: { stroke: '#38bdf8', fill: '#38bdf8', fillOpacity: 0.45 },
-  validated: { stroke: '#10b981', fill: '#10b981', fillOpacity: 0.45 },
-  invalidated: { stroke: '#f43f5e', fill: '#f43f5e', fillOpacity: 0.4 },
-  skipped: { stroke: '#64748b', fill: '#64748b', fillOpacity: 0.15 },
+  ready: { stroke: '#ffffff', fill: '#ffffff', fillOpacity: 0.18 },
+  mapping: { stroke: '#e07a00', fill: '#e07a00', fillOpacity: 0.5 },
+  mapped: { stroke: '#3c464e', fill: '#3c464e', fillOpacity: 0.6 },
+  validating: { stroke: '#7d888f', fill: '#7d888f', fillOpacity: 0.6 },
+  validated: { stroke: '#006b4f', fill: '#006b4f', fillOpacity: 0.6 },
+  invalidated: { stroke: '#c8102e', fill: '#c8102e', fillOpacity: 0.5 },
+  skipped: { stroke: '#b3bcc2', fill: '#b3bcc2', fillOpacity: 0.25 },
 };
 
 // ==========================================
@@ -111,7 +110,7 @@ export function renderAuthWidget() {
   if (token && userName) {
     container.innerHTML = `
       <div class="auth-user-badge" title="${isAr ? 'مسجل الدخول كـ' : 'Signed in as'} ${userName}">
-        <span class="auth-user-name">👤 ${userName}</span>
+        <span class="auth-user-name">${userName}</span>
         <button type="button" id="btn-tasks-logout" class="auth-logout-btn" title="${isAr ? 'تسجيل الخروج' : 'Log out'}">
           ${isAr ? 'خروج' : 'Logout'}
         </button>
@@ -236,7 +235,7 @@ function tilesToGeoJson(tiles, selectedId) {
         fillColor: style.fill,
         fillOpacity: isSelected ? 0.65 : style.fillOpacity,
         strokeColor: isSelected ? '#ffffff' : style.stroke,
-        strokeWidth: isSelected ? 3.5 : 1.5,
+        strokeWidth: isSelected ? 4 : 2,
       }
     });
   });
@@ -473,7 +472,6 @@ function renderSprintsGrid(sprints, grid) {
     card.innerHTML = `
       <div>
         <div class="sprint-card-header">
-          <span class="sprint-status-pill ${s.status}">${s.status}</span>
           <span class="sprint-hashtag">${escapeHtml(s.hashtag)}</span>
         </div>
         <h3 class="sprint-card-title">${escapeHtml(title)}</h3>
@@ -495,7 +493,7 @@ function renderSprintsGrid(sprints, grid) {
       </div>
 
       <a href="/tasks?sprint=${s.slug}" class="btn-open-sprint">
-        ${isAr ? 'فتح لوحة الحملة ←' : 'Open Sprint Board ←'}
+        ${isAr ? 'فتح لوحة الحملة ←' : 'Open Sprint Board →'}
       </a>
     `;
 
@@ -556,8 +554,8 @@ function renderBoardHeader() {
     if (currentSprint?._isDemo) {
       demoBanner.style.display = 'flex';
       demoBanner.textContent = isAr
-        ? 'ℹ️ وضع العرض التوضيحي: هذه الحملة تجريبية لاستكشاف النظام. التعديلات والقفل تجري محلياً في المتصفح.'
-        : 'ℹ️ Demo Preview Mode: This sprint is for exploration. Locking and status transitions are simulated locally in your browser.';
+        ? 'وضع العرض التوضيحي: هذه الحملة تجريبية لاستكشاف النظام. التعديلات والقفل تجري محلياً في المتصفح.'
+        : 'Demo Preview Mode: This sprint is for exploration. Locking and status transitions are simulated locally in your browser.';
     } else {
       demoBanner.style.display = 'none';
     }
@@ -669,7 +667,7 @@ function renderTileGrid(tiles) {
     cell.setAttribute('tabindex', '0');
     cell.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
     cell.setAttribute('aria-label', `Tile ${t.tile_id}, state ${t.state}, workload ${t.workload || 0}`);
-    cell.title = `Tile: ${t.tile_id} (${t.state})`;
+    cell.title = TILE_STATE_LABELS[t.state]?.[currentLang] || t.state;
 
     cell.innerHTML = `
       <span>${t.tile_id}</span>
@@ -719,13 +717,13 @@ function renderInspector(tile) {
   if (tile.state === 'ready' || tile.state === 'invalidated') {
     actionButtonsHtml = `
       <button type="button" class="tile-action-btn primary" id="btn-action-lock-mapping">
-        ${isAr ? '🔒 قفل للرسم (L)' : '🔒 Lock for Mapping (L)'}
+        ${isAr ? 'قفل للرسم (L)' : 'Lock for Mapping (L)'}
       </button>
     `;
   } else if (tile.state === 'mapping') {
     actionButtonsHtml = `
       <button type="button" class="tile-action-btn success" id="btn-action-done">
-        ${isAr ? '✓ تم الانتهاء من الرسم (D)' : '✓ Mark Done (D)'}
+        ${isAr ? 'تم الانتهاء من الرسم (D)' : 'Mark Done (D)'}
       </button>
       <button type="button" class="tile-action-btn secondary" id="btn-action-release">
         ${isAr ? 'إلغاء القفل' : 'Release Lock'}
@@ -734,30 +732,30 @@ function renderInspector(tile) {
   } else if (tile.state === 'mapped') {
     if (isOwnMapped) {
       actionButtonsHtml = `
-        <div class="tile-notice" style="font-size: 0.82rem; color: var(--color-text-muted); padding: 8px; background: rgba(255,255,255,0.05); border-radius: 6px;">
-          ${isAr ? '⚠️ لا يمكنك التحقق من مربع رسمته بنفسك. التحقق يتطلب مراجعاً آخر.' : '⚠️ You mapped this tile. Peer validation is required.'}
-        </div>
+        <p>
+          ${isAr ? 'لا يمكنك التحقق من مربع رسمته بنفسك. التحقق يتطلب مراجعاً آخر.' : 'You mapped this tile. Peer validation is required.'}
+        </p>
       `;
     } else {
       actionButtonsHtml = `
         <button type="button" class="tile-action-btn primary" id="btn-action-lock-validation">
-          ${isAr ? '🔍 قفل للتحقق (L)' : '🔍 Lock for Validation (L)'}
+          ${isAr ? 'قفل للتحقق (L)' : 'Lock for Validation (L)'}
         </button>
         <button type="button" class="tile-action-btn success" id="btn-action-approve">
-          ${isAr ? '★ اعتماد المربع (A)' : '★ Approve (A)'}
+          ${isAr ? 'اعتماد المربع (A)' : 'Approve (A)'}
         </button>
         <button type="button" class="tile-action-btn danger" id="btn-action-invalidate">
-          ${isAr ? '✕ طلب تصحيح (X)' : '✕ Invalidate (X)'}
+          ${isAr ? 'طلب تصحيح (X)' : 'Invalidate (X)'}
         </button>
       `;
     }
   } else if (tile.state === 'validating') {
     actionButtonsHtml = `
       <button type="button" class="tile-action-btn success" id="btn-action-approve">
-        ${isAr ? '★ اعتماد المربع (A)' : '★ Approve (A)'}
+        ${isAr ? 'اعتماد المربع (A)' : 'Approve (A)'}
       </button>
       <button type="button" class="tile-action-btn danger" id="btn-action-invalidate">
-        ${isAr ? '✕ طلب تصحيح (X)' : '✕ Invalidate (X)'}
+        ${isAr ? 'طلب تصحيح (X)' : 'Invalidate (X)'}
       </button>
       <button type="button" class="tile-action-btn secondary" id="btn-action-release">
         ${isAr ? 'إلغاء القفل' : 'Release Lock'}
@@ -792,10 +790,10 @@ function renderInspector(tile) {
 
     <div class="external-tools-box">
       <a href="${idUrl}" target="_blank" rel="noopener noreferrer" class="external-tool-btn">
-        ✏️ ${isAr ? 'فتح في iD' : 'Open in iD'}
+        ${isAr ? 'فتح في iD' : 'Open in iD'}
       </a>
       <button type="button" class="external-tool-btn" id="btn-josm-remote">
-        ⚡ ${isAr ? 'فتح في JOSM' : 'Open in JOSM'}
+        ${isAr ? 'فتح في JOSM' : 'Open in JOSM'}
       </button>
     </div>
 

@@ -61,7 +61,7 @@ test('reviewers can step through AI candidates and mark them', async ({ page }) 
 
   await popup.locator('.btn-ai-positive').click();
   await expect(popup.locator('.btn-ai-positive')).toHaveClass(/active/);
-  await expect(popup).toContainText('✅ 1');
+  await expect(popup).toContainText('Mosque 1');
   await expect(page.locator('#ai-count-pending')).toHaveText('1');
   expect(reviews).toHaveLength(1);
   expect(reviews[0]).toMatchObject({ method: 'PUT', body: { verdict: 'positive' }, csrf: '1' });

@@ -17,27 +17,23 @@
 
   <main class="community-main">
     <!-- Hero Intro -->
-    <section class="community-hero">
-      <div data-lang="ar">
-        <h1>إحصاءات المجتمع والتغطية</h1>
-        <p class="community-lead">
+    <div class="page-head">
+      <h1 class="sign"><span class="sign-names"><span lang="ar">إحصاءات المجتمع والتغطية</span><span lang="en">Community &amp; coverage</span></span></h1>
+      <div>
+        <p data-lang="ar">
           لوحة متابعة عامة لتغطية أماكن العبادة وجودة بياناتها في جميع المناطق الإدارية الثلاث عشرة للمملكة العربية السعودية، تُحدَّث يومياً من مستخلص <a href="https://www.openstreetmap.org">OpenStreetMap</a> لدول الخليج ومقترحات <a href="https://www.wikidata.org">ويكي بيانات</a>.
         </p>
-      </div>
-      <div data-lang="en" lang="en" dir="ltr">
-        <h1>Community &amp; coverage</h1>
-        <p class="community-lead">
+        <p data-lang="en">
           Public dashboard tracking OpenStreetMap place-of-worship coverage, data quality issues, and unmapped gaps across all 13 administrative provinces of Saudi Arabia, updated daily from the <a href="https://www.openstreetmap.org">OpenStreetMap</a> GCC extract and <a href="https://www.wikidata.org">Wikidata</a>.
         </p>
-      </div>
-
-      <div id="community-meta-bar" class="community-meta-bar" aria-live="polite">
+        <div id="community-meta-bar" class="community-meta-bar" aria-live="polite">
         <span class="meta-pill" id="meta-version-pill">
           <span data-lang="ar">جارٍ تحميل بيانات الإحصاءات...</span>
           <span data-lang="en">Loading live statistics...</span>
         </span>
       </div>
-    </section>
+      </div>
+    </div>
 
     <!-- Error banner (hidden unless API fails) -->
     <div id="community-error" class="community-error" style="display: none;" role="alert">
@@ -96,7 +92,7 @@
       <div class="section-heading">
         <div>
           <h2 id="sec-regions-title">
-            <span data-lang="ar">التغطية حسب المناطق الإدارية (١٣ منطقة)</span>
+            <span data-lang="ar">التغطية حسب المناطق الإدارية (13 منطقة)</span>
             <span data-lang="en">Coverage by Administrative Province (13 Regions)</span>
           </h2>
           <p class="section-sub">
@@ -110,28 +106,28 @@
         <div class="controls-bar">
           <div class="control-chips" id="region-metric-tabs" role="tablist" aria-label="مؤشر المقارنة بين المناطق">
             <button type="button" class="metric-chip active" data-metric="places_count" role="tab" aria-selected="true">
-              <span data-lang="ar">🕌 الأماكن المرصودة</span>
-              <span data-lang="en">🕌 Mapped Places</span>
+              <span data-lang="ar">الأماكن المرصودة</span>
+              <span data-lang="en">Mapped Places</span>
             </button>
             <button type="button" class="metric-chip" data-metric="coverage_pct" role="tab" aria-selected="false">
-              <span data-lang="ar">📊 نسبة التغطية (OSM مقابل المقترحات)</span>
-              <span data-lang="en">📊 Coverage Ratio (OSM vs Suggestions)</span>
+              <span data-lang="ar">نسبة التغطية (OSM مقابل المقترحات)</span>
+              <span data-lang="en">Coverage Ratio (OSM vs Suggestions)</span>
             </button>
             <button type="button" class="metric-chip" data-metric="gaps_count" role="tab" aria-selected="false">
-              <span data-lang="ar">🟧 فجوات التغطية</span>
-              <span data-lang="en">🟧 Coverage Gaps</span>
+              <span data-lang="ar">فجوات التغطية</span>
+              <span data-lang="en">Coverage Gaps</span>
             </button>
             <button type="button" class="metric-chip" data-metric="suggestions_count" role="tab" aria-selected="false">
-              <span data-lang="ar">🟣 اقتراحات ويكي بيانات</span>
-              <span data-lang="en">🟣 Wikidata Suggestions</span>
+              <span data-lang="ar">اقتراحات ويكي بيانات</span>
+              <span data-lang="en">Wikidata Suggestions</span>
             </button>
             <button type="button" class="metric-chip" data-metric="qibla_deviated_count" role="tab" aria-selected="false">
-              <span data-lang="ar">🕋 انحراف القبلة (≥ 20°)</span>
-              <span data-lang="en">🕋 Qibla Deviation (≥ 20°)</span>
+              <span data-lang="ar">انحراف القبلة (≥ 20°)</span>
+              <span data-lang="en">Qibla Deviation (≥ 20°)</span>
             </button>
             <button type="button" class="metric-chip" data-metric="anomalies_count" role="tab" aria-selected="false">
-              <span data-lang="ar">🤖 الشذوذ الهندسي</span>
-              <span data-lang="en">🤖 Geometry Anomalies</span>
+              <span data-lang="ar">الشذوذ الهندسي</span>
+              <span data-lang="en">Geometry Anomalies</span>
             </button>
           </div>
         </div>
@@ -140,7 +136,7 @@
         <div id="regions-bars-container" class="regions-bars-container" aria-live="polite"></div>
 
         <!-- Full Sortable Table -->
-        <div class="table-scroll-wrap">
+        <div class="table-scroll-wrap" tabindex="0">
           <table class="community-table" id="regions-table">
             <thead>
               <tr>
@@ -263,8 +259,8 @@
         <div class="panel-card">
           <div class="split-head">
             <h3 class="panel-title">
-              <span data-lang="ar">🏆 لوحة الشرف (المشاركة اختيارية)</span>
-              <span data-lang="en">🏆 Mapper Leaderboard (Opt-In)</span>
+              <span data-lang="ar">لوحة الشرف (المشاركة اختيارية)</span>
+              <span data-lang="en">Mapper Leaderboard (Opt-In)</span>
             </h3>
             <span class="panel-badge">
               <span data-lang="ar">تعديلات موثقة فقط</span>
@@ -280,8 +276,8 @@
         <div class="panel-card">
           <div class="split-head">
             <h3 class="panel-title">
-              <span data-lang="ar">📡 أحدث التعديلات الميدانية</span>
-              <span data-lang="en">📡 Recent Verified Changesets</span>
+              <span data-lang="ar">أحدث التعديلات الميدانية</span>
+              <span data-lang="en">Recent Verified Changesets</span>
             </h3>
             <span class="panel-badge">#sa-worship-map</span>
           </div>
@@ -294,8 +290,8 @@
         <div class="panel-card">
           <div class="split-head">
             <h3 class="panel-title">
-              <span data-lang="ar">✨ إصلاحات ملاحظات الجودة المكتملة</span>
-              <span data-lang="en">✨ Resolved Quality Issues</span>
+              <span data-lang="ar">إصلاحات ملاحظات الجودة المكتملة</span>
+              <span data-lang="en">Resolved Quality Issues</span>
             </h3>
             <span class="panel-badge">
               <span data-lang="ar">مكتملة ومؤكدة</span>

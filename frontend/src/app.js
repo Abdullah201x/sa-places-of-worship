@@ -31,7 +31,7 @@ export let heatmapLayer = null;
 export let markerClusterLayer = null;
 export let basemaps = {};
 export let currentBasemap = null;
-export let currentBasemapKey = 'dark';
+export let currentBasemapKey = 'light';
 
 // Login, OAuth and API editing live in js/osm_api.js (OsmApi).
 export let isOsmAnonymized = true;
@@ -137,14 +137,6 @@ export const MAP_INITIAL_CENTER = [24.0, 45.0]; // Centered on Saudi Arabia
 export const MAP_INITIAL_ZOOM = 6;
 export const CLUSTER_MIN_ZOOM = 11; // Zoom level at which individual markers/clusters appear
 export const KAABA_COORDS = { lat: 21.42252, lng: 39.82618 };
-
-// Color configuration for POIs
-export const RELIGION_COLORS = {
-  'muslim': '#93e6c1',
-  'christian': '#88c9de',
-  'unknown': '#ffb03a', // Gold/Amber
-  'other': '#ffd700'
-};
 
 // Localized labels for religion=* / denomination=* values (js/translations.js);
 // unknown values are shown as tagged.
@@ -259,7 +251,7 @@ export function dayIndex(isoString) {
 
 // Render a day-index back to a localized short date for slider labels.
 export function formatDay(day) {
-  return new Date(day * 86400000).toLocaleDateString(currentLang === 'ar' ? 'ar-SA' : 'en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
+  return new Date(day * 86400000).toLocaleDateString(currentLang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 
@@ -617,7 +609,7 @@ export function buildSuggestionPopup(props, lat, lon) {
   return `
     <div class="suggestion-popup" dir="${currentLang === 'ar' ? 'rtl' : 'ltr'}">
       <div class="suggestion-popup-header">
-        <h3 class="suggestion-title">🕌 ${escapeHtml(displayName)}</h3>
+        <h3 class="suggestion-title">${escapeHtml(displayName)}</h3>
         ${props.name_en && props.name_ar ? `<div class="suggestion-subtitle"><bdi>${escapeHtml(subtitle)}</bdi></div>` : ''}
       </div>
 
@@ -1144,7 +1136,7 @@ export function setupAppShell() {
       else if (actionId === 'toggle_satellite') {
         const satBtn = document.querySelector('#basemap-filters [data-basemap="satellite"]');
         const isSat = satBtn?.classList.contains('active');
-        const target = isSat ? document.querySelector('#basemap-filters [data-basemap="dark"]') : satBtn;
+        const target = isSat ? document.querySelector('#basemap-filters [data-basemap="light"]') : satBtn;
         target?.click();
       } else if (actionId === 'toggle_qibla') {
         document.getElementById('qibla-compass-toggle')?.click();
@@ -1241,7 +1233,7 @@ export function setBasemap(key) {
 
 // Rebuilds basemaps when CARTO API key is saved or cleared, without losing state
 export function reloadBasemapLayers() {
-  const activeKey = currentBasemapKey || 'dark';
+  const activeKey = currentBasemapKey || 'light';
   if (currentBasemap) {
     map.removeLayer(currentBasemap);
   }
@@ -1364,8 +1356,8 @@ export function initMap() {
   // Define available basemaps (uses keyless Esri Dark/Light by default, or CARTO if API key is provided)
   basemaps = createBasemapLayers();
 
-  // Add default (dark) basemap
-  currentBasemapKey = 'dark';
+  // The quiet light basemap leads
+  currentBasemapKey = 'light';
   currentBasemap = basemaps[currentBasemapKey];
   currentBasemap.addTo(map);
 
@@ -1859,21 +1851,17 @@ export function buildPlacePopup(props, mode) {
   if (mode === 'improve') {
     const issues = getIssues(props);
     return `
-      <div style="font-family: var(--font-body); text-align: start; padding: 2px;">
-        <h4 style="margin: 0 0 5px 0; font-size: 13px; font-weight: 700; color: #f1f5f9;">${escapeHtml(placeName(props))}</h4>
-        <span style="font-size: 10px; padding: 2px 6px; border-radius: 10px; background: rgba(255, 59, 48, 0.1); font-weight: 600; color: #ff3b30; border: 1px solid rgba(255, 59, 48, 0.2); display: inline-block; margin-top: 4px;">
-          ${t('popupIssueCount', { n: fmtNum(issues.length) })}
-        </span>
+      <div class="place-popup">
+        <h4>${escapeHtml(placeName(props))}</h4>
+        <span class="popup-issues">${t('popupIssueCount', { n: fmtNum(issues.length) })}</span>
       </div>
     `;
   }
   return `
-    <div style="font-family: var(--font-body); text-align: start; padding: 2px;">
-      <h4 style="margin: 0 0 5px 0; font-size: 13px; font-weight: 700; color: #f1f5f9;">${escapeHtml(placeName(props))}</h4>
-      <p style="margin: 0 0 5px 0; font-size: 11px; color: #94a3b8;">${props.name_en !== props.name ? escapeHtml(currentLang === 'en' ? props.name : props.name_en) : ''}</p>
-      <span style="font-size: 10px; padding: 2px 6px; border-radius: 10px; background: #eee; font-weight: 600; color: #333;">
-        ${escapeHtml(religionLabel(props.religion))}
-      </span>
+    <div class="place-popup">
+      <h4>${escapeHtml(placeName(props))}</h4>
+      <p>${props.name_en !== props.name ? escapeHtml(currentLang === 'en' ? props.name : props.name_en) : ''}</p>
+      <span>${escapeHtml(religionLabel(props.religion))}</span>
     </div>
   `;
 }
@@ -1930,17 +1918,17 @@ export function updateMapLayers() {
 
     // Render heatmap (different gradients for POI vs Improve)
     const poiGradient = {
-      0.2: '#287873',
-      0.4: '#44bd99',
-      0.6: '#b7ed9d',
-      0.9: '#ffcd74',
-      1.0: '#ff745a'
+      0.2: '#8cc9b3',
+      0.4: '#4fa588',
+      0.6: '#23866a',
+      0.9: '#006b4f',
+      1.0: '#003d2d'
     };
 
     const improveGradient = {
-      0.2: '#ffd700',  // Gold
-      0.6: '#ff9500',  // Amber
-      1.0: '#ff3b30'   // Red
+      0.2: '#f3b566',
+      0.6: '#e07a00',
+      1.0: '#9a3412'
     };
 
     heatmapLayer = kit.createHeatLayer(heatPoints, {
@@ -1996,18 +1984,14 @@ export function showDetails(props, lat, lon) {
   }
   updatePermalinkSoon();
 
-  // Ensure sidebar is expanded so user sees the details immediately
+  // The place sits at the top of the side panel, so open it and go there.
   setSidebarCollapsed(false);
-  setTimeout(() => {
-    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }, 100);
+  document.getElementById('sidebar').scrollTop = 0;
 
   document.getElementById('details-name-ar').innerText = props.name || t('unnamed');
-  document.getElementById('details-name-en').innerText = props.name_en || 'Unnamed';
+  document.getElementById('details-name-en').innerText = props.name_en && props.name_en !== props.name ? props.name_en : '';
   
-  const relSpan = document.getElementById('details-religion');
-  relSpan.innerText = religionLabel(props.religion);
-  relSpan.style.color = RELIGION_COLORS[props.religion] || RELIGION_COLORS.unknown;
+  document.getElementById('details-religion').innerText = religionLabel(props.religion);
   
   document.getElementById('details-denom').innerText = props.denomination !== 'unknown' ? denomLabel(props.denomination) : t('unspecified');
   
@@ -2029,10 +2013,7 @@ export function showDetails(props, lat, lon) {
   if (isOsmAnonymized) {
     userLink.innerText = t('guestContributor');
     userLink.href = '#';
-    userLink.style.pointerEvents = 'auto';
-    userLink.style.opacity = '0.85';
-    userLink.style.textDecoration = 'underline';
-    userLink.style.cursor = 'pointer';
+    userLink.classList.remove('off');
     userLink.onclick = (e) => {
       e.preventDefault();
       const authOverlay = document.getElementById('osm-auth-overlay');
@@ -2043,9 +2024,7 @@ export function showDetails(props, lat, lon) {
 
     changesetLink.innerText = t('hiddenGdpr');
     changesetLink.href = '#';
-    changesetLink.style.pointerEvents = 'none';
-    changesetLink.style.opacity = '0.6';
-    changesetLink.style.textDecoration = 'none';
+    changesetLink.classList.add('off');
 
     if (guestToolsNotice) guestToolsNotice.style.display = 'flex';
   } else {
@@ -2055,31 +2034,23 @@ export function showDetails(props, lat, lon) {
     if (props.last_edited_by) {
       userLink.innerText = props.last_edited_by;
       userLink.href = `${osmBase}/user/${encodeURIComponent(props.last_edited_by)}`;
-      userLink.style.pointerEvents = 'auto';
-      userLink.style.opacity = '1';
-      userLink.style.textDecoration = '';
+      userLink.classList.remove('off');
 
       document.getElementById('details-uid').innerText = props.user_id ?? '-';
 
       changesetLink.innerText = props.changeset_id ?? '-';
       changesetLink.href = props.changeset_id ? `${osmBase}/changeset/${props.changeset_id}` : '#';
-      changesetLink.style.pointerEvents = props.changeset_id ? 'auto' : 'none';
-      changesetLink.style.opacity = '1';
-      changesetLink.style.textDecoration = '';
+      changesetLink.classList.toggle('off', !props.changeset_id);
     } else {
       userLink.innerText = '…';
       userLink.href = '#';
-      userLink.style.pointerEvents = 'none';
-      userLink.style.opacity = '0.6';
-      userLink.style.textDecoration = 'none';
+      userLink.classList.add('off');
 
       document.getElementById('details-uid').innerText = '…';
 
       changesetLink.innerText = '…';
       changesetLink.href = '#';
-      changesetLink.style.pointerEvents = 'none';
-      changesetLink.style.opacity = '0.6';
-      changesetLink.style.textDecoration = 'none';
+      changesetLink.classList.add('off');
 
       if (props.osm_id) {
         OsmApi.fetchLastEdit(type, props.osm_id, props.version).then(meta => {
@@ -2090,17 +2061,13 @@ export function showDetails(props, lat, lon) {
           if (selectedPlace && selectedPlace.properties === props) {
             userLink.innerText = meta.user || t('anonymous');
             userLink.href = meta.user ? `${osmBase}/user/${encodeURIComponent(meta.user)}` : '#';
-            userLink.style.pointerEvents = meta.user ? 'auto' : 'none';
-            userLink.style.opacity = '1';
-            userLink.style.textDecoration = '';
+            userLink.classList.toggle('off', !meta.user);
 
             document.getElementById('details-uid').innerText = meta.uid ?? '-';
 
             changesetLink.innerText = meta.changeset ?? '-';
             changesetLink.href = meta.changeset ? `${osmBase}/changeset/${meta.changeset}` : '#';
-            changesetLink.style.pointerEvents = meta.changeset ? 'auto' : 'none';
-            changesetLink.style.opacity = '1';
-            changesetLink.style.textDecoration = '';
+            changesetLink.classList.toggle('off', !meta.changeset);
           }
         }).catch(() => {
           if (selectedPlace && selectedPlace.properties === props) {
@@ -2167,7 +2134,7 @@ export function showDetails(props, lat, lon) {
     newOsmoseBtn.addEventListener('click', async () => {
       if (!osmoseBox) return;
       osmoseBox.style.display = 'block';
-      osmoseBox.innerHTML = `<div style="font-size: 11px; color: var(--color-text-muted); padding: 8px;">${currentLang === 'ar' ? 'جارٍ فحص خادم Osmose...' : 'Checking Osmose server...'}</div>`;
+      osmoseBox.innerHTML = `<div class="input-help">${currentLang === 'ar' ? 'جارٍ فحص خادم Osmose...' : 'Checking Osmose server...'}</div>`;
       try {
         const result = await fetchNearbyOsmoseIssues(lat, lon);
         renderOsmoseResults(osmoseBox, result, lat, lon);
@@ -2189,20 +2156,20 @@ export function showDetails(props, lat, lon) {
       const dev = props.ml_anomaly.qibla_dev;
       const qAz = props.ml_anomaly.qibla_az;
       const bAz = props.ml_anomaly.bldg_az;
-      let badgeColor = '#34c759';
+      let level = 'ok';
       let badgeText = t('qiblaVeryAccurate');
       if (dev >= currentQiblaDevThreshold) {
-        badgeColor = '#ff3b30';
+        level = 'problem';
         badgeText = t('qiblaSevere');
       } else if (dev > 10) {
-        badgeColor = '#ff9500';
+        level = 'check';
         badgeText = t('qiblaSlight');
       }
       qiblaVal.innerHTML = `
-        <span style="display: inline-block; padding: 2px 7px; border-radius: 4px; font-weight: 700; font-size: 11px; background: ${badgeColor}20; color: ${badgeColor}; border: 1px solid ${badgeColor}40; margin-left: 6px;">
+        <span class="qibla-badge qibla-badge--${level}">
           ${dev}° (${badgeText})
         </span>
-        <span style="font-size: 11px; color: #777;">${t('qiblaAxes', { q: qAz, b: bAz })}</span>
+        <span class="input-help">${t('qiblaAxes', { q: qAz, b: bAz })}</span>
       `;
       qiblaRow.style.display = 'flex';
     } else {
@@ -2518,6 +2485,10 @@ export function setupEventListeners() {
     });
   }
 
+  document.getElementById('btn-close-details').addEventListener('click', () => {
+    document.getElementById('details-panel').style.display = 'none';
+  });
+
   // Basemap Chips Selector
   const basemapChips = document.querySelectorAll('#basemap-filters .chip');
   basemapChips.forEach(chip => {
@@ -2726,7 +2697,6 @@ export function setupEventListeners() {
   });
 
   const shortcutsOverlay = document.getElementById('shortcuts-overlay');
-  document.getElementById('btn-shortcuts').addEventListener('click', () => openModal(shortcutsOverlay));
   document.getElementById('btn-close-shortcuts').addEventListener('click', () => closeModal(shortcutsOverlay));
   shortcutsOverlay.addEventListener('click', (e) => {
     if (e.target === shortcutsOverlay) closeModal(shortcutsOverlay);
@@ -3059,7 +3029,7 @@ export function setupEventListeners() {
   const redirectUriDisplay = document.getElementById('osm-redirect-uri-display');
   if (redirectUriDisplay) {
     if (window.location.protocol === 'http:') {
-      redirectUriDisplay.innerHTML = `${escapeHtml(OsmApi.redirectUri())} <span style="color:#ffb03a; font-size:11px; display:block; margin-top:3px;">⚠️ يتطلب OpenStreetMap بروتوكول HTTPS. شغّل: npm run dev</span>`;
+      redirectUriDisplay.innerHTML = `${escapeHtml(OsmApi.redirectUri())} <span class="warn-text">يتطلب OpenStreetMap بروتوكول HTTPS. شغّل: npm run dev</span>`;
     } else {
       redirectUriDisplay.innerText = OsmApi.redirectUri();
     }
@@ -3289,9 +3259,9 @@ export function renderNoteMarker(noteFeature) {
     lat, lon,
     closed: isClosed,
     popupHtml: `
-    <div style="font-family: var(--font-body); text-align: start; padding: 2px; max-width: 220px;">
-      <p style="margin: 0 0 6px 0; font-size: 12px; color: #e2e8f0; white-space: pre-wrap;">${escapeHtml(commentText)}</p>
-      <a href="${noteUrl}" target="_blank" rel="noopener noreferrer" style="font-size: 11px;">${t('noteOpenOnOsm')}</a>
+    <div class="place-popup">
+      <p>${escapeHtml(commentText)}</p>
+      <a href="${noteUrl}" target="_blank" rel="noopener noreferrer">${t('noteOpenOnOsm')}</a>
     </div>
   `
   });
@@ -3606,13 +3576,13 @@ export function openAddMosqueComposer(lat, lon, prefill = {}) {
   if (authStatus) {
     if (canEdit) {
       const user = OsmApi.userName();
-      authStatus.innerHTML = `<span style="color: #00ff87;">✓ ${escapeHtml(t('addMosquePostedAs', { name: user }))}</span>`;
+      authStatus.innerHTML = `<span class="ok-text">✓ ${escapeHtml(t('addMosquePostedAs', { name: user }))}</span>`;
       if (submitBtn) submitBtn.disabled = false;
     } else {
       authStatus.innerHTML = `
-        <div style="background: rgba(255, 176, 58, 0.1); border: 1px solid rgba(255, 176, 58, 0.3); padding: 8px 12px; border-radius: 8px; margin-bottom: 6px;">
-          <p style="color: #ffb03a; margin: 0 0 6px 0; font-size: 11.5px;">${escapeHtml(t('addMosqueNeedsAuth'))}</p>
-          <button type="button" id="btn-add-mosque-quick-login" class="quick-fix-btn" style="font-size: 11.5px; padding: 4px 10px; cursor: pointer;">
+        <div class="warn-box">
+          <p>${escapeHtml(t('addMosqueNeedsAuth'))}</p>
+          <button type="button" id="btn-add-mosque-quick-login" class="quick-fix-btn">
             ${escapeHtml(currentLang === 'ar' ? 'تسجيل الدخول عبر OSM' : 'Log in with OSM')}
           </button>
         </div>

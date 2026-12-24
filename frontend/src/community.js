@@ -27,7 +27,7 @@ addTranslations({
   kpiPolygonShare: ['مرسوم كمضلع مبنى (Way)', 'Traced as Building Polygons'],
   kpiPolygonShareSub: ['{ways} مضلع مقابل {nodes} نقطة مفردة', '{ways} polygons vs {nodes} single points'],
   kpiTotalGaps: ['فجوات التغطية السكانية', 'Populated Coverage Gaps'],
-  kpiTotalGapsSub: ['خلايا طرق تبعد > ٧٥٠م عن أي مسجد', 'Road-network grid cells > 750 m from a mosque'],
+  kpiTotalGapsSub: ['خلايا طرق تبعد > 750م عن أي مسجد', 'Road-network grid cells > 750 m from a mosque'],
   kpiTotalSuggestions: ['اقتراحات ويكي بيانات', 'Wikidata Suggestions'],
   kpiTotalSuggestionsSub: ['{named} مسماة · {unnamed} بدون اسم', '{named} named · {unnamed} unnamed'],
   kpiSuggestionsFallbackSub: ['مساجد موثقة في ويكي بيانات غير مرصودة في OSM', 'Mosques in Wikidata missing from OSM'],
@@ -61,8 +61,8 @@ addTranslations({
   issueAnomalyTitle: ['شذوذ هندسي مكتشف بـ Isolation Forest', 'Geometry Anomaly (Isolation Forest)'],
   issueAnomalyMeta: ['من المباني المقاسة هندسياً ({total})', 'of geometrically measured buildings ({total})'],
 
-  totalKingdomRow: ['إجمالي المملكة (١٣ منطقة)', 'Kingdom Total (13 Provinces)'],
-  allKingdomOption: ['جميع مناطق المملكة (١٣ منطقة)', 'All Kingdom (13 Provinces)'],
+  totalKingdomRow: ['إجمالي المملكة (13 منطقة)', 'Kingdom Total (13 Provinces)'],
+  allKingdomOption: ['جميع مناطق المملكة (13 منطقة)', 'All Kingdom (13 Provinces)'],
 
   metricPlaces: ['الأماكن المرصودة', 'Mapped Places'],
   metricCoveragePct: ['نسبة التغطية الحالية في OSM', 'Current OSM Coverage Ratio'],
@@ -71,9 +71,9 @@ addTranslations({
   metricQibla: ['انحراف القبلة (≥ 20°)', 'Qibla Deviation (≥ 20°)'],
   metricAnomalies: ['الشذوذ الهندسي', 'Geometry Anomalies'],
 
-  historyEarlyNoticeTitle: ['بدأ تسجيل السجل الزمني في ٢٨ أكتوبر ٢٠٢٦', 'Historical tracking started on 28 October 2026'],
+  historyEarlyNoticeTitle: ['بدأ تسجيل السجل الزمني في 28 أكتوبر 2026', 'Historical tracking started on 28 October 2026'],
   historyEarlyNoticeBody: [
-    'تُسجَّل لقطة جديدة تلقائياً بعد كل تحديث يومي لبيانات OpenStreetMap (٢٣:٣٠ بالتوقيت العالمي). يتسع المنحنى الزمني يوماً بعد يوم مع تراكم القراءات.',
+    'تُسجَّل لقطة جديدة تلقائياً بعد كل تحديث يومي لبيانات OpenStreetMap (23:30 بالتوقيت العالمي). يتسع المنحنى الزمني يوماً بعد يوم مع تراكم القراءات.',
     'A new snapshot is recorded automatically after each daily OpenStreetMap pipeline run (23:30 UTC). The trend line will grow day by day as snapshots accumulate.',
   ],
   historyEmpty: ['لا توجد لقطات زمنية مسجلة لهذا النطاق بعد.', 'No historical snapshots recorded for this selection yet.'],
@@ -102,7 +102,7 @@ addTranslations({
 
 function fmtPct(value, digits = 1) {
   const num = Number.isFinite(value) ? value : 0;
-  return num.toLocaleString(currentLang === 'ar' ? 'ar-SA' : 'en-US', {
+  return num.toLocaleString(currentLang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US', {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
@@ -202,32 +202,27 @@ function renderKpiCards() {
 
   const cards = [
     {
-      accent: 'cyan',
       value: fmtNum(totalPlaces),
       label: t('kpiTotalPlaces'),
       sub: t('kpiTotalPlacesSub', { muslim: fmtNum(muslimPlaces), pct: muslimPct }),
     },
     hasGeomSplit
       ? {
-          accent: 'emerald',
           value: `${polygonPct}%`,
           label: t('kpiPolygonShare'),
           sub: t('kpiPolygonShareSub', { ways: fmtNum(waysCount), nodes: fmtNum(nodesCount) }),
         }
       : {
-          accent: 'emerald',
           value: fmtNum(overallStats.total_regions || 13),
-          label: t('metaRegionsLabel'),
+          label: t('metaRegionsLabel').replace(/:$/, ''),
           sub: '',
         },
     {
-      accent: 'amber',
       value: fmtNum(overallStats.total_gaps || 0),
       label: t('kpiTotalGaps'),
       sub: t('kpiTotalGapsSub'),
     },
     {
-      accent: 'purple',
       value: fmtNum(overallStats.total_suggestions || 0),
       label: t('kpiTotalSuggestions'),
       sub:
@@ -236,13 +231,11 @@ function renderKpiCards() {
           : t('kpiSuggestionsFallbackSub'),
     },
     {
-      accent: 'gold',
       value: fmtNum(qiblaCount),
       label: t('kpiQiblaDeviated'),
       sub: t('kpiQiblaDeviatedSub', { footprints: fmtNum(footprintsCount), pct: qiblaPct }),
     },
     {
-      accent: 'coral',
       value: fmtNum(overallStats.anomaly_places || 0),
       label: t('kpiAnomalies'),
       sub: t('kpiAnomaliesSub'),
@@ -252,7 +245,7 @@ function renderKpiCards() {
   grid.innerHTML = cards
     .map(
       c => `
-      <article class="kpi-card accent-${c.accent}">
+      <article class="kpi-card">
         <div class="kpi-value">${escapeHtml(c.value)}</div>
         <div class="kpi-label">${escapeHtml(c.label)}</div>
         ${c.sub ? `<div class="kpi-sub">${escapeHtml(c.sub)}</div>` : ''}
@@ -288,39 +281,31 @@ function renderIssueBreakdown() {
   const checks = [
     {
       id: 'mapped_as_node',
-      icon: '📍',
       title: t('issueNodeTitle'),
       meta: t('issueNodeMeta', { total: fmtNum(totalPlaces) }),
       count: nodesCount,
       pct: totalPlaces > 0 ? (nodesCount / totalPlaces) * 100 : 0,
-      color: 'amber',
     },
     {
       id: 'qibla_deviation',
-      icon: '🕋',
       title: t('issueQiblaTitle'),
       meta: t('issueQiblaMeta', { total: fmtNum(footprintsCount) }),
       count: qiblaCount,
       pct: footprintsCount > 0 ? (qiblaCount / footprintsCount) * 100 : 0,
-      color: 'gold',
     },
     {
       id: 'duplicate_poi',
-      icon: '👯',
       title: t('issueMergedTitle'),
       meta: t('issueMergedMeta'),
       count: mergedNodes,
       pct: totalPlaces > 0 ? (mergedNodes / totalPlaces) * 100 : 0,
-      color: 'cyan',
     },
     {
       id: 'ml_geometry_anomaly',
-      icon: '🤖',
       title: t('issueAnomalyTitle'),
       meta: t('issueAnomalyMeta', { total: fmtNum(footprintsCount) }),
       count: anomalyCount,
       pct: footprintsCount > 0 ? (anomalyCount / footprintsCount) * 100 : 0,
-      color: 'coral',
     },
   ];
 
@@ -379,7 +364,6 @@ function renderIssueBreakdown() {
           <a href="/#mode=improve&issue=${encodeURIComponent(item.id)}" class="check-row check-row-link">
             <div class="check-row-head">
               <div class="check-title-wrap">
-                <span class="check-icon">${item.icon}</span>
                 <div>
                   <div class="check-title">${escapeHtml(item.title)}</div>
                   <div class="check-meta">${escapeHtml(item.meta)}</div>
@@ -391,7 +375,7 @@ function renderIssueBreakdown() {
               </div>
             </div>
             <div class="check-bar-track">
-              <div class="check-bar-fill fill-${item.color}" style="width: ${Math.min(100, Math.max(1.5, item.pct)).toFixed(2)}%"></div>
+              <div class="check-bar-fill" style="width: ${(item.count ? Math.min(100, Math.max(1.5, item.pct)) : 0).toFixed(2)}%"></div>
             </div>
           </a>
         `
@@ -406,25 +390,6 @@ function regionDisplayName(r) {
   return currentLang === 'ar' ? r.name : r.name_en || r.name;
 }
 
-function metricColorClass(metric) {
-  switch (metric) {
-    case 'places_count':
-      return 'fill-cyan';
-    case 'coverage_pct':
-      return 'fill-emerald';
-    case 'gaps_count':
-      return 'fill-amber';
-    case 'suggestions_count':
-      return 'fill-purple';
-    case 'qibla_deviated_count':
-      return 'fill-gold';
-    case 'anomalies_count':
-      return 'fill-coral';
-    default:
-      return 'fill-cyan';
-  }
-}
-
 function renderRegionsBars() {
   const container = document.getElementById('regions-bars-container');
   if (!container || !regionsData.length) return;
@@ -434,7 +399,6 @@ function renderRegionsBars() {
     1,
     ...sorted.map(r => (activeRegionMetric === 'coverage_pct' ? 100 : Number(r[activeRegionMetric] || 0)))
   );
-  const colorClass = metricColorClass(activeRegionMetric);
 
   container.innerHTML = sorted
     .map(r => {
@@ -450,7 +414,7 @@ function renderRegionsBars() {
             <span class="region-name-text">${escapeHtml(regionDisplayName(r))}</span>
           </div>
           <div class="region-bar-track">
-            <div class="region-bar-fill ${colorClass}" style="width: ${Math.max(rawVal > 0 ? 1.5 : 0, pctWidth).toFixed(2)}%"></div>
+            <div class="region-bar-fill" style="width: ${Math.max(rawVal > 0 ? 1.5 : 0, pctWidth).toFixed(2)}%"></div>
           </div>
           <div class="region-bar-val">${escapeHtml(formattedVal)}</div>
         </div>
@@ -604,21 +568,6 @@ function getRegionSeries(rows, regionCode) {
     .sort((a, b) => new Date(a.recorded_at).getTime() - new Date(b.recorded_at).getTime());
 }
 
-function historyMetricColor(metric) {
-  switch (metric) {
-    case 'places_count':
-      return '#00f2fe';
-    case 'gaps_count':
-      return '#ffb03a';
-    case 'suggestions_count':
-      return '#a855f7';
-    case 'anomalies_count':
-      return '#f43f5e';
-    default:
-      return '#00f2fe';
-  }
-}
-
 function historyMetricLabel(metric) {
   switch (metric) {
     case 'places_count':
@@ -663,7 +612,7 @@ async function renderHistorySection() {
     return;
   }
 
-  const strokeColor = historyMetricColor(activeHistoryMetric);
+  const strokeColor = '#006b4f';
   const values = series.map(pt => Number(pt[activeHistoryMetric] || 0));
   const minVal = Math.min(...values);
   const maxVal = Math.max(...values);
@@ -705,8 +654,8 @@ async function renderHistorySection() {
     .map(tickVal => {
       const y = yOf(tickVal).toFixed(1);
       return `
-        <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4" />
-        <text x="${padLeft - 10}" y="${Number(y) + 4}" text-anchor="end" fill="#94a3b8" font-size="11">${escapeHtml(fmtNum(Math.round(tickVal)))}</text>
+        <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="#c9d0d4" stroke-dasharray="4 4" />
+        <text x="${padLeft - 10}" y="${Number(y) + 4}" text-anchor="end" fill="#4d5a65" font-size="13">${escapeHtml(fmtNum(Math.round(tickVal)))}</text>
       `;
     })
     .join('');
@@ -732,13 +681,13 @@ async function renderHistorySection() {
       const showLabel = i === 0 || i === points.length - 1 || i % labelStep === 0;
       return `
         <g class="chart-point">
-          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="#0a0b10" stroke="${strokeColor}" stroke-width="3">
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="#ffffff" stroke="${strokeColor}" stroke-width="3">
             <title>${escapeHtml(p.version)} (${escapeHtml(p.dateStr)}): ${escapeHtml(fmtNum(p.val))}</title>
           </circle>
           ${
             showLabel
-              ? `<text x="${p.x.toFixed(1)}" y="${(p.y - 11).toFixed(1)}" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="700">${escapeHtml(fmtNum(p.val))}</text>
-                 <text x="${p.x.toFixed(1)}" y="${height - 12}" text-anchor="middle" fill="#94a3b8" font-size="11">${escapeHtml(p.dateStr)}</text>`
+              ? `<text x="${p.x.toFixed(1)}" y="${(p.y - 11).toFixed(1)}" text-anchor="middle" fill="#17202a" font-size="13" font-weight="700">${escapeHtml(fmtNum(p.val))}</text>
+                 <text x="${p.x.toFixed(1)}" y="${height - 12}" text-anchor="middle" fill="#4d5a65" font-size="13">${escapeHtml(p.dateStr)}</text>`
               : ''
           }
         </g>
@@ -750,7 +699,6 @@ async function renderHistorySection() {
     series.length <= 2
       ? `
       <div class="history-early-banner">
-        <span class="early-icon">ℹ️</span>
         <div>
           <strong>${escapeHtml(t('historyEarlyNoticeTitle'))}</strong>
           <p>${escapeHtml(t('historyEarlyNoticeBody'))}</p>
@@ -792,7 +740,7 @@ async function renderHistorySection() {
   // Render compact reverse-chronological table of snapshots (latest first)
   const latestFirst = [...series].reverse().slice(0, 15);
   tableWrap.innerHTML = `
-    <div class="table-scroll-wrap">
+    <div class="table-scroll-wrap" tabindex="0">
       <table class="community-table compact-table">
         <thead>
           <tr>
@@ -827,9 +775,7 @@ async function renderHistorySection() {
 
 function renderAvatarBadge(name, className = 'avatar-thumb') {
   const initial = (name || '?').trim()[0].toUpperCase();
-  let hash = 0;
-  for (let i = 0; i < (name || '').length; i++) hash = (hash * 31 + name.charCodeAt(i)) % 360;
-  return `<span class="${className} initials-badge" style="background-color: hsl(${hash}, 40%, 35%); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; border-radius: 50%; user-select: none;">${escapeHtml(initial)}</span>`;
+  return `<span class="${className} initials-badge">${escapeHtml(initial)}</span>`;
 }
 
 function renderUserOptinBox() {
@@ -901,7 +847,7 @@ function renderLeaderboard() {
   container.innerHTML = `
     <div class="leaderboard-list">
       ${leaderboardList.map((m, idx) => {
-        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        const medal = idx + 1;
         const medalClass = idx === 0 ? 'rank-gold' : idx === 1 ? 'rank-silver' : idx === 2 ? 'rank-bronze' : 'rank-num';
         return `
           <div class="leaderboard-row">
@@ -986,7 +932,7 @@ function renderFixedIssues() {
         return `
           <div class="recent-edit-row">
             <div class="edit-row-top">
-              <span class="badge status-fixed" style="font-size: 11px;">✓ ${currentLang === 'ar' ? 'تم الإصلاح' : 'Fixed'}</span>
+              <span class="badge status-fixed">${currentLang === 'ar' ? 'تم الإصلاح' : 'Fixed'}</span>
               <div class="edit-mapper-name">
                 <strong dir="auto">${escapeHtml(pName)}</strong>
                 <a href="https://www.openstreetmap.org/${escapeHtml(objRef)}" target="_blank" rel="noopener" class="changeset-link" dir="ltr">${escapeHtml(objRef)} ↗</a>
@@ -994,7 +940,7 @@ function renderFixedIssues() {
               <span class="edit-time">${escapeHtml(fmtDate(ch.observed_at || ch.osm_timestamp, true))}</span>
             </div>
             <div class="edit-comment">
-              <code dir="ltr" style="font-size: 11px; color: #94a3b8;">${escapeHtml(formatTagDiff(ch.tag_diff))}</code>
+              <code dir="ltr">${escapeHtml(formatTagDiff(ch.tag_diff))}</code>
             </div>
             ${ch.region_code ? `
               <div class="edit-tags-pill">

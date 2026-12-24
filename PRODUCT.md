@@ -29,7 +29,7 @@ Unlike generic map viewers or standard OSM tag checkers, Manara combines an offl
 ## Capabilities and Constraints
 
 - **Capabilities:**
-  - Fast vector map rendering via MapLibre GL / Leaflet with PMTiles and raster basemaps (satellite, dark mode, street).
+  - Fast vector map rendering via MapLibre GL / Leaflet with PMTiles and raster basemaps (light, streets, satellite, dark).
   - Coverage gap analysis with drivable road density weighted against mosque proximity (~440m grid cells).
   - Anomaly detection: building footprint area, geometric distortion (Isolation Forest), Qibla alignment deviation.
   - Interactive OSM review workflow: direct node/way editing, MapRoulette task generation, JOSM remote control, and Overpass export.
@@ -42,8 +42,9 @@ Unlike generic map viewers or standard OSM tag checkers, Manara combines an offl
 ## Brand Commitments
 
 - **Name:** Manara (خارطة المنارة لأماكن العبادة).
-- **Typography:** Cairo Variable (`--font-title`, `--font-body`) for harmonious Arabic and Latin bilingual readability.
-- **Palette:** Modern geospatial dark UI palette with cyan (`#00f2fe`) and electric emerald (`#00ff87`) accents, balanced on deep navy/slate backgrounds (`#0a0b10`).
+- **Look:** road signs, shared with saudiosm.org and its other tools. The rules are in `DESIGN.md`.
+- **Typography:** Noto Kufi Arabic with Overpass on signs and controls, IBM Plex Sans Arabic for text. All self-hosted and under the SIL Open Font License.
+- **Palette:** light only. Green `#006b4f` is Manara's sign colour; ink `#17202a` marks what is chosen.
 
 ## Evidence on Hand
 
@@ -62,6 +63,6 @@ Unlike generic map viewers or standard OSM tag checkers, Manara combines an offl
 
 ## Accessibility & Inclusion
 
-- Adherence to WCAG AA color contrast guidelines (4.5:1 text on dark backgrounds, 3:1 for large graphical accents).
+- Adherence to WCAG AA color contrast guidelines (4.5:1 for text, 3:1 for controls and marks).
 - Keyboard-accessible map navigation, dialog focus rings, and explicit ARIA labels for bilingual screen readers.
 - Respect `prefers-reduced-motion` for animated transitions and map panning.

@@ -144,5 +144,15 @@ describe('Live Duplicate POI Inspector (OSM API 0.6)', () => {
       await renderDuplicateInspector(container, { osm_id: 123 }, 24.5, 46.5);
       expect(container.style.display).toBe('none');
     });
+
+    it('shows OSM user names as text, never as HTML', async () => {
+      vi.stubGlobal('localStorage', { getItem: () => null });
+      const element = { id: 1, version: 2, user: '<img src=x>', timestamp: '2026-01-01T00:00:00Z', tags: { name: 'مسجد' } };
+      vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ elements: [element] }) })));
+      const container = { style: {}, innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
+      await renderDuplicateInspector(container, { osm_id: 1, osm_type: 'way', poi_node_id: 2 }, 24.5, 46.5);
+      expect(container.innerHTML).toContain('&lt;img');
+      expect(container.innerHTML).not.toContain('<img');
+    });
   });
 });

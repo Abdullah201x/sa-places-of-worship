@@ -10,17 +10,17 @@ import { ReviewMarks, refreshAfterReviewChange } from './review.js';
 import { sendJosmCommand } from './josm.js';
 
 addTranslations({
-  dupInspectorTitle: ['🔍 الفحص المباشر للازدواجية (OSM Live Diff)', '🔍 Live Duplicate Diff (OSM API)'],
+  dupInspectorTitle: ['الفحص المباشر للازدواجية (OSM Live Diff)', 'Live Duplicate Diff (OSM API)'],
   dupInspectorLoading: ['جارٍ فحص خادم خريطة الشارع المفتوحة مباشرة...', 'Fetching live elements from OpenStreetMap...'],
   dupInspectorError: ['تعذر جلب البيانات المباشرة من خادم OSM.', 'Could not fetch live elements from OSM.'],
-  dupNodeGone: ['✅ النقطة المكررة تم حذفها بالفعل على OSM!', '✅ The duplicate node is already deleted on OSM!'],
+  dupNodeGone: ['النقطة المكررة تم حذفها بالفعل على OSM!', 'The duplicate node is already deleted on OSM!'],
   dupNodeGoneDesc: ['تم حل هذا التكرار مسبقاً من قِبل مجتمع OSM. يمكنك تحديث الحالة محلياً لإخفاء التنبيه.', 'This duplicate was already resolved on OSM by the community. You can mark it fixed locally.'],
   dupMarkFixed: ['تحديث الحالة محلياً إلى تم الحل ✓', 'Mark as Resolved Locally ✓'],
-  dupRelationAlert: ['⚠️ تحذير: النقطة جزء من {n} علاقة (Relation) على OSM!', '⚠️ Warning: Node belongs to {n} relation(s) on OSM!'],
+  dupRelationAlert: ['تحذير: النقطة جزء من {n} علاقة (Relation) على OSM!', 'Warning: Node belongs to {n} relation(s) on OSM!'],
   dupRelationDesc: ['حذف هذه النقطة سيتسبب في كسر علاقات على الخريطة! لا يجوز حذفها تلقائياً، بل يجب فحصها ومعالجتها يدوياً عبر JOSM.', 'Deleting this node will break OSM relations! Do not delete mechanically; inspect and fix relations manually via JOSM.'],
-  dupDistinctPoi: ['💡 تنبيه: النقطة قد تمثل مصلى فرعياً أو قسماً مخصصاً (مثل مصلى النساء)', '💡 Notice: Node may represent an indoor sub-facility (e.g. musalla/women prayer hall)'],
+  dupDistinctPoi: ['تنبيه: النقطة قد تمثل مصلى فرعياً أو قسماً مخصصاً (مثل مصلى النساء)', 'Notice: Node may represent an indoor sub-facility (e.g. musalla/women prayer hall)'],
   dupDistinctPoiDesc: ['النقطة تحمل وسوماً خاصة تختلف عن المبنى. يُفضّل الإبقاء عليها كمعلم داخلي وإزالة وسم دار العبادة العام من المبنى إن لم يكن مسجداً مستقلاً.', 'The node carries distinct tags. Keep it as an indoor POI and adjust the building tagging if appropriate.'],
-  dupTrueDuplicate: ['💡 توصية: كلا العنصرين يمثلان نفس المسجد تماماً', '💡 Recommendation: Both elements represent the exact same mosque'],
+  dupTrueDuplicate: ['توصية: كلا العنصرين يمثلان نفس المسجد تماماً', 'Recommendation: Both elements represent the exact same mosque'],
   dupTrueDuplicateDesc: ['يُنصح بفتح المعلمين معاً في JOSM، ودمج أي وسوم إضافية على المبنى، ثم حذف النقطة بأمان.', 'Open both in JOSM, transfer missing tags to the building, and delete the redundant node safely.'],
   dupOpenJosm: ['تعديل المعلمين معاً في JOSM ↗', 'Edit both in JOSM ↗'],
   dupViewNode: ['عرض النقطة على OSM ↗', 'View Node on OSM ↗'],
@@ -29,7 +29,7 @@ addTranslations({
   dupTagKey: ['الوسم (Key)', 'Tag Key'],
   dupBuildingVal: ['المبنى (Building)', 'Building Outline'],
   dupNodeVal: ['النقطة (Node)', 'Inner Node'],
-  dupRefetch: ['إعادة الفحص المباشر 🔄', 'Re-fetch Live 🔄'],
+  dupRefetch: ['إعادة الفحص المباشر', 'Re-fetch Live'],
   dupVersion: ['الإصدار', 'Version'],
   dupLastEdit: ['آخر تعديل', 'Last edit'],
   dupNoTags: ['(لا توجد وسوم)', '(no tags)'],
@@ -276,7 +276,7 @@ export async function renderDuplicateInspector(containerEl, props, lat, lon) {
     console.warn('Failed to inspect live duplicate:', err);
     containerEl.innerHTML = `
       <div class="duplicate-inspector-card error">
-        <div class="dup-error-msg">⚠️ ${t('dupInspectorError')} (${escapeHtml(err.message)})</div>
+        <div class="dup-error-msg">${t('dupInspectorError')} (${escapeHtml(err.message)})</div>
         <button type="button" class="dup-action-btn refetch" id="btn-dup-retry">
           ${t('dupRefetch')}
         </button>
@@ -388,7 +388,7 @@ function renderAnalysisView(containerEl, props, lat, lon, { wayEl, nodeEl, analy
     <div class="duplicate-inspector-card">
       <div class="dup-card-header">
         <h4 class="dup-card-title">${t('dupInspectorTitle')}</h4>
-        <button type="button" class="dup-btn-refetch" id="btn-dup-refetch" title="${t('dupRefetch')}">🔄</button>
+        <button type="button" class="dup-btn-refetch" id="btn-dup-refetch">${t('dupRefetch')}</button>
       </div>
 
       <!-- Live Diagnosis Banner -->
@@ -407,22 +407,22 @@ function renderAnalysisView(containerEl, props, lat, lon, { wayEl, nodeEl, analy
       <div class="dup-meta-grid">
         <div class="dup-meta-col way">
           <div class="dup-meta-title">
-            <span>🏛️ ${isAr ? 'المبنى' : 'Building'} (${wayType}/${wayId})</span>
+            <span>${isAr ? 'المبنى' : 'Building'} (${wayType}/${wayId})</span>
             <a href="${siteUrl}/${wayType}/${wayId}" target="_blank" rel="noopener noreferrer">↗</a>
           </div>
           ${wayMeta ? `
-            <div class="dup-meta-info">${t('dupVersion')} ${wayMeta.v} • ${wayMeta.user} • ${wayMeta.date}</div>
+            <div class="dup-meta-info">${t('dupVersion')} ${wayMeta.v} • <bdi>${escapeHtml(wayMeta.user)}</bdi> • ${wayMeta.date}</div>
           ` : `<div class="dup-meta-info gone">${t('dupMissing')}</div>`}
         </div>
 
         <div class="dup-meta-col node">
           <div class="dup-meta-title">
-            <span>📍 ${isAr ? 'النقطة' : 'Node'} (node/${nodeId})</span>
+            <span>${isAr ? 'النقطة' : 'Node'} (node/${nodeId})</span>
             <a href="${siteUrl}/node/${nodeId}" target="_blank" rel="noopener noreferrer">↗</a>
           </div>
           ${nodeMeta ? `
-            <div class="dup-meta-info">${t('dupVersion')} ${nodeMeta.v} • ${nodeMeta.user} • ${nodeMeta.date}</div>
-          ` : `<div class="dup-meta-info gone">❌ ${isAr ? 'محذوفة' : 'Deleted'}</div>`}
+            <div class="dup-meta-info">${t('dupVersion')} ${nodeMeta.v} • <bdi>${escapeHtml(nodeMeta.user)}</bdi> • ${nodeMeta.date}</div>
+          ` : `<div class="dup-meta-info gone">${isAr ? 'محذوفة' : 'Deleted'}</div>`}
         </div>
       </div>
 
@@ -458,7 +458,7 @@ function renderAnalysisView(containerEl, props, lat, lon, { wayEl, nodeEl, analy
       <!-- Action Footer -->
       <div class="dup-card-actions">
         <button type="button" class="dup-action-btn josm" id="btn-dup-josm">
-          <span>⚡ ${t('dupOpenJosm')}</span>
+          <span>${t('dupOpenJosm')}</span>
         </button>
       </div>
     </div>

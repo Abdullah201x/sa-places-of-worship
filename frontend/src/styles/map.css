@@ -1,0 +1,105 @@
+/* The map and everything drawn on it. */
+#map { flex: 1; min-height: 0; margin-right: var(--rail); background: var(--land); }
+.sidebar-collapsed #map { margin-right: 0; }
+#map .maplibregl-map, #map .maplibregl-popup { font: 400 14px/1.6 var(--font-text); }
+.maplibregl-ctrl-scale { direction: ltr; }
+#map .maplibregl-ctrl-bottom-right { max-width: calc(100% - 58px); }
+#map .maplibregl-ctrl-attrib { padding: 2px 7px; background: rgb(255 255 255 / .86); font: 12px/1.45 var(--font-text); }
+#map .maplibregl-ctrl-group { overflow: hidden; border: 2px solid var(--ink); border-radius: 6px; box-shadow: none; }
+#map .maplibregl-ctrl-group button { width: 40px; height: 40px; }
+#map .maplibregl-ctrl-group button:focus-visible { outline: 3px solid var(--ink); outline-offset: -5px; }
+
+.map-cluster {
+  display: grid;
+  place-content: center;
+  width: 100%;
+  height: 100%;
+  padding-top: .1em;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  background: var(--manara);
+  color: #fff;
+  font: 700 14px/1 var(--font-sign);
+}
+.map-cluster--improve { background: var(--orange); color: var(--ink); }
+.suggestion-cluster { border-color: var(--ink); background: #fff; color: var(--ink); }
+.ai-cluster { border-color: var(--ink); background: var(--works); color: var(--ink); }
+
+.add-mosque-marker { cursor: grab; }
+.add-mosque-marker-pin, .note-marker-inner { width: 30px; height: 30px; margin-bottom: 9px; border: 3px solid #fff; border-radius: 50% 50% 50% 0; background: var(--manara); outline: 2px solid var(--ink); transform: rotate(-45deg); }
+.note-marker-inner { width: 24px; height: 24px; background: var(--works); }
+.note-marker.closed .note-marker-inner { background: var(--steel); }
+.review-target { width: 52px; height: 52px; border: 4px solid var(--works); border-radius: 50%; outline: 2px solid var(--ink); box-shadow: inset 0 0 0 2px var(--ink); pointer-events: none; }
+
+#map .maplibregl-popup-content { min-width: 190px; padding: 14px 16px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; box-shadow: none; color: var(--ink); }
+#map .maplibregl-popup-close-button { inset: 2px 2px auto auto; width: 34px; height: 34px; font-size: 22px; }
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: var(--ink); }
+.maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: var(--ink); }
+.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--ink); }
+.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--ink); }
+.place-popup { text-align: start; }
+[lang='ar'] .place-popup, [lang='ar'] .map-context-menu { direction: rtl; }
+.place-popup h4, .suggestion-title { font-size: 16px; }
+.place-popup p { color: var(--muted); }
+.map-context-menu { display: grid; gap: 8px; margin-top: 20px; }
+.suggestion-popup { display: grid; gap: 10px; text-align: start; }
+.suggestion-popup-header { padding-inline-end: 26px; }
+[dir='ltr'] .suggestion-popup-header { padding-inline: 0 30px; }
+.suggestion-subtitle, .suggestion-meta-label { color: var(--muted); }
+.suggestion-meta-item { display: flex; justify-content: space-between; gap: 14px; padding-block: 4px; border-top: 1px solid var(--line); }
+.suggestion-meta-val { font-weight: 500; text-align: end; }
+.suggestion-actions > * { flex: 1 1 44%; font-size: 13px; }
+.ai-question { font-weight: 500; }
+.ai-verdicts { display: flex; gap: 6px; }
+.ai-verdicts > * { flex: 1; padding-inline: 6px; font-size: 13px; }
+
+/* The Qibla needle sits on the visible centre of the map. */
+.qibla-compass {
+  position: absolute;
+  top: calc((100% + var(--mast) - var(--foot)) / 2);
+  left: calc(50% - var(--rail) / 2);
+  z-index: 5;
+  width: 120px;
+  height: 120px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  outline: 2px solid #fff;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.sidebar-collapsed .qibla-compass { left: 50%; }
+.compass-needle-container, .compass-needle-container svg { display: block; width: 100%; height: 100%; }
+
+.app-statusbar { position: relative; z-index: 21; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex: 0 0 var(--foot); padding-inline: 16px; border-top: 1px solid var(--line); background: var(--ground); font-size: 13px; white-space: nowrap; }
+.statusbar-start, .statusbar-end { display: flex; align-items: center; gap: 8px; }
+.statusbar-center { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.statusbar-action { min-height: 24px; padding: 0 8px; border: 0; background: none; font-size: 13px; }
+
+.topbar-freshness { display: flex; gap: 14px; margin-inline-end: 6px; font: 400 13px/1.6 var(--font-text); }
+.freshness-tag { display: flex; align-items: center; gap: 5px; }
+.freshness-dot { width: 9px; height: 9px; border: 2px solid var(--manara); border-radius: 50%; }
+.dot-live { background: var(--manara); }
+
+.batch-dock { position: absolute; bottom: calc(var(--foot) + 16px); left: 66px; z-index: 19; }
+.batch-dock:is(.warn, .alert) { background: var(--works); }
+
+/* Loading: the dashes of a road move until the map is there. */
+#loading-overlay { position: absolute; inset: 0; z-index: 2000; display: grid; place-content: center; background: var(--land); transition: opacity .25s, visibility .25s; }
+#loading-overlay.hidden { opacity: 0; visibility: hidden; }
+.loading-box { width: min(300px, 80vw); text-align: center; }
+.loading-box p { font: 700 17px/1.7 var(--font-sign); }
+.loading-spinner { height: 22px; margin-bottom: 16px; border-radius: 3px; background: linear-gradient(90deg, #fff 14px, transparent 0) 0 50% / 26px 2.5px repeat-x var(--road); animation: road 1s linear infinite; }
+.error .loading-spinner { background: var(--stop); animation: none; }
+@keyframes road { to { background-position-x: 26px; } }
+
+@media (max-width: 768px) {
+  #map, .sidebar-collapsed #map { margin: 0 0 58px; }
+  #app-container:not(.sidebar-collapsed) #map { margin-bottom: 52dvh; }
+  .qibla-compass, .sidebar-collapsed .qibla-compass { left: 50%; }
+  .qibla-compass { top: calc((100% + var(--mast) - var(--foot) - 52dvh) / 2); }
+  .sidebar-collapsed .qibla-compass { top: calc((100% + var(--mast) - var(--foot) - 58px) / 2); }
+  .batch-dock { bottom: auto; top: calc(var(--mast) + 10px); left: 12px; }
+  #sb-version, #sb-version + span { display: none; }
+  .app-statusbar { gap: 8px; padding-inline: 12px; }
+  #map .maplibregl-ctrl-attrib { max-width: 74vw; font-size: 10.5px; line-height: 1.35; }
+}

@@ -5,8 +5,8 @@ import { wantsGl } from '../src/map_kit.js';
 
 describe('gapScoreToColor', () => {
   it('hits the gradient stops and clamps outside 0..1', () => {
-    expect(gapScoreToColor(0)).toEqual([63, 43, 150]);
-    expect(gapScoreToColor(0.5)).toEqual([168, 192, 255]);
+    expect(gapScoreToColor(0)).toEqual([246, 208, 140]);
+    expect(gapScoreToColor(0.5)).toEqual([224, 122, 0]);
     expect(gapScoreToColor(1)).toEqual(GAP_GRADIENT_STOPS.at(-1).color);
     expect(gapScoreToColor(-3)).toEqual(gapScoreToColor(0));
     expect(gapScoreToColor(9)).toEqual(gapScoreToColor(1));

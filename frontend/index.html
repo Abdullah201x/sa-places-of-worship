@@ -6,10 +6,9 @@
   <title>خارطة الكثافة وفجوات التغطية لأماكن العبادة بالمملكة</title>
   <link rel="icon" href="/icon.svg">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#0c1e1d">
+  <meta name="theme-color" content="#006b4f">
   <link rel="canonical" href="https://manara.saudiosm.org/">
   <meta name="description" content="خارطة تفاعلية لعرض التوزيع الجغرافي ونقاط الكثافة وفجوات التغطية لأماكن العبادة في المملكة العربية السعودية مع إمكانية التعديل عبر OpenStreetMap.">
-  <link rel="stylesheet" href="./src/styles/tokens.css">
   <link rel="stylesheet" href="./src/styles/index.css">
 </head>
 <body>
@@ -23,19 +22,19 @@
           <span class="search-trigger-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></span>
           <span class="search-trigger-text" data-lang="ar">ابحث أو نفّذ أمراً...</span>
           <span class="search-trigger-text" data-lang="en">Search or command...</span>
-          <kbd class="search-trigger-kbd">⌘K</kbd>
+          <kbd class="search-trigger-kbd">K</kbd>
         </button>
       </div>
 
       <div class="topbar-end">
         <div id="topbar-freshness" class="topbar-freshness" role="group" aria-label="حالة حداثة البيانات">
           <div id="freshness-live-tag" class="freshness-tag" title="حداثة البث المباشر (OSM Live)">
-            <span class="freshness-dot dot-live">●</span>
+            <span class="freshness-dot dot-live" aria-hidden="true"></span>
             <span class="freshness-lbl"><span data-lang="ar">مباشر:</span><span data-lang="en">Live:</span></span>
             <time id="freshness-live-time" class="freshness-time" datetime="">–</time>
           </div>
           <div id="freshness-data-tag" class="freshness-tag" title="عمر بيانات الخريطة وقواعد الفحص">
-            <span class="freshness-dot dot-data">●</span>
+            <span class="freshness-dot dot-data" aria-hidden="true"></span>
             <span class="freshness-lbl"><span data-lang="ar">بيانات:</span><span data-lang="en">Data:</span></span>
             <time id="freshness-data-time" class="freshness-time" datetime="">–</time>
           </div>
@@ -53,14 +52,123 @@
           <h1><span data-lang="ar">خريطة أماكن العبادة</span><span data-lang="en">Places of worship</span></h1>
           <div class="header-actions">
             <button type="button" id="btn-edit-history" class="header-action-btn">سجل تعديلاتي</button>
-            <button type="button" id="btn-shortcuts" class="header-action-btn" title="اختصارات لوحة المفاتيح (?)" aria-label="اختصارات لوحة المفاتيح">?</button>
           </div>
         </div>
 
         <p class="data-updated" id="data-updated" hidden></p>
       </header>
 
-      <!-- Search Section -->
+      <section id="details-panel" aria-label="تفاصيل الموقع المحدد">
+        <h2 class="section-title">تفاصيل الموقع</h2>
+        <button type="button" id="btn-close-details"><span data-lang="ar">إغلاق</span><span data-lang="en">Close</span></button>
+        <div class="details-card">
+          <div class="sign place-sign"><div class="sign-names">
+            <span lang="ar" id="details-name-ar"></span>
+            <span lang="en" id="details-name-en"></span>
+          </div></div>
+          <p class="place-ref"><bdi class="sign-shield" id="details-osm-id" dir="ltr"></bdi></p>
+
+          <!-- Review marks (improve mode) -->
+          <div id="details-review-actions" class="review-actions" style="display: none;">
+            <span id="details-review-status" class="review-status"></span>
+            <button type="button" id="btn-review-fixed" class="review-action-btn fixed"></button>
+            <button type="button" id="btn-review-skip" class="review-action-btn"></button>
+            <button type="button" id="btn-review-unmark" class="review-action-btn subtle"></button>
+          </div>
+
+          <div class="details-row">
+            <span class="details-label">الديانة</span>
+            <span class="details-val accent" id="details-religion">مسلم</span>
+          </div>
+          <div class="details-row">
+            <span class="details-label">المذهب / الطائفة</span>
+            <span class="details-val" id="details-denom">سني</span>
+          </div>
+          <div class="details-row">
+            <span class="details-label">المدينة</span>
+            <span class="details-val" id="details-city">الرياض</span>
+          </div>
+          <div class="details-row">
+            <span class="details-label">الإحداثيات</span>
+            <span class="details-val" id="details-coords" dir="ltr">24.7136, 46.6753</span>
+          </div>
+          <div class="details-row">
+            <span class="details-label">آخر تعديل بواسطة</span>
+            <span class="details-val"><a id="details-user" class="details-link" href="#" target="_blank" rel="noopener noreferrer">مستخدم</a></span>
+          </div>
+          <div class="details-row">
+            <span class="details-label">معرّف المستخدم (UID)</span>
+            <span class="details-val" id="details-uid">0</span>
+          </div>
+          <div class="details-row">
+            <span class="details-label">رقم التغيير (Changeset)</span>
+            <span class="details-val"><a id="details-changeset" class="details-link" href="#" target="_blank" rel="noopener noreferrer">0</a></span>
+          </div>
+          <div class="details-row">
+            <span class="details-label">تاريخ آخر تعديل</span>
+            <span class="details-val" id="details-edited-at">-</span>
+          </div>
+          <div class="details-row" id="row-details-qibla" style="display: none;">
+            <span class="details-label">محاذاة القبلة</span>
+            <span class="details-val" id="details-qibla">-</span>
+          </div>
+
+          <!-- Quality Issues Warning Box -->
+          <div id="details-quality-issues" class="quality-issues-box">
+            <h3 class="quality-issues-title">
+              <span>مشاكل جودة البيانات المكتشفة</span>
+            </h3>
+            <ul id="details-issues-list" class="issues-list">
+              <!-- Dynamically populated -->
+            </ul>
+          </div>
+
+          <!-- Live Duplicate POI Inspector & Diff -->
+          <div id="details-duplicate-diff" class="duplicate-diff-container" style="display: none;"></div>
+          
+          <!-- Quick tag fixes through the OSM API (js/editing.js) -->
+          <div id="details-quick-fixes" class="mapper-tools-box quick-fixes-box" style="display: none;"></div>
+
+          <!-- Mapper Editing Tools -->
+          <div id="details-mapper-tools" class="mapper-tools-box">
+            <h3 class="mapper-tools-title">أدوات تعديل ومساهمة الخرائط</h3>
+            <div class="mapper-buttons">
+              <a id="btn-edit-osm" class="mapper-btn id-editor" href="#" target="_blank" rel="noopener noreferrer">تعديل عبر iD Editor (ويب)</a>
+              <button type="button" id="btn-edit-josm" class="mapper-btn josm-editor">تعديل عبر JOSM (تحكم عن بعد)</button>
+              <a id="btn-view-osm" class="mapper-btn osm-site" href="#" target="_blank" rel="noopener noreferrer">عرض المعلم على OSM</a>
+              <button type="button" id="btn-osmose-nearby" class="mapper-btn osmose-editor">
+                <span data-lang="ar">فحص تنبيهات Osmose القريبة</span>
+                <span data-lang="en">Check nearby Osmose alerts</span>
+              </button>
+              <button type="button" id="btn-add-note-here" class="mapper-btn">إضافة ملاحظة OSM هنا</button>
+            </div>
+            <div id="osmose-results-container" class="osmose-results-container" style="display: none;"></div>
+          </div>
+
+          <!-- Guest Mode Editing Block -->
+          <div id="details-guest-tools-notice" class="info-alert" style="display: none;">
+            <span>بيانات المساهمين التفصيلية (اسم المحرر ومعرف المستخدم ومجموعة التعديل) محجوبة كزائر بموجب GDPR. يمكنك <a href="#" id="link-guest-login">تسجيل الدخول بحساب OSM</a> لإظهارها.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="sign overview">
+        <div class="stats-grid" role="group" aria-label="ملخص الإحصاءات">
+          <div class="stat-card">
+            <span class="stat-lbl" id="total-count-label">إجمالي الأماكن</span>
+            <span class="stat-val highlight" id="total-count">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-lbl" id="visible-count-label">في النطاق المرئي</span>
+            <span class="stat-val" id="visible-count">0</span>
+          </div>
+        </div>
+        <button type="button" id="start-review" class="sign-button">
+          <span data-lang="ar">ابدأ المراجعة حسب الأولوية</span><span data-lang="en">Start priority review</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+        </button>
+      </section>
+
       <div class="control-group" id="search-section">
         <h2 class="section-title">البحث عن موقع</h2>
         <div class="search-wrapper">
@@ -72,194 +180,46 @@
         </div>
       </div>
 
-      <!-- Mode Toggle -->
       <div class="control-group map-modes">
         <h2 class="section-title">وضع لوحة التحكم</h2>
-        <div class="mode-toggle-container">
+        <div class="mode-toggle-container sign-gantry">
           <button class="mode-btn active" id="mode-poi" data-mode="poi">كثافة الأماكن</button>
           <button class="mode-btn" id="mode-gap" data-mode="gap">فجوات التغطية</button>
           <button class="mode-btn" id="mode-improve" data-mode="improve">تحسين البيانات</button>
         </div>
       </div>
 
-      <!-- Stats Grid -->
-      <section class="stats-grid" aria-label="ملخص الإحصاءات">
-        <div class="stat-card">
-          <span class="stat-val highlight" id="total-count">0</span>
-          <span class="stat-lbl" id="total-count-label">إجمالي الأماكن</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-val" id="visible-count">0</span>
-          <span class="stat-lbl" id="visible-count-label">في النطاق المرئي</span>
-        </div>
-      </section>
-
-      <button type="button" id="start-review">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 2 2 4-5m-6 13 2 2 4-5M13 6h8m-8 10h8"/></svg>
-        <span data-lang="ar">ابدأ المراجعة حسب الأولوية</span><span data-lang="en">Start priority review</span>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
-      </button>
-
-      <!-- Review queue: N / P step through the current list -->
       <div id="review-nav-box" class="review-nav-box">
-        <button type="button" id="btn-review-prev" class="review-nav-btn" title="السابق (P)">▶</button>
+        <button type="button" id="btn-review-prev" class="review-nav-btn" title="السابق (P)" aria-label="السابق (P)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
         <div class="review-nav-text">
           <span id="review-nav-counter">-</span>
           <span id="review-today-count" class="review-today" style="display: none;"></span>
         </div>
-        <button type="button" id="btn-review-next" class="review-nav-btn" title="التالي (N)">◀</button>
+        <button type="button" id="btn-review-next" class="review-nav-btn" title="التالي (N)" aria-label="التالي (N)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
 
-      <!-- Gap Info Box -->
       <div id="gap-info-box" class="info-alert" style="display: none;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="alert-icon">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="12" y1="16" x2="12" y2="12"></line>
-          <line x1="12" y1="8" x2="12.01" y2="8"></line>
-        </svg>
         <span>توضح فجوات التغطية الخلايا الجغرافية المأهولة بالسكان (بناءً على شبكة الطرق المكتشفة) والتي تحتوي على <strong>صفر</strong> من المساجد أو أماكن العبادة. تمثل البؤر الحمراء والبرتقالية عجزاً كبيراً في التغطية.</span>
       </div>
 
-      <!-- Gap Priority Urgency Filter -->
       <div id="gap-filter-box" class="control-group" style="display: none;">
         <h2 class="section-title">أولوية الفجوة السكنية (AI)</h2>
         <div class="chips-container" id="gap-urgency-filters" role="group" aria-label="تصفية فجوات التغطية حسب الأولوية">
           <button type="button" class="chip active" data-gap-urgency="all">جميع الفجوات</button>
-          <button type="button" class="chip" data-gap-urgency="high_urgency">🔥 الفجوات السكنية الحرجة فقط (أولوية ≥ 50)</button>
+          <button type="button" class="chip" data-gap-urgency="high_urgency">الفجوات السكنية الحرجة فقط (أولوية ≥ 50)</button>
         </div>
       </div>
 
-      <!-- Gap Mode: Open Current Map Area in Editor to Survey/Add a Mosque -->
       <div id="gap-josm-box" class="control-group" style="display: none;">
         <h2 class="section-title">إضافة مسجد جديد</h2>
         <p class="section-hint">بعد تحديد موقع الفجوة باستخدام مؤشر القبلة والخارطة، أضف المسجد كعقدة مباشرة من هنا أو افتح نطاق العرض في المحررات الخارجية.</p>
         <div class="mapper-buttons">
-          <button type="button" id="btn-open-area-direct" class="mapper-btn direct-editor">⚡ إضافة كعقدة مباشرة (الموقع الحالي)</button>
+          <button type="button" id="btn-open-area-direct" class="mapper-btn direct-editor">إضافة كعقدة مباشرة (الموقع الحالي)</button>
           <a id="btn-open-area-id" class="mapper-btn id-editor" href="#" target="_blank" rel="noopener noreferrer">إضافة عبر iD Editor (ويب)</a>
           <button id="btn-open-area-josm" class="mapper-btn josm-editor">إضافة عبر JOSM (تحكم عن بعد)</button>
         </div>
       </div>
 
-      <!-- Base Map Selection -->
-      <div class="control-group" id="basemap-section">
-        <div class="section-header-row">
-          <h2 class="section-title">خارطة الأساس</h2>
-          <button type="button" id="btn-carto-config" class="carto-config-btn" title="إعدادات مزود CARTO API" aria-label="إعدادات مزود CARTO API">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 2l-2 2m-1.5 6.1L16 11l-1.5-1.5L16 8l-1.5-1.5L13 8l-1.5-1.5L10 8 4 14l-2 5 5-2 6-6 1.5 1.5L16 11l1.5-1.5L16 8l1.5-1.5L19 8l1.5-1.5z"></path>
-            </svg>
-            <span id="carto-badge-text">مفتاح CARTO</span>
-          </button>
-        </div>
-        <div class="chips-container" id="basemap-filters" role="group" aria-label="أزرار اختيار خارطة الأساس">
-          <button class="chip active" data-basemap="dark"><span data-lang="ar">داكن</span><span data-lang="en">Dark</span></button>
-          <button class="chip" data-basemap="satellite"><span data-lang="ar">فضائي</span><span data-lang="en">Satellite</span></button>
-          <button class="chip" data-basemap="light"><span data-lang="ar">فاتح</span><span data-lang="en">Light</span></button>
-          <button class="chip" data-basemap="streets"><span data-lang="ar">الشوارع</span><span data-lang="en">Streets</span></button>
-        </div>
-      </div>
-
-      <!-- Qibla Compass Toggle -->
-      <div class="control-group" id="compass-toggle-section">
-        <h2 class="section-title">مؤشر اتجاه القبلة</h2>
-        <div class="switch-control-wrapper">
-          <label class="switch">
-            <input type="checkbox" id="qibla-compass-toggle">
-            <span class="slider-switch round"></span>
-          </label>
-          <span class="switch-label" id="qibla-switch-label">عرض مؤشر القبلة في منتصف الخريطة</span>
-        </div>
-      </div>
-
-      <!-- Add Mosque Node Mode Toggle -->
-      <div class="control-group" id="mosque-mode-section">
-        <h2 class="section-title">إضافة مسجد كعقدة (OSM Node) 🕌</h2>
-        <p class="section-hint">فعّل هذا الوضع ثم انقر في أي مكان على الخريطة لتحديد موقع المسجد وإضافته مباشرة إلى OpenStreetMap دون مغادرة الموقع.</p>
-        <div class="switch-control-wrapper">
-          <label class="switch">
-            <input type="checkbox" id="add-mosque-mode-toggle">
-            <span class="slider-switch round"></span>
-          </label>
-          <span class="switch-label">وضع إضافة مسجد (انقر على الخريطة)</span>
-        </div>
-      </div>
-
-      <!-- Add OSM Note Mode Toggle -->
-      <div class="control-group" id="note-mode-section">
-        <h2 class="section-title">إضافة ملاحظة OSM 📝</h2>
-        <p class="section-hint">فعّل هذا الوضع ثم اضغط في أي مكان على الخريطة لإضافة ملاحظة OSM. متاح للجميع، بمن فيهم الزوار بدون حساب OSM.</p>
-        <div class="switch-control-wrapper">
-          <label class="switch">
-            <input type="checkbox" id="add-note-mode-toggle">
-            <span class="slider-switch round"></span>
-          </label>
-          <span class="switch-label">وضع إضافة ملاحظة (اضغط على الخريطة)</span>
-        </div>
-      </div>
-
-      <!-- Suggested Additions (Wikidata mosques missing in OSM) -->
-      <div class="control-group" id="suggestions-section" style="display: none;">
-        <div class="section-header-row">
-          <h2 class="section-title">اقتراحات ويكي بيانات 🕌</h2>
-          <span class="suggestions-count-badge" id="suggestions-badge" style="display: none;">0</span>
-        </div>
-        <p class="section-hint">مساجد موثقة في ويكي بيانات ومفقودة من OpenStreetMap (أبعد من 100م عن أي دار عبادة حالية). يمكنك فحصها بالأقمار الصناعية وإضافتها مباشرة عبر JOSM أو iD.</p>
-        
-        <div class="switch-control-wrapper">
-          <label class="switch">
-            <input type="checkbox" id="suggestions-toggle">
-            <span class="slider-switch round"></span>
-          </label>
-          <span class="switch-label" id="suggestions-switch-label">عرض المساجد المقترحة للإضافة</span>
-        </div>
-
-        <!-- Filter chips for suggestions (shown when active) -->
-        <div class="suggestions-subcontrols" id="suggestions-subcontrols" style="display: none;">
-          <div class="suggestions-stats-row">
-            <span class="suggestions-viewport-text">في النطاق المرئي: <strong id="suggestions-viewport-count">0</strong></span>
-          </div>
-          <div class="chips-container" id="suggestions-filter-chips" role="group" aria-label="أزرار تصفية الاقتراحات">
-            <button class="chip active" data-sug-filter="all">الكل (<span id="sug-count-all">0</span>)</button>
-            <button class="chip" data-sug-filter="named">مسماة (<span id="sug-count-named">0</span>)</button>
-            <button class="chip" data-sug-filter="unnamed">عامة / بدون اسم (<span id="sug-count-unnamed">0</span>)</button>
-          </div>
-        </div>
-      </div>
-
-
-      <!-- Satellite AI candidates (private, same audience as the Wikidata suggestions) -->
-      <div class="control-group" id="ai-section" style="display: none;">
-        <div class="section-header-row">
-          <h2 class="section-title">مرشحو الذكاء الاصطناعي 🛰️</h2>
-          <span class="suggestions-count-badge ai-count-badge" id="ai-badge" style="display: none;">0</span>
-        </div>
-        <p class="section-hint">مبانٍ رصدها نموذج ذكاء اصطناعي في صور الأقمار الصناعية داخل فجوات التغطية، وليست في OpenStreetMap بعد. راجع كل مرشح: مسجد أم لا؟ مراجعاتك تُدرّب النموذج القادم.</p>
-        <div class="switch-control-wrapper">
-          <label class="switch">
-            <input type="checkbox" id="ai-toggle">
-            <span class="slider-switch round"></span>
-          </label>
-          <span class="switch-label">عرض مرشحي الذكاء الاصطناعي</span>
-        </div>
-        <div class="suggestions-stats-row ai-stats-row">
-          <span class="suggestions-viewport-text">بانتظار مراجعتك: <strong id="ai-count-pending">–</strong></span>
-          <span class="suggestions-viewport-text">المجموع: <strong id="ai-count-total">–</strong></span>
-        </div>
-        <button type="button" class="btn-sug-action btn-ai-start" id="ai-review-next">ابدأ المراجعة</button>
-      </div>
-
-      <!-- Filters Section -->
-      <div class="control-group" id="filter-section">
-        <h2 class="section-title">تصفية حسب الديانة</h2>
-        <div class="chips-container" id="religion-filters" role="group" aria-label="أزرار اختيار الديانة">
-          <button class="chip active" data-religion="all">الكل</button>
-          <button class="chip" data-religion="muslim">مسلم (المساجد)</button>
-          <button class="chip" data-religion="musalla">مصلى</button>
-          <button class="chip" data-religion="other">أخرى / غير محدد</button>
-        </div>
-      </div>
-
-      <!-- Quality Issues Filters (Improvement Mode Only) -->
       <div class="control-group" id="improve-filter-section" style="display: none;">
         <div class="improve-section-header">
           <div class="improve-header-title-wrap">
@@ -273,15 +233,6 @@
         <!-- Master Hero Card for "All Issues" -->
         <button type="button" class="improve-hero-card chip active" data-improve="all" id="btn-improve-all" aria-label="عرض جميع المشاكل المكتشفة">
           <div class="improve-hero-content">
-            <div class="improve-hero-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="16" y1="13" x2="8" y2="13"></line>
-                <line x1="16" y1="17" x2="8" y2="17"></line>
-                <polyline points="10 9 9 9 8 9"></polyline>
-              </svg>
-            </div>
             <div class="improve-hero-text">
               <span class="improve-hero-title">جميع المشاكل المكتشفة</span>
               <span class="improve-hero-subtitle">عرض كافة الأماكن المحتاجة للمراجعة والتحسين</span>
@@ -289,11 +240,6 @@
           </div>
           <div class="improve-hero-badge-wrap">
             <span class="improve-count-pill highlight" id="count-improve-all">-</span>
-            <span class="improve-check-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-            </span>
           </div>
         </button>
 
@@ -304,15 +250,15 @@
             <span class="category-tab-count" id="cat-count-all">-</span>
           </button>
           <button type="button" class="category-tab" data-category="ai" role="tab" aria-selected="false">
-            <span>🤖 ذكاء اصطناعي</span>
+            <span>ذكاء اصطناعي</span>
             <span class="category-tab-count" id="cat-count-ai">-</span>
           </button>
           <button type="button" class="category-tab" data-category="geometry" role="tab" aria-selected="false">
-            <span>📐 الهندسة</span>
+            <span>الهندسة</span>
             <span class="category-tab-count" id="cat-count-geometry">-</span>
           </button>
           <button type="button" class="category-tab" data-category="metadata" role="tab" aria-selected="false">
-            <span>📝 الوسوم والبيانات</span>
+            <span>الوسوم والبيانات</span>
             <span class="category-tab-count" id="cat-count-metadata">-</span>
           </button>
         </div>
@@ -323,7 +269,6 @@
           <!-- AI & Qibla Group -->
           <button type="button" class="improve-item chip" data-improve="qibla_deviation" data-category="ai" aria-label="تصفية حسب انحراف القبلة">
             <div class="improve-item-right">
-              <div class="improve-item-icon icon-qibla">🕋</div>
               <div class="improve-item-info">
                 <div class="improve-item-title">انحراف حاد عن القبلة</div>
                 <div class="improve-item-meta">محاذاة المحور المعماري للمبنى (<span id="qibla-threshold-label" dir="ltr">≥ 20°</span>)</div>
@@ -331,13 +276,11 @@
             </div>
             <div class="improve-item-left">
               <span class="improve-count-pill" id="count-improve-qibla_deviation">-</span>
-              <span class="improve-item-indicator"></span>
             </div>
           </button>
 
           <button type="button" class="improve-item chip" data-improve="ml_geometry_anomaly" data-category="ai" aria-label="تصفية حسب الشذوذ الهندسي">
             <div class="improve-item-right">
-              <div class="improve-item-icon icon-ai">🤖</div>
               <div class="improve-item-info">
                 <div class="improve-item-title">شذوذ هندسي (ذكاء اصطناعي)</div>
                 <div class="improve-item-meta">كشف الأشكال غير المعتادة بـ Isolation Forest</div>
@@ -345,14 +288,12 @@
             </div>
             <div class="improve-item-left">
               <span class="improve-count-pill" id="count-improve-ml_geometry_anomaly">-</span>
-              <span class="improve-item-indicator"></span>
             </div>
           </button>
 
           <!-- Geometry Group -->
           <button type="button" class="improve-item chip" data-improve="mapped_as_node" data-category="geometry" aria-label="تصفية حسب مرسوم كنقطة">
             <div class="improve-item-right">
-              <div class="improve-item-icon icon-node">📍</div>
               <div class="improve-item-info">
                 <div class="improve-item-title">مرسوم كنقطة وليس كمساحة</div>
                 <div class="improve-item-meta">يحتاج رسم حدود المبنى (Way/Polygon)</div>
@@ -360,13 +301,11 @@
             </div>
             <div class="improve-item-left">
               <span class="improve-count-pill" id="count-improve-mapped_as_node">-</span>
-              <span class="improve-item-indicator"></span>
             </div>
           </button>
 
           <button type="button" class="improve-item chip" data-improve="size_too_small" data-category="geometry" aria-label="تصفية حسب مبنى أصغر من المعتاد">
             <div class="improve-item-right">
-              <div class="improve-item-icon icon-small">📐</div>
               <div class="improve-item-info">
                 <div class="improve-item-title">مبنى أصغر من المعتاد</div>
                 <div class="improve-item-meta">مساحة أصغر من الحد الأدنى (&lt; 20 م²)</div>
@@ -374,13 +313,11 @@
             </div>
             <div class="improve-item-left">
               <span class="improve-count-pill" id="count-improve-size_too_small">-</span>
-              <span class="improve-item-indicator"></span>
             </div>
           </button>
 
           <button type="button" class="improve-item chip" data-improve="size_too_large" data-category="geometry" aria-label="تصفية حسب مبنى أكبر من المعتاد">
             <div class="improve-item-right">
-              <div class="improve-item-icon icon-large">🏢</div>
               <div class="improve-item-info">
                 <div class="improve-item-title">مبنى أكبر من المعتاد</div>
                 <div class="improve-item-meta">مساحة غير معتادة تتجاوز (&gt; 15,000 م²)</div>
@@ -388,13 +325,11 @@
             </div>
             <div class="improve-item-left">
               <span class="improve-count-pill" id="count-improve-size_too_large">-</span>
-              <span class="improve-item-indicator"></span>
             </div>
           </button>
 
           <button type="button" class="improve-item chip" data-improve="building_yes" data-category="geometry" aria-label="تصفية حسب مبنى مصنف building=yes">
             <div class="improve-item-right">
-              <div class="improve-item-icon icon-tag">🏷️</div>
               <div class="improve-item-info">
                 <div class="improve-item-title">مبنى مصنف كـ building=yes</div>
                 <div class="improve-item-meta">يُفضل تعديله إلى building=mosque</div>
@@ -402,14 +337,12 @@
             </div>
             <div class="improve-item-left">
               <span class="improve-count-pill" id="count-improve-building_yes">-</span>
-              <span class="improve-item-indicator"></span>
             </div>
           </button>
 
           <!-- Metadata & Tags Group -->
           <button type="button" class="improve-item chip" data-improve="missing_amenity" data-category="metadata" aria-label="تصفية حسب مسجد بدون تصنيف دار عبادة">
             <div class="improve-item-right">
-              <div class="improve-item-icon icon-mosque">🕌</div>
               <div class="improve-item-info">
                 <div class="improve-item-title">مسجد بدون وسم دار عبادة</div>
                 <div class="improve-item-meta">مفقود وسم amenity=place_of_worship</div>
@@ -417,13 +350,11 @@
             </div>
             <div class="improve-item-left">
               <span class="improve-count-pill" id="count-improve-missing_amenity">-</span>
-              <span class="improve-item-indicator"></span>
             </div>
           </button>
 
           <button type="button" class="improve-item chip" data-improve="missing_name" data-category="metadata" aria-label="تصفية حسب اسم المسجد مفقود">
             <div class="improve-item-right">
-              <div class="improve-item-icon icon-name">✏️</div>
               <div class="improve-item-info">
                 <div class="improve-item-title">اسم المسجد مفقود أو افتراضي</div>
                 <div class="improve-item-meta">اسم غير محدد أو مدخل كاسم عام "مسجد"</div>
@@ -431,13 +362,11 @@
             </div>
             <div class="improve-item-left">
               <span class="improve-count-pill" id="count-improve-missing_name">-</span>
-              <span class="improve-item-indicator"></span>
             </div>
           </button>
 
           <button type="button" class="improve-item chip" data-improve="missing_name_en" data-category="metadata" aria-label="تصفية حسب الاسم بالإنجليزية مفقود">
             <div class="improve-item-right">
-              <div class="improve-item-icon icon-lang">🌐</div>
               <div class="improve-item-info">
                 <div class="improve-item-title">الاسم بالإنجليزية مفقود</div>
                 <div class="improve-item-meta">وسم name:en غير متوفر أو مطابق للاسم العربي</div>
@@ -445,13 +374,11 @@
             </div>
             <div class="improve-item-left">
               <span class="improve-count-pill" id="count-improve-missing_name_en">-</span>
-              <span class="improve-item-indicator"></span>
             </div>
           </button>
 
           <button type="button" class="improve-item chip" data-improve="missing_denom" data-category="metadata" aria-label="تصفية حسب المذهب غير محدد">
             <div class="improve-item-right">
-              <div class="improve-item-icon icon-denom">📜</div>
               <div class="improve-item-info">
                 <div class="improve-item-title">المذهب غير محدد</div>
                 <div class="improve-item-meta">تحديد المذهب (سني / شيعي / أخرى)</div>
@@ -459,13 +386,11 @@
             </div>
             <div class="improve-item-left">
               <span class="improve-count-pill" id="count-improve-missing_denom">-</span>
-              <span class="improve-item-indicator"></span>
             </div>
           </button>
 
           <button type="button" class="improve-item chip" data-improve="outdated_tags" data-category="metadata" aria-label="تصفية حسب وسوم قديمة">
             <div class="improve-item-right">
-              <div class="improve-item-icon icon-tag">🏷️</div>
               <div class="improve-item-info">
                 <div class="improve-item-title">وسوم قديمة أو بصيغة غير معتمدة</div>
                 <div class="improve-item-meta">مثل denomination=سني بدلاً من sunni</div>
@@ -473,13 +398,11 @@
             </div>
             <div class="improve-item-left">
               <span class="improve-count-pill" id="count-improve-outdated_tags">-</span>
-              <span class="improve-item-indicator"></span>
             </div>
           </button>
 
           <button type="button" class="improve-item chip" data-improve="duplicate_poi" data-category="metadata" aria-label="تصفية حسب مكان مرسوم مرتين">
             <div class="improve-item-right">
-              <div class="improve-item-icon icon-tag">👯</div>
               <div class="improve-item-info">
                 <div class="improve-item-title">مرسوم مرتين (مبنى + نقطة)</div>
                 <div class="improve-item-meta">المبنى ونقطة داخله كلاهما موسوم كدار عبادة</div>
@@ -487,13 +410,11 @@
             </div>
             <div class="improve-item-left">
               <span class="improve-count-pill" id="count-improve-duplicate_poi">-</span>
-              <span class="improve-item-indicator"></span>
             </div>
           </button>
 
           <button type="button" class="improve-item chip" data-improve="stale_data" data-category="metadata" aria-label="تصفية حسب بيانات قديمة لم تُحدث">
             <div class="improve-item-right">
-              <div class="improve-item-icon icon-stale">⏳</div>
               <div class="improve-item-info">
                 <div class="improve-item-title">بيانات قديمة لم تُحدّث</div>
                 <div class="improve-item-meta">لم يتم مراجعته منذ إضافته الأولى (+5 سنوات)</div>
@@ -501,7 +422,6 @@
             </div>
             <div class="improve-item-left">
               <span class="improve-count-pill" id="count-improve-stale_data">-</span>
-              <span class="improve-item-indicator"></span>
             </div>
           </button>
 
@@ -556,15 +476,24 @@
           <div class="qibla-sort-row">
             <span class="qibla-sort-label">ترتيب المساجد:</span>
             <select id="qibla-sort-select" class="threshold-input" aria-label="خيارات ترتيب المساجد حسب دقة القبلة">
-              <option value="least_accurate" selected>⚠️ من الأقل دقة إلى الأكثر دقة (الأشد انحرافاً)</option>
-              <option value="most_accurate">✨ من الأكثر دقة إلى الأقل دقة (الأقرب للقبلة)</option>
+              <option value="least_accurate" selected>من الأقل دقة إلى الأكثر دقة (الأشد انحرافاً)</option>
+              <option value="most_accurate">من الأكثر دقة إلى الأقل دقة (الأقرب للقبلة)</option>
             </select>
           </div>
 
         </div>
       </div>
 
-      <!-- Date Filter Section -->
+      <div class="control-group" id="filter-section">
+        <h2 class="section-title">تصفية حسب الديانة</h2>
+        <div class="chips-container" id="religion-filters" role="group" aria-label="أزرار اختيار الديانة">
+          <button class="chip active" data-religion="all">الكل</button>
+          <button class="chip" data-religion="muslim">مسلم (المساجد)</button>
+          <button class="chip" data-religion="musalla">مصلى</button>
+          <button class="chip" data-religion="other">أخرى / غير محدد</button>
+        </div>
+      </div>
+
       <div class="control-group" id="date-filter-section">
         <h2 class="section-title">تصفية حسب تاريخ آخر تعديل</h2>
         <div class="slider-container">
@@ -574,7 +503,6 @@
           </div>
           <input type="range" id="slider-date-from" class="slider" min="0" max="1" value="0" aria-label="من تاريخ آخر تعديل">
         </div>
-        <br>
         <div class="slider-container">
           <div class="slider-labels">
             <span>إلى</span>
@@ -584,166 +512,143 @@
         </div>
       </div>
 
-      <!-- Export / hand-off of the current list -->
-      <div class="control-group" id="export-section">
-        <h2 class="section-title" id="export-title">📤 تصدير القائمة الحالية</h2>
-        <div class="export-buttons">
-          <button type="button" class="export-btn" id="btn-export-csv">CSV (Excel)</button>
-          <button type="button" class="export-btn" id="btn-export-maproulette">MapRoulette GeoJSON</button>
-          <button type="button" class="export-btn" id="btn-export-josm">تحميل المرئي في JOSM</button>
-          <button type="button" class="export-btn" id="btn-export-overpass">Overpass Turbo</button>
+      <div class="control-group" id="basemap-section">
+        <div class="section-header-row">
+          <h2 class="section-title">خارطة الأساس</h2>
+          <button type="button" id="btn-carto-config" class="carto-config-btn" title="إعدادات مزود CARTO API" aria-label="إعدادات مزود CARTO API">
+            <span id="carto-badge-text">مفتاح CARTO</span>
+          </button>
+        </div>
+        <div class="chips-container" id="basemap-filters" role="group" aria-label="أزرار اختيار خارطة الأساس">
+          <button class="chip active" data-basemap="light"><span data-lang="ar">فاتح</span><span data-lang="en">Light</span></button>
+          <button class="chip" data-basemap="streets"><span data-lang="ar">الشوارع</span><span data-lang="en">Streets</span></button>
+          <button class="chip" data-basemap="satellite"><span data-lang="ar">فضائي</span><span data-lang="en">Satellite</span></button>
+          <button class="chip" data-basemap="dark"><span data-lang="ar">داكن</span><span data-lang="en">Dark</span></button>
         </div>
       </div>
 
-      <!-- Heatmap Controls -->
-      <div class="control-group">
-        <h2 class="section-title">إعدادات الخارطة الحرارية</h2>
-        <div class="slider-container" id="radius-slider-container">
-          <div class="slider-labels">
-            <span>نصف قطر الانتشار</span>
-            <span id="radius-val">10px</span>
-          </div>
-          <input type="range" id="slider-radius" class="slider" min="5" max="60" value="10" aria-label="نصف قطر الانتشار">
+      <div class="control-group" id="suggestions-section" style="display: none;">
+        <div class="section-header-row">
+          <h2 class="section-title">اقتراحات ويكي بيانات</h2>
+          <span class="suggestions-count-badge" id="suggestions-badge" style="display: none;">0</span>
         </div>
-        <br>
-        <div class="slider-container">
-          <div class="slider-labels">
-            <span>مستوى التنعيم (التغبيش)</span>
-            <span id="blur-val">10px</span>
+        <p class="section-hint">مساجد موثقة في ويكي بيانات ومفقودة من OpenStreetMap (أبعد من 100م عن أي دار عبادة حالية). يمكنك فحصها بالأقمار الصناعية وإضافتها مباشرة عبر JOSM أو iD.</p>
+        
+        <div class="switch-control-wrapper">
+          <label class="switch">
+            <input type="checkbox" id="suggestions-toggle">
+            <span class="slider-switch round"></span>
+          </label>
+          <label for="suggestions-toggle" class="switch-label" id="suggestions-switch-label">عرض المساجد المقترحة للإضافة</label>
+        </div>
+
+        <!-- Filter chips for suggestions (shown when active) -->
+        <div class="suggestions-subcontrols" id="suggestions-subcontrols" style="display: none;">
+          <div class="suggestions-stats-row">
+            <span class="suggestions-viewport-text">في النطاق المرئي: <strong id="suggestions-viewport-count">0</strong></span>
           </div>
-          <input type="range" id="slider-blur" class="slider" min="5" max="40" value="10" aria-label="مستوى التنعيم">
+          <div class="chips-container" id="suggestions-filter-chips" role="group" aria-label="أزرار تصفية الاقتراحات">
+            <button class="chip active" data-sug-filter="all">الكل (<span id="sug-count-all">0</span>)</button>
+            <button class="chip" data-sug-filter="named">مسماة (<span id="sug-count-named">0</span>)</button>
+            <button class="chip" data-sug-filter="unnamed">عامة / بدون اسم (<span id="sug-count-unnamed">0</span>)</button>
+          </div>
         </div>
       </div>
 
-      <!-- Detail Card (populated on point click) -->
-      <section id="details-panel" aria-label="تفاصيل الموقع المحدد">
-        <h2 class="section-title">تفاصيل الموقع</h2>
-        <div class="details-card">
-          <div class="details-title-ar" id="details-name-ar">اسم المسجد</div>
-          <div class="details-title-en" id="details-name-en">Mosque Name</div>
+      <div class="control-group" id="ai-section" style="display: none;">
+        <div class="section-header-row">
+          <h2 class="section-title">مرشحو الذكاء الاصطناعي</h2>
+          <span class="suggestions-count-badge ai-count-badge" id="ai-badge" style="display: none;">0</span>
+        </div>
+        <p class="section-hint">مبانٍ رصدها نموذج ذكاء اصطناعي في صور الأقمار الصناعية داخل فجوات التغطية، وليست في OpenStreetMap بعد. راجع كل مرشح: مسجد أم لا؟ مراجعاتك تُدرّب النموذج القادم.</p>
+        <div class="switch-control-wrapper">
+          <label class="switch">
+            <input type="checkbox" id="ai-toggle">
+            <span class="slider-switch round"></span>
+          </label>
+          <label for="ai-toggle" class="switch-label">عرض مرشحي الذكاء الاصطناعي</label>
+        </div>
+        <div class="suggestions-stats-row ai-stats-row">
+          <span class="suggestions-viewport-text">بانتظار مراجعتك: <strong id="ai-count-pending">–</strong></span>
+          <span class="suggestions-viewport-text">المجموع: <strong id="ai-count-total">–</strong></span>
+        </div>
+        <button type="button" class="btn-sug-action btn-ai-start" id="ai-review-next">ابدأ المراجعة</button>
+      </div>
 
-          <!-- Review marks (improve mode) -->
-          <div id="details-review-actions" class="review-actions" style="display: none;">
-            <span id="details-review-status" class="review-status"></span>
-            <button type="button" id="btn-review-fixed" class="review-action-btn fixed">✓</button>
-            <button type="button" id="btn-review-skip" class="review-action-btn">⏭</button>
-            <button type="button" id="btn-review-unmark" class="review-action-btn subtle">↺</button>
+      <section class="add-to-osm">
+        <h2 class="section-title"><span data-lang="ar">أضف إلى الخريطة</span><span data-lang="en">Add to the map</span></h2>
+        <div class="control-group" id="mosque-mode-section">
+          <h2 class="section-title">إضافة مسجد كعقدة (OSM Node)</h2>
+          <p class="section-hint">فعّل هذا الوضع ثم انقر في أي مكان على الخريطة لتحديد موقع المسجد وإضافته مباشرة إلى OpenStreetMap دون مغادرة الموقع.</p>
+          <div class="switch-control-wrapper">
+            <label class="switch">
+              <input type="checkbox" id="add-mosque-mode-toggle">
+              <span class="slider-switch round"></span>
+            </label>
+            <label for="add-mosque-mode-toggle" class="switch-label">وضع إضافة مسجد (انقر على الخريطة)</label>
           </div>
-
-          <!-- OSM Note shortcut: always visible, works for guests too -->
-          <button id="btn-add-note-here" class="mapper-btn">📝 إضافة ملاحظة OSM هنا</button>
-
-          <div class="details-row">
-            <span class="details-label">الديانة</span>
-            <span class="details-val accent" id="details-religion">مسلم</span>
-          </div>
-          <div class="details-row">
-            <span class="details-label">المذهب / الطائفة</span>
-            <span class="details-val" id="details-denom">سني</span>
-          </div>
-          <div class="details-row">
-            <span class="details-label">المدينة</span>
-            <span class="details-val" id="details-city">الرياض</span>
-          </div>
-          <div class="details-row">
-            <span class="details-label">الإحداثيات</span>
-            <span class="details-val" id="details-coords">24.7136, 46.6753</span>
-          </div>
-          <div class="details-row">
-            <span class="details-label">معرّف الخريطة (OSM ID)</span>
-            <span class="details-val" id="details-osm-id">12345678</span>
-          </div>
-          <div class="details-row">
-            <span class="details-label">آخر تعديل بواسطة</span>
-            <span class="details-val"><a id="details-user" class="details-link" href="#" target="_blank" rel="noopener noreferrer">مستخدم</a></span>
-          </div>
-          <div class="details-row">
-            <span class="details-label">معرّف المستخدم (UID)</span>
-            <span class="details-val" id="details-uid">0</span>
-          </div>
-          <div class="details-row">
-            <span class="details-label">رقم التغيير (Changeset)</span>
-            <span class="details-val"><a id="details-changeset" class="details-link" href="#" target="_blank" rel="noopener noreferrer">0</a></span>
-          </div>
-          <div class="details-row">
-            <span class="details-label">تاريخ آخر تعديل</span>
-            <span class="details-val" id="details-edited-at">-</span>
-          </div>
-          <div class="details-row" id="row-details-qibla" style="display: none;">
-            <span class="details-label">محاذاة القبلة 🕋</span>
-            <span class="details-val" id="details-qibla">-</span>
-          </div>
-
-          <!-- Quality Issues Warning Box -->
-          <div id="details-quality-issues" class="quality-issues-box">
-            <h3 class="quality-issues-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                <line x1="12" y1="9" x2="12" y2="13"></line>
-                <line x1="12" y1="17" x2="12.01" y2="17"></line>
-              </svg>
-              <span>مشاكل جودة البيانات المكتشفة</span>
-            </h3>
-            <ul id="details-issues-list" class="issues-list">
-              <!-- Dynamically populated -->
-            </ul>
-          </div>
-
-          <!-- Live Duplicate POI Inspector & Diff -->
-          <div id="details-duplicate-diff" class="duplicate-diff-container" style="display: none;"></div>
-          
-          <!-- Quick tag fixes through the OSM API (js/editing.js) -->
-          <div id="details-quick-fixes" class="mapper-tools-box quick-fixes-box" style="display: none;"></div>
-
-          <!-- Mapper Editing Tools -->
-          <div id="details-mapper-tools" class="mapper-tools-box">
-            <h3 class="mapper-tools-title">🛠️ أدوات تعديل ومساهمة الخرائط</h3>
-            <div class="mapper-buttons">
-              <a id="btn-edit-osm" class="mapper-btn id-editor" href="#" target="_blank" rel="noopener noreferrer">تعديل عبر iD Editor (ويب)</a>
-              <button type="button" id="btn-edit-josm" class="mapper-btn josm-editor">تعديل عبر JOSM (تحكم عن بعد)</button>
-              <a id="btn-view-osm" class="mapper-btn osm-site" href="#" target="_blank" rel="noopener noreferrer">عرض المعلم على OSM</a>
-              <button type="button" id="btn-osmose-nearby" class="mapper-btn osmose-editor">
-                <span data-lang="ar">🔍 فحص تنبيهات Osmose القريبة</span>
-                <span data-lang="en">🔍 Check nearby Osmose alerts</span>
-              </button>
-            </div>
-            <div id="osmose-results-container" class="osmose-results-container" style="display: none; margin-top: 10px;"></div>
-          </div>
-
-          <!-- Guest Mode Editing Block -->
-          <div id="details-guest-tools-notice" class="info-alert" style="display: none;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="alert-icon">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="16" x2="12" y2="12"></line>
-              <line x1="12" y1="8" x2="12.01" y2="8"></line>
-            </svg>
-            <span>بيانات المساهمين التفصيلية (اسم المحرر ومعرف المستخدم ومجموعة التعديل) محجوبة كزائر بموجب GDPR. يمكنك <a href="#" id="link-guest-login">تسجيل الدخول بحساب OSM</a> لإظهارها.</span>
+        </div>
+        <div class="control-group" id="note-mode-section">
+          <h2 class="section-title">إضافة ملاحظة OSM</h2>
+          <p class="section-hint">فعّل هذا الوضع ثم اضغط في أي مكان على الخريطة لإضافة ملاحظة OSM. متاح للجميع، بمن فيهم الزوار بدون حساب OSM.</p>
+          <div class="switch-control-wrapper">
+            <label class="switch">
+              <input type="checkbox" id="add-note-mode-toggle">
+              <span class="slider-switch round"></span>
+            </label>
+            <label for="add-note-mode-toggle" class="switch-label">وضع إضافة ملاحظة (اضغط على الخريطة)</label>
           </div>
         </div>
       </section>
 
-      <!-- User Profile Widget (OSM Auth) -->
+      <details class="more-settings">
+        <summary><span data-lang="ar">القبلة والكثافة والتصدير</span><span data-lang="en">Qibla, density and export</span></summary>
+        <div class="control-group" id="compass-toggle-section">
+          <h2 class="section-title">مؤشر اتجاه القبلة</h2>
+          <div class="switch-control-wrapper">
+            <label class="switch">
+              <input type="checkbox" id="qibla-compass-toggle">
+              <span class="slider-switch round"></span>
+            </label>
+            <label for="qibla-compass-toggle" class="switch-label" id="qibla-switch-label">عرض مؤشر القبلة في منتصف الخريطة</label>
+          </div>
+        </div>
+        <div class="control-group">
+          <h2 class="section-title">إعدادات الخارطة الحرارية</h2>
+          <div class="slider-container" id="radius-slider-container">
+            <div class="slider-labels">
+              <span>نصف قطر الانتشار</span>
+              <span id="radius-val">10px</span>
+            </div>
+            <input type="range" id="slider-radius" class="slider" min="5" max="60" value="10" aria-label="نصف قطر الانتشار">
+          </div>
+                  <div class="slider-container">
+            <div class="slider-labels">
+              <span>مستوى التنعيم (التغبيش)</span>
+              <span id="blur-val">10px</span>
+            </div>
+            <input type="range" id="slider-blur" class="slider" min="5" max="40" value="10" aria-label="مستوى التنعيم">
+          </div>
+        </div>
+        <div class="control-group" id="export-section">
+          <h2 class="section-title" id="export-title">تصدير القائمة الحالية</h2>
+          <div class="export-buttons">
+            <button type="button" class="export-btn" id="btn-export-csv">CSV (Excel)</button>
+            <button type="button" class="export-btn" id="btn-export-maproulette">MapRoulette GeoJSON</button>
+            <button type="button" class="export-btn" id="btn-export-josm">تحميل المرئي في JOSM</button>
+            <button type="button" class="export-btn" id="btn-export-overpass">Overpass Turbo</button>
+          </div>
+        </div>
+      </details>
+
       <div id="user-profile-widget" class="user-profile-card" style="display: none;">
-        <div class="user-avatar" id="user-avatar-lbl">👤</div>
         <div class="user-info">
           <span class="user-status-text">مرحباً، <strong id="user-display-name">-</strong></span>
           <span class="user-role-text">مساهم في OpenStreetMap</span>
         </div>
-        <button id="btn-user-settings" class="user-settings-btn" title="إعدادات الحساب والخصوصية" aria-label="إعدادات الحساب والخصوصية" style="background: none; border: none; cursor: pointer; font-size: 16px; padding: 4px; color: var(--color-text-muted);">⚙️</button>
+        <button id="btn-user-settings" class="user-settings-btn" title="إعدادات الحساب والخصوصية" aria-label="إعدادات الحساب والخصوصية"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button>
         <button id="btn-osm-logout" class="osm-logout-btn" title="تسجيل الخروج">تسجيل خروج</button>
       </div>
-
-      <nav class="site-links" aria-label="روابط الموقع">
-        <a href="/start">ابدأ هنا</a>
-        <a href="/guides">الأدلة</a>
-        <a href="/tasks">الحملات والمهام</a>
-        <a href="/tags">دليل الوسوم</a>
-        <a href="/data">مركز البيانات</a>
-        <a href="/community">إحصاءات المجتمع</a>
-        <a href="/about">عن المشروع</a>
-        <a href="/privacy">الخصوصية</a>
-        <a href="https://github.com/Abdullah201x/sa-places-of-worship" rel="noopener" target="_blank">GitHub</a>
-      </nav>
     </aside>
 
     <!-- Sidebar Collapse/Expand Toggle -->
@@ -778,48 +683,18 @@
     <!-- Qibla Compass Center Overlay -->
     <div id="qibla-compass" class="qibla-compass hidden" aria-hidden="true">
       <div class="compass-needle-container">
-        <svg class="compass-needle-svg" viewBox="0 0 40 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- 3D Beveled Qibla/Kaaba Gold Pointer -->
-          <path d="M20 10 L10 50 L20 44 Z" fill="url(#qibla-needle-gold-light)" />
-          <path d="M20 10 L30 50 L20 44 Z" fill="url(#qibla-needle-gold-dark)" />
-          
-          <!-- 3D Beveled Counterweight Blue Pointer -->
-          <path d="M20 90 L12 50 L20 56 Z" fill="url(#qibla-needle-cyan-light)" opacity="0.75" />
-          <path d="M20 90 L28 50 L20 56 Z" fill="url(#qibla-needle-cyan-dark)" opacity="0.75" />
-          
-          <!-- Center Pivot -->
-          <circle cx="20" cy="50" r="4.5" fill="#ffffff" stroke="#ffb03a" stroke-width="1.5" />
-          <circle cx="20" cy="50" r="1.5" fill="#ffb03a" />
-          
-          <defs>
-            <linearGradient id="qibla-needle-gold-light" x1="15" y1="10" x2="20" y2="44" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#fff0aa" />
-              <stop offset="100%" stop-color="#ffd700" />
-            </linearGradient>
-            <linearGradient id="qibla-needle-gold-dark" x1="25" y1="10" x2="20" y2="44" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#ffd700" />
-              <stop offset="100%" stop-color="#c58b00" />
-            </linearGradient>
-            <linearGradient id="qibla-needle-cyan-light" x1="16" y1="50" x2="20" y2="90" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#8cffff" />
-              <stop offset="100%" stop-color="#00d2df" />
-            </linearGradient>
-            <linearGradient id="qibla-needle-cyan-dark" x1="24" y1="50" x2="20" y2="90" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#00d2df" />
-              <stop offset="100%" stop-color="#008ca0" />
-            </linearGradient>
-          </defs>
+        <svg viewBox="0 0 40 100" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 8 L31 52 L20 45 L9 52 Z" fill="#006b4f" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="20" cy="50" r="3" fill="#17202a" stroke="#fff" stroke-width="1.5"/>
         </svg>
       </div>
     </div>
 
     <!-- OSM Authentication Overlay -->
-    <div id="osm-auth-overlay" class="auth-overlay hidden">
+    <div id="osm-auth-overlay" class="auth-overlay hidden" role="dialog" aria-modal="true" aria-label="تسجيل الدخول عبر OpenStreetMap">
       <div class="auth-card">
         <button id="btn-close-auth-modal" class="auth-close-btn" aria-label="إغلاق" title="إغلاق">&times;</button>
-        <div class="auth-glow"></div>
         <div class="auth-header">
-          <div class="auth-icon">🗺️</div>
           <h2>تسجيل الدخول عبر OpenStreetMap</h2>
           <p>سجّل الدخول بحساب OpenStreetMap للمساهمة في تحسين بيانات المساجد وإضافة الملاحظات الميدانية.</p>
         </div>
@@ -827,21 +702,18 @@
         <div class="auth-body">
           <div class="auth-features">
             <div class="auth-feature-item">
-              <span class="auth-feature-icon">✍️</span>
               <div class="auth-feature-text">
                 <strong>تعديل بيانات ووسوم المساجد</strong>
                 <span>إصلاح الأسماء والقبلة والوسوم وتوثيق التعديل مباشرة على OSM</span>
               </div>
             </div>
             <div class="auth-feature-item">
-              <span class="auth-feature-icon">📝</span>
               <div class="auth-feature-text">
                 <strong>إضافة ملاحظات وبلاغات ميدانية</strong>
                 <span>إنشاء ملاحظات في OpenStreetMap ليراجعها مجتمع المخططين</span>
               </div>
             </div>
             <div class="auth-feature-item">
-              <span class="auth-feature-icon">👤</span>
               <div class="auth-feature-text">
                 <strong>عرض المساهمين وتاريخ التعديل</strong>
                 <span>كشف تفاصيل المساهمين وتاريخ التعديل (محجوبة للزوار بموجب GDPR)</span>
@@ -910,9 +782,7 @@
     <!-- Add Mosque as OSM Node Overlay -->
     <div id="add-mosque-overlay" class="auth-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="add-mosque-modal-title">
       <div class="auth-card add-mosque-card">
-        <div class="auth-glow"></div>
         <div class="auth-header">
-          <div class="auth-icon">🕌</div>
           <h2 id="add-mosque-modal-title">إضافة مسجد كعقدة (OSM Node)</h2>
           <p>تتم إضافة المسجد مباشرة إلى قاعدة بيانات OpenStreetMap بحسابك كعقدة (Node) مع الوسوم المعتمدة.</p>
         </div>
@@ -924,7 +794,7 @@
               <span class="box-label">الإحداثيات (WGS84):</span>
               <span class="coords-hint">✓ يمكنك سحب المؤشر على الخارطة للضبط</span>
             </div>
-            <div id="add-mosque-coords-display" class="coords-value">-</div>
+            <div id="add-mosque-coords-display" class="coords-value" dir="ltr">-</div>
           </div>
 
           <!-- Arabic Name with Quick Prefix Chips -->
@@ -942,7 +812,7 @@
           <div class="client-id-config">
             <div class="row-between">
               <label for="add-mosque-name-en">الاسم بالإنجليزية (name:en):</label>
-              <button type="button" id="btn-suggest-mosque-en" class="quick-fix-btn">✨ اقتراح الاسم الذكي</button>
+              <button type="button" id="btn-suggest-mosque-en" class="quick-fix-btn">اقتراح الاسم الذكي</button>
             </div>
             <input type="text" id="add-mosque-name-en" data-field="name:en" class="auth-input" dir="ltr" placeholder="e.g. Al-Iman Mosque">
           </div>
@@ -981,7 +851,7 @@
 
           <!-- Submit & Cancel Buttons -->
           <button type="button" id="btn-submit-add-mosque" class="auth-submit-btn">
-            <span>رفع المسجد كعقدة إلى OpenStreetMap 🚀</span>
+            <span>رفع المسجد كعقدة إلى OpenStreetMap</span>
           </button>
 
           <button type="button" id="btn-cancel-add-mosque" class="auth-skip-btn">
@@ -998,9 +868,7 @@
     <!-- OSM Note Composer Overlay -->
     <div id="note-composer-overlay" class="auth-overlay hidden">
       <div class="auth-card">
-        <div class="auth-glow"></div>
         <div class="auth-header">
-          <div class="auth-icon">📝</div>
           <h2>إضافة ملاحظة OSM</h2>
           <p>اكتب وصفاً واضحاً للمشكلة أو الاقتراح في هذا الموقع. تُنشر الملاحظات على خارطة OpenStreetMap العامة ويمكن لأي مساهم متابعتها.</p>
         </div>
@@ -1008,7 +876,7 @@
         <div class="auth-body">
           <div class="client-id-config coords-box">
             <span class="box-label">الإحداثيات:</span>
-            <div id="note-composer-coords" class="coords-value">-</div>
+            <div id="note-composer-coords" class="coords-value" dir="ltr">-</div>
           </div>
 
           <div class="client-id-config">
@@ -1070,9 +938,7 @@
     <!-- CARTO Basemaps API Key Settings Overlay -->
     <div id="carto-settings-overlay" class="auth-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="carto-settings-title">
       <div class="auth-card">
-        <div class="auth-glow"></div>
         <div class="auth-header">
-          <div class="auth-icon">🗺️</div>
           <h2 id="carto-settings-title">إعدادات مزود الخرائط (CARTO API)</h2>
           <p>تعمل الخرائط الداكنة والفاتحة افتراضياً عبر <strong>Esri Canvas</strong> مجاناً وبدون أي علامة مائية. إذا كنت ترغب باستخدام خرائط <strong>CARTO</strong> (Dark Matter / Positron)، يمكنك إضافة مفتاح CARTO المجاني هنا.</p>
         </div>
@@ -1121,9 +987,7 @@
     <!-- Keyboard Shortcuts Overlay -->
     <div id="shortcuts-overlay" class="auth-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
       <div class="auth-card">
-        <div class="auth-glow"></div>
         <div class="auth-header">
-          <div class="auth-icon">⌨️</div>
           <h2 id="shortcuts-title">اختصارات لوحة المفاتيح</h2>
         </div>
         <div class="auth-body">
@@ -1151,39 +1015,39 @@
 
     <!-- Account & Privacy Modal (GDPR / Right to be forgotten) -->
     <div id="account-privacy-dialog" class="auth-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="account-privacy-title">
-      <div class="auth-card" style="max-width: 480px;">
+      <div class="auth-card">
         <button id="btn-close-privacy-dialog" class="auth-close-btn" aria-label="إغلاق" title="إغلاق">&times;</button>
         <div class="auth-header">
           <h2 id="account-privacy-title">حسابك والخصوصية في منارة</h2>
           <p>إدارة بياناتك المسجلة وحق النسيان الكامل بموجب معايير حماية البيانات والخصوصية.</p>
         </div>
-        <div class="account-details-box" style="display: flex; flex-direction: column; gap: 14px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255,255,255,0.03); border-radius: 10px; border: 1px solid rgba(255,255,255,0.06);">
+        <div class="auth-body">
+          <div class="setting-row">
             <div>
-              <div style="font-weight: 600;" id="privacy-user-name">-</div>
-              <div style="font-size: 11px; color: var(--color-text-muted);" id="privacy-user-uid">-</div>
+              <strong class="setting-name" id="privacy-user-name">-</strong>
+              <div class="input-help" id="privacy-user-uid">-</div>
             </div>
             <span class="badge-scope" id="privacy-edit-count">0 تعديل موثق</span>
           </div>
 
-          <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; padding: 12px; background: rgba(255,255,255,0.03); border-radius: 10px; border: 1px solid rgba(255,255,255,0.06);">
+          <label class="setting-row">
             <div>
-              <div style="font-weight: 600; font-size: 13px;">لوحة الشرف والمجتمع</div>
-              <div style="font-size: 11px; color: var(--color-text-muted);">إظهار اسمي في قائمة المتصدرين والمساهمين</div>
+              <strong class="setting-name">لوحة الشرف والمجتمع</strong>
+              <div class="input-help">إظهار اسمي في قائمة المتصدرين والمساهمين</div>
             </div>
-            <input type="checkbox" id="chk-leaderboard-opt-in" style="width: 18px; height: 18px; accent-color: var(--color-primary); cursor: pointer;" />
+            <input type="checkbox" id="chk-leaderboard-opt-in" />
           </label>
 
-          <button type="button" id="btn-export-my-marks" class="btn-overpass" style="width: 100%; justify-content: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: var(--color-text); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 12px;">
-            📥 تصدير علامات المراجعة الخاصة بي (JSON)
+          <button type="button" id="btn-export-my-marks">
+            تصدير علامات المراجعة الخاصة بي (JSON)
           </button>
 
-          <div style="margin-top: 10px; padding-top: 14px; border-top: 1px solid rgba(255, 59, 48, 0.2);">
+          <div class="danger-zone">
             <div class="danger-zone-title">
-              ⚠️ منطقة الإجراءات الحساسة (حق النسيان الكامل):
+              منطقة الإجراءات الحساسة (حق النسيان الكامل):
             </div>
-            <button type="button" id="btn-delete-account" class="carto-clear-btn" style="width: 100%;">
-              🗑️ حذف حسابي ومسح كافة سجلاتي نهائياً
+            <button type="button" id="btn-delete-account" class="danger-btn">
+              حذف حسابي ومسح كافة سجلاتي نهائياً
             </button>
           </div>
         </div>
@@ -1192,7 +1056,7 @@
 
     <!-- Field Surveyor Modal (Manara Field) -->
     <div id="field-surveyor-overlay" class="auth-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="field-surveyor-title">
-      <div class="auth-card" style="max-width: 520px; max-height: 85dvh; overflow-y: auto;">
+      <div class="auth-card">
         <button id="btn-close-field-surveyor" class="auth-close-btn" aria-label="إغلاق" title="إغلاق">&times;</button>
         <div id="field-surveyor-content"></div>
       </div>
@@ -1210,7 +1074,6 @@
       <div class="qa-workspace-container">
         <header class="qa-workspace-header">
           <div class="qa-header-start">
-            <span class="qa-title-icon">🛠️</span>
             <h2 class="qa-title" data-lang="ar">فحص ومراجعة الجودة</h2>
             <h2 class="qa-title" data-lang="en">Quality Assurance &amp; Triage</h2>
             <span id="qa-count" class="qa-count-badge">0</span>
@@ -1279,27 +1142,27 @@
 
           <div class="qa-header-actions">
             <button type="button" id="qa-btn-focus" class="qa-focus-btn" title="بدء وضع التركيز (Fast Triage)">
-              <span data-lang="ar">🎯 وضع التركيز</span>
-              <span data-lang="en">🎯 Focus Mode</span>
+              <span data-lang="ar">وضع التركيز</span>
+              <span data-lang="en">Focus Mode</span>
             </button>
             <button type="button" id="qa-btn-close" class="qa-close-btn" title="العودة للخريطة (L أو Esc)">
-              <span data-lang="ar">✕ إغلاق</span>
-              <span data-lang="en">✕ Close</span>
+              <span data-lang="ar">إغلاق</span>
+              <span data-lang="en">Close</span>
             </button>
           </div>
         </header>
 
-        <div class="qa-table-wrap">
+        <div class="qa-table-wrap" tabindex="0">
           <table class="qa-table">
             <thead>
               <tr>
-                <th style="width: 100px;"><span data-lang="ar">الأهمية</span><span data-lang="en">Severity</span></th>
+                <th><span data-lang="ar">الأهمية</span><span data-lang="en">Severity</span></th>
                 <th><span data-lang="ar">اسم المكان</span><span data-lang="en">Place Name</span></th>
-                <th style="width: 140px;"><span data-lang="ar">العنصر</span><span data-lang="en">Object</span></th>
-                <th style="width: 180px;"><span data-lang="ar">قاعدة الفحص</span><span data-lang="en">Rule</span></th>
-                <th style="width: 90px;"><span data-lang="ar">المنطقة</span><span data-lang="en">Region</span></th>
-                <th style="width: 90px;"><span data-lang="ar">المسافة</span><span data-lang="en">Dist</span></th>
-                <th style="width: 110px;"><span data-lang="ar">الحالة</span><span data-lang="en">Status</span></th>
+                <th><span data-lang="ar">العنصر</span><span data-lang="en">Object</span></th>
+                <th><span data-lang="ar">قاعدة الفحص</span><span data-lang="en">Rule</span></th>
+                <th><span data-lang="ar">المنطقة</span><span data-lang="en">Region</span></th>
+                <th><span data-lang="ar">المسافة</span><span data-lang="en">Dist</span></th>
+                <th><span data-lang="ar">الحالة</span><span data-lang="en">Status</span></th>
               </tr>
             </thead>
             <tbody id="qa-table-body">
@@ -1329,7 +1192,6 @@
       <div class="qa-workspace-container">
         <header class="qa-workspace-header">
           <div class="qa-header-start">
-            <span class="qa-title-icon">📡</span>
             <h2 class="qa-title" data-lang="ar">متابعة التغييرات والتحديثات</h2>
             <h2 class="qa-title" data-lang="en">Changes &amp; Activity Monitor</h2>
             <span id="changes-count" class="qa-count-badge">0</span>
@@ -1408,24 +1270,24 @@
 
           <div class="qa-header-actions">
             <button type="button" id="changes-btn-close" class="qa-close-btn" title="العودة للخريطة (Esc)">
-              <span data-lang="ar">✕ إغلاق</span>
-              <span data-lang="en">✕ Close</span>
+              <span data-lang="ar">إغلاق</span>
+              <span data-lang="en">Close</span>
             </button>
           </div>
         </header>
 
-        <div class="qa-table-wrap">
+        <div class="qa-table-wrap" tabindex="0">
           <table class="qa-table">
             <thead>
               <tr>
-                <th style="width: 100px;"><span data-lang="ar">الحدث</span><span data-lang="en">Event</span></th>
+                <th><span data-lang="ar">الحدث</span><span data-lang="en">Event</span></th>
                 <th><span data-lang="ar">اسم المكان</span><span data-lang="en">Place Name</span></th>
-                <th style="width: 140px;"><span data-lang="ar">العنصر</span><span data-lang="en">Object</span></th>
+                <th><span data-lang="ar">العنصر</span><span data-lang="en">Object</span></th>
                 <th><span data-lang="ar">فروقات الوسوم</span><span data-lang="en">Tag Diff</span></th>
-                <th style="width: 180px;"><span data-lang="ar">الإشارات</span><span data-lang="en">Flags</span></th>
-                <th style="width: 90px;"><span data-lang="ar">المنطقة</span><span data-lang="en">Region</span></th>
-                <th style="width: 110px;"><span data-lang="ar">المصدر</span><span data-lang="en">Source</span></th>
-                <th style="width: 110px;"><span data-lang="ar">الحالة</span><span data-lang="en">Triage</span></th>
+                <th><span data-lang="ar">الإشارات</span><span data-lang="en">Flags</span></th>
+                <th><span data-lang="ar">المنطقة</span><span data-lang="en">Region</span></th>
+                <th><span data-lang="ar">المصدر</span><span data-lang="en">Source</span></th>
+                <th><span data-lang="ar">الحالة</span><span data-lang="en">Triage</span></th>
               </tr>
             </thead>
             <tbody id="changes-table-body">
@@ -1461,23 +1323,23 @@
     <dialog id="command-palette-dialog" class="command-palette-dialog" aria-label="لوحة الأوامر والبحث السريع">
       <div class="palette-box">
         <div class="palette-input-wrap">
-          <span class="palette-search-icon">🔍</span>
-          <input type="search" id="command-palette-input" class="palette-input" placeholder="ابحث عن منطقة، أو قاعدة فحص، أو أمر..." autocomplete="off" spellcheck="false" />
+          <svg class="palette-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 5 5"/></svg>
+          <input type="search" id="command-palette-input" class="palette-input" role="combobox" aria-expanded="true" aria-controls="command-palette-results" aria-label="لوحة الأوامر والبحث السريع" placeholder="ابحث عن منطقة، أو قاعدة فحص، أو أمر..." autocomplete="off" spellcheck="false" />
           <kbd class="palette-esc-badge">ESC</kbd>
         </div>
-        <div id="command-palette-results" class="palette-results" role="listbox"></div>
+        <div id="command-palette-results" class="palette-results" role="listbox" tabindex="-1" aria-label="النتائج"></div>
       </div>
     </dialog>
 
     <!-- AppShell Status Bar (24px) -->
-    <footer id="app-statusbar" class="app-statusbar" role="status">
+    <footer id="app-statusbar" class="app-statusbar">
       <div class="statusbar-start">
         <span id="sb-version">OpenStreetMap</span>
         <span class="statusbar-sep">·</span>
         <span id="sb-visible-count">0 في العرض</span>
       </div>
       <div class="statusbar-center">
-        <span id="sb-selection"><span data-lang="ar">لم يتم تحديد مكان</span><span data-lang="en">No place selected</span></span>
+        <span id="sb-selection" role="status"><span data-lang="ar">لم يتم تحديد مكان</span><span data-lang="en">No place selected</span></span>
       </div>
       <div class="statusbar-end">
         <span id="sb-batch" style="display: none;">دفعة: 0</span>
