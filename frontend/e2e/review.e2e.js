@@ -115,6 +115,21 @@ test('putting a place off, the end of the road and going back to the map', async
   await expect(page).not.toHaveURL(/\/review/);
 });
 
+test('the next place is a near one, not the most urgent one far away', async ({ page }) => {
+  // The far mosque has one problem more than the near one.
+  await page.route(/\/data\/places_of_worship_sa\.geojson/, route => route.fulfill({ json: { type: 'FeatureCollection', features: [...places,
+    feature({ osm_type: 'node', osm_id: 40, geom_type: 'Point', name: 'مسجد بعيد', version: 1, edited_at: '2026-01-01' }, 47.2)] } }));
+  await open(page, '/#lang=en');
+  await page.locator('#tab-workspace-review').click();
+  await page.locator('[data-kind=qa]').click();
+  await everywhere(page).click();
+  await expect(page.locator('.desk-tags')).toContainText('way/20');
+  for (const place of ['node/30', 'node/40', 'way/20']) {
+    await page.keyboard.press('s');
+    await expect(page.locator('.desk-tags')).toContainText(place);
+  }
+});
+
 test('editing and adding open in the panel, with the map still in view', async ({ page }) => {
   await signIn(page);
   const sent = [];
@@ -159,7 +174,7 @@ test('satellite finds and recent edits: saved on the server, kept when it fails'
     json: { features: [feature({ id: 'det_1', confidence: .92, dual: true })] },
   }));
   await page.route('**/api/v1/changes?*', r => r.fulfill({ json: { changes: [
-    { kind: 'deleted', osm_type: 'node', osm_id: 22, id: 8, coordinates: [46.61, 24.7], name: 'Removed mosque' },
+    { kind: 'deleted', osm_type: 'node', osm_id: 22, id: 8, coordinates: [46.678, 24.712], name: 'Removed mosque' },
   ] } }));
   await page.route('**/api/v1/ai/detections/det_1/review', r => r.fulfill({ json: { my_verdict: 'negative' } }));
   await open(page, '/review#lang=ar');

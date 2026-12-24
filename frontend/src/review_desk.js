@@ -13,6 +13,7 @@ import { shortcutKey } from './keys.js';
 import { OsmApi } from './osm_api.js';
 import { REGIONS } from './palette.js';
 import { rankTasks, metres } from './review_queue.js';
+import { nextPlace } from './next_place.js';
 import { questionFor } from './review_question.js';
 import { ReviewAnswers, signedIn } from './review_answers.js';
 import { countRegions, isInArea, regionFinder } from './review_areas.js';
@@ -45,6 +46,7 @@ let area = null, kind = 'all';
 let feeds = {}, failed = [], unsent = false;
 let tasks = [];       // everything still open, best first
 let now = null;       // { task, issue }: the question in hand
+let here = null;      // the place looked at last; the next one is chosen near it
 let trail = [];       // { task, issue, answer }: what was answered since the tab opened
 let back = -1;        // the trail entry being looked at again, or -1
 const later = new Set();
@@ -81,11 +83,14 @@ function rebuild() {
 }
 
 const ofKind = list => kind === 'all' ? list : list.filter(task => task.kind === kind);
-// Places put off for later come back once the rest of the area is done.
-const queue = () => {
-  const list = ofKind(tasks).filter(task => isInArea(task, area));
-  return later.size ? [...list.filter(task => !later.has(task.id)), ...list.filter(task => later.has(task.id))] : list;
-};
+const queue = () => ofKind(tasks).filter(task => isInArea(task, area));
+// Places put off for later come back once the rest of the area is done, the longest waiting first.
+function choosePlace() {
+  const list = queue(), open = list.filter(task => !later.has(task.id));
+  if (open.length) return nextPlace(open, here);
+  const waiting = new Map(list.map(task => [task.id, task]));
+  return waiting.get([...later].find(id => waiting.has(id)));
+}
 
 function nameOf(task) {
   const p = task.props || {};
@@ -365,6 +370,7 @@ function showAreas() {
 
 function begin(next) {
   area = next;
+  here = null;
   try {
     localStorage.setItem(AREA_KEY, JSON.stringify(area));
   } catch { /* the area is only a convenience */ }
@@ -390,7 +396,7 @@ function advance() {
     closePlace(now.task);
     tasks = tasks.filter(task => task.id !== now.task.id);
   }
-  const task = same === undefined ? queue()[0] : now.task;
+  const task = same === undefined ? choosePlace() : now.task;
   if (!task || trail.length - start >= goal) {
     now = null;
     screen = 'rest';
@@ -398,6 +404,7 @@ function advance() {
     return render(true);
   }
   now = { task, issue: openIssues(task)[0] };
+  here = task;
   screen = 'ask';
   render(true);
   show(task);
@@ -525,6 +532,7 @@ function act(action) {
   }
   if (action === 'later') {
     if (screen !== 'ask' || back >= 0) return;
+    later.delete(task.id);
     later.add(task.id);
     now = null;
     return advance();
