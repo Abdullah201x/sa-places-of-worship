@@ -1,4 +1,5 @@
 import { Marker } from 'maplibre-gl';
+import { trackEvent } from './analytics.js';
 import { currentLang, fmtNum, onLanguageChange, t } from './i18n.js';
 import { escapeHtml as esc } from './escape.js';
 import { availableFixes, openEditDialog } from './editing.js';
@@ -295,6 +296,7 @@ async function act(action) {
       if (!await triageChange(task.props, action)) return;
       task.props.triage_status = action;
     } else return;
+    trackEvent('Review action', { action, kind: task.kind });
     if (action !== 'skip') completed++;
     if (active && token === generation) {
       if (task.kind === 'ai' && action !== 'skip') return refresh(next);

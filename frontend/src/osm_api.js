@@ -487,7 +487,7 @@ export const OsmApi = {
     try {
       changesetId = await this.openChangeset(comment, source);
       const nodeId = await this.createNode(changesetId, { lat, lon, tags });
-      trackEvent('Node created', { type: 'mosque', nodeId });
+      trackEvent('Node created', { type: 'mosque' });
       EditHistory.add({
         changesetId,
         timestamp: Date.now(),
