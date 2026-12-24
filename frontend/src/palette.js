@@ -36,7 +36,7 @@ export const QA_RULES = [
 ];
 
 export const ACTIONS = [
-  { id: 'review', name_ar: 'فتح قائمة المراجعة حسب الأولوية', name_en: 'Open priority review queue' },
+  { id: 'review', name_ar: 'ابدأ المراجعة', name_en: 'Start reviewing' },
   { id: 'mode_poi', name_ar: 'تفعيل وضع كثافة الأماكن (1)', name_en: 'Switch to POI Density Mode (1)' },
   { id: 'mode_gap', name_ar: 'تفعيل وضع فجوات التغطية (2)', name_en: 'Switch to Coverage Gaps Mode (2)' },
   { id: 'mode_improve', name_ar: 'تفعيل وضع تحسين البيانات (3)', name_en: 'Switch to Data Improvement Mode (3)' },

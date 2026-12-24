@@ -1349,6 +1349,12 @@ export function setupCartoModalEvents() {
   }
 }
 
+function nameMapButtons() {
+  map?.nameButtons(currentLang === 'ar'
+    ? { 'zoom-in': 'تكبير', 'zoom-out': 'تصغير', 'attrib-button': 'مصادر الخريطة' }
+    : { 'zoom-in': 'Zoom in', 'zoom-out': 'Zoom out', 'attrib-button': 'Map credits' });
+}
+
 // Initialize the map through the active kit (Leaflet or MapLibre)
 export function initMap() {
   map = kit.createMap('map', { center: MAP_INITIAL_CENTER, zoom: MAP_INITIAL_ZOOM });
@@ -1360,6 +1366,7 @@ export function initMap() {
   currentBasemapKey = 'light';
   currentBasemap = basemaps[currentBasemapKey];
   currentBasemap.addTo(map);
+  nameMapButtons();
 
   // Initialize Marker Cluster Layer for POI/Improve mode
   markerClusterLayer = kit.createPlaceLayer({ getMode: () => currentMode });
@@ -1937,7 +1944,7 @@ export function updateMapLayers() {
       maxZoom: 14,
       gradient: currentMode === 'improve' ? improveGradient : poiGradient
     });
-    if (!reviewDesk.isOpen()) heatmapLayer.addTo(map);
+    if (!reviewDesk.coversMap()) heatmapLayer.addTo(map);
 
     markerClusterLayer.addLayers(markers);
     toggleLayersByZoom();
@@ -1958,7 +1965,7 @@ export function updateMapLayers() {
     // GridLayer has no bringToFront/bringToBack (those only exist on L.Path) and basemap
     // swaps re-append a fresh tile container that would otherwise stack on top by DOM order.
     heatmapLayer = kit.createGapLayer(smoothed.scoreByCell, smoothed.maxScore, { gridSize: GAP_GRID_SIZE_DEG });
-    if (!reviewDesk.isOpen()) heatmapLayer.addTo(map);
+    if (!reviewDesk.coversMap()) heatmapLayer.addTo(map);
 
     // Disable marker clusters in gap mode since points are virtual grid cells
     toggleLayersByZoom();
@@ -2416,6 +2423,7 @@ export function refreshLanguageDependentUI() {
     topbarLangBtn.textContent = currentLang === 'ar' ? 'EN' : 'عربي';
   }
 
+  nameMapButtons();
   updateCategoryTabCounts();
   renderDataUpdatedLabel();
   updateUserWidgetUI();
@@ -3708,8 +3716,8 @@ export async function submitPendingMosqueNode() {
     }
 
     closeAddMosqueComposer();
-    reviewDesk.refresh();
-    showDetails(newFeature.properties, lat, lon);
+    if (reviewDesk.isOpen()) reviewDesk.added();
+    else showDetails(newFeature.properties, lat, lon);
 
   } catch (err) {
     console.error('Failed to add mosque node to OSM:', err);

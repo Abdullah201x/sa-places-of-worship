@@ -42,8 +42,8 @@ Manara shares one look with saudiosm.org and its other tools: Saudi road signs. 
 - Arabic first, English equal. Use logical properties; Western digits in both languages. Wrap names and IDs of the other direction in `bdi`.
 - Text is 13 px or larger with a contrast of at least 4.5:1. Main touch targets are 44 px high.
 - The side panel is on the right in both languages, so the map controls keep the left. A chosen place opens at the top of the panel. On phones the panel is a sheet from the bottom.
-- In the review desk show the selection, reasons, nearby mapped places, decisions and upcoming items in that order. Hide private sources until the session confirms access.
+- Review asks one question about one place at a time, with at most three answers of equal weight; the last one is always "I can't tell". The answers never suggest which one is right. Show the drawn outline over the satellite image, and keep the image in view while editing. Hide private sources until the session confirms access.
 
 ## Interaction
 
-Keep focus visible, and respect reduced motion. A failed server-side decision leaves the task available for another attempt.
+Keep focus visible, and respect reduced motion. An answer about a satellite find or a recent edit waits for the server, and a failure leaves the question open. Other answers are kept in the browser at once; say so when one did not reach the server.

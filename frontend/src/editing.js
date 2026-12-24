@@ -418,6 +418,7 @@ export function openOverlay(id, build) {
   return overlay;
 }
 
+// onSaved(uploaded) runs once the edit is uploaded (true) or waits in the batch (false).
 export function openEditDialog(props, fixId, onSaved) {
   const fix = QUICK_FIXES[fixId];
   const target = fixTarget(props, fix);
@@ -514,7 +515,7 @@ export function openEditDialog(props, fixId, onSaved) {
       const ok = await uploadSingle(item, comment.area.value, source.value);
       if (ok) {
         close();
-        onSaved?.();
+        onSaved?.(true);
         if (FocusMode.isActive()) {
           FocusMode.goToNearestSimilarIssue();
         }
@@ -533,6 +534,7 @@ export function openEditDialog(props, fixId, onSaved) {
       if (EditBatch.add(item)) {
         showToast(t('batchAdded', { n: fmtNum(EditBatch.items().length) }));
         close();
+        onSaved?.(false);
         if (FocusMode.isActive()) {
           FocusMode.goToNearestSimilarIssue();
         }

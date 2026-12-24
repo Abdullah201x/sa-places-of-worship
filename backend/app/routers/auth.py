@@ -284,7 +284,7 @@ def delete_me(
         # 3. Anonymize change triage
         cur.execute("UPDATE change_triage SET osm_uid = NULL WHERE osm_uid = %s;", (uid,))
 
-        # 4. Delete user record (cascades sessions, review_marks, edits)
+        # 4. Delete user record (cascades sessions, review_marks, review_answers, edits)
         cur.execute("DELETE FROM users WHERE osm_uid = %s;", (uid,))
 
     clear_session_cookie(response, request)

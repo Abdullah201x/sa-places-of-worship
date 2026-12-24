@@ -71,8 +71,21 @@ class GlMap {
   _addAttribution(html) {
     this._attribution.push(html);
     if (this._attrControl) this.gl.removeControl(this._attrControl);
-    this._attrControl = new maplibregl.AttributionControl({ compact: false, customAttribution: this._attribution });
+    this._attrControl = new maplibregl.AttributionControl({ customAttribution: this._attribution });
     this.gl.addControl(this._attrControl, 'bottom-right');
+  }
+
+  nameButtons(names) {
+    Object.entries(names).forEach(([part, name]) => {
+      const button = this.gl.getContainer().querySelector(`.maplibregl-ctrl-${part}`);
+      button?.setAttribute('title', name);
+      button?.setAttribute('aria-label', name);
+    });
+  }
+
+  // Small maps only: the credits fold behind their "i" button, as they do when the map is dragged.
+  foldCredits() {
+    this.gl.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
   }
 
   // Runs fn once the style is loaded; calls made earlier run in order.

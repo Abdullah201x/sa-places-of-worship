@@ -164,7 +164,7 @@
           </div>
         </div>
         <button type="button" id="start-review" class="sign-button">
-          <span data-lang="ar">ابدأ المراجعة حسب الأولوية</span><span data-lang="en">Start priority review</span>
+          <span data-lang="ar">ابدأ المراجعة</span><span data-lang="en">Start reviewing</span>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
         </button>
       </section>
@@ -660,20 +660,12 @@
 
     <aside id="review-desk" aria-labelledby="desk-title">
       <div class="desk-heading">
-        <div>
-          <h1 id="desk-title"><span data-lang="ar">قائمة المراجعة</span><span data-lang="en">Review queue</span> <b id="desk-count"></b></h1>
-          <p id="desk-session"></p>
-        </div>
-        <button id="desk-toggle" type="button" aria-controls="desk-filters" aria-expanded="false">
-          <span data-lang="ar">تصفية</span><span data-lang="en">Filters</span>
-        </button>
-        <button id="desk-close" type="button"><span data-lang="ar">إغلاق</span><span data-lang="en">Close</span> ×</button>
+        <h1 id="desk-title"><span data-lang="ar">المراجعة</span><span data-lang="en">Review</span></h1>
+        <button id="desk-close" type="button"><span data-lang="ar">إغلاق</span><span data-lang="en">Close</span></button>
       </div>
-      <div id="desk-content">
-        <div id="desk-filters"></div>
-        <div id="desk-feedback" role="status"></div>
-        <div id="desk-body"></div>
-      </div>
+      <div id="desk-top"></div>
+      <div id="desk-feedback" role="status"></div>
+      <div id="desk-body"></div>
     </aside>
     <div id="desk-map-tools"></div>
 

@@ -36,13 +36,13 @@ Quick "where is X?" index for Manara. Check here before running broad file searc
 - `frontend/src/main.js`, `frontend/src/app.js` — main dashboard entry & state wiring
 - `frontend/src/map_kit.js`, `frontend/src/map_gl.js`, `frontend/src/map_gl_view.js`, `frontend/src/kit_gl.js` — Leaflet & MapLibre map engines
 - `frontend/navigation.js` — shared navigation inserted at build time by Vite. `frontend/src/styles/identity.css` holds the top bar and the site tokens and imports `signs.css`, the road signs shared with saudiosm.org.
-- `frontend/src/review_queue.js` — priority scoring, spatial matches and filters. `frontend/src/review_desk.js` connects the `/review` workspace to the map, optional feeds and review actions.
+- `frontend/src/review_desk.js` — the `/review` tab: area, question, fix and summary screens. Its parts: `review_queue.js` (priority scoring and spatial matches), `review_question.js` (the question and answers for each kind of task), `review_answers.js` (answers in the browser and on the server), `review_areas.js` (regions and areas), `review_outline.js` (the outline drawn over the satellite image)
 - `frontend/src/qa_view.js`, `frontend/src/validator.js`, `frontend/src/review.js`, `frontend/src/duplicate_inspector.js` — QA issues, review queue, duplicates
 - `frontend/src/osm_api.js`, `frontend/src/editing.js`, `frontend/src/exporters.js`, `frontend/src/osmose.js` — OSM OAuth/API 0.6 editing & exports
 - `frontend/src/i18n.js`, `frontend/src/translations.js`, `frontend/src/translations_static.js`, `frontend/src/arabic.js` — Arabic/English i18n & normalization
 - `frontend/src/field_mode.js`, `frontend/src/focus_mode.js`, `frontend/src/gap_field.js`, `frontend/src/tasks_view.js`, `frontend/src/data_view.js`, `frontend/src/changes_view.js`, `frontend/src/ai_detections.js` — mode views
 - `frontend/src/live_places.js` — live mosque delta merge (`/api/v1/places/live`), `LocalAdds`; plan in `docs/live-gap-updates-plan.md` (SQL write path: `backend/migrations/004_live_places_v2.sql`; replicator sync flag `MANARA_LIVE_PLACES_SYNC=1`)
-- `frontend/src/styles/` — `page.css` for the public pages; `index.css` for the map screen, which imports `controls.css`, `panel.css` (side panel), `map.css`, `workspaces.css` (tables, palette, focus mode), `desk.css` (review desk) and `dialogs.css`
+- `frontend/src/styles/` — `page.css` for the public pages; `index.css` for the map screen, which imports `controls.css`, `panel.css` (side panel), `map.css`, `workspaces.css` (tables, palette, focus mode), `desk.css` (review tab) and `dialogs.css`
 - `backend/app/templates/` — the place and region pages carry their own copy of the few sign rules they need; their fonts are in `frontend/public/fonts/`
 - `frontend/tests/` — Vitest unit tests; `frontend/e2e/` — Playwright smoke tests
 
