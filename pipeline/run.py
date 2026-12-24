@@ -427,6 +427,15 @@ def schedule():
     enable_live = os.environ.get("MANARA_ENABLE_LIVE_REPLICATOR", "1") == "1"
     db_url = os.environ.get("MANARA_DATABASE_URL") or os.environ.get("DATABASE_URL")
 
+    if db_url and os.environ.get("MANARA_UPDATER_MIGRATIONS") == "1":
+        import psycopg
+        from manara_schema.schema import migrate_on_startup
+
+        with psycopg.connect(db_url, connect_timeout=15) as conn:
+            conn.execute("SET LOCAL lock_timeout = '10s'")
+            if not migrate_on_startup(conn):
+                raise RuntimeError("Updater needs schema migration privileges")
+
     def ensure_live_replicator():
         nonlocal live_proc
         if not enable_live or not db_url:
