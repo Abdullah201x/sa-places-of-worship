@@ -4,6 +4,7 @@
 // Each candidate can be marked "mosque" / "not a mosque" / "unsure"; the verdicts go back into the
 // model's training data.
 
+import { trackEvent } from './analytics.js';
 import { kit } from './map_kit.js';
 import { addTranslations, fmtNum, t } from './i18n.js';
 import { showToast } from './ui.js';
@@ -251,6 +252,7 @@ export async function saveVerdict(id, verdict) {
     return false;
   }
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  trackEvent('AI verdict', { verdict });
   const tally = await res.json();
   Object.assign(entry.props, {
     my_verdict: tally.my_verdict, n_positive: tally.n_positive, n_negative: tally.n_negative, n_unsure: tally.n_unsure,

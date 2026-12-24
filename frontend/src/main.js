@@ -6,7 +6,7 @@ import './styles/index.css';
 
 import './translations.js';
 import './translations_static.js';
-import { initAnalytics } from './analytics.js';
+import { initAnalytics, reportError } from './analytics.js';
 import { t } from './i18n.js';
 import { setKit } from './map_kit.js';
 
@@ -16,6 +16,8 @@ if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && (window.
   });
 }
 
+initAnalytics();
+
 try {
   const { kit } = await import('./kit_gl.js');
   setKit(kit);
@@ -23,8 +25,7 @@ try {
   await boot();
 } catch (error) {
   console.error('Map startup failed:', error);
+  reportError(error);
   document.getElementById('loading-overlay').classList.add('error');
   document.getElementById('loading-text').textContent = t('loadError');
 }
-
-initAnalytics();

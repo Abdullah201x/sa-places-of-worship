@@ -5,7 +5,7 @@ import './styles/page.css';
 import './styles/tasks.css';
 import './translations_static.js';
 import { currentLang, setLanguage, addTranslations } from './i18n.js';
-import { initAnalytics } from './analytics.js';
+import { initAnalytics, trackEvent } from './analytics.js';
 import { OsmApi } from './osm_api.js';
 import { showToast } from './ui.js';
 import { sendJosmCommand } from './josm.js';
@@ -953,6 +953,7 @@ async function executeTileAction(tile, action, extraBody = {}) {
       return;
     }
 
+    trackEvent('Task action', { action });
     const updated = await res.json();
     const idx = currentTiles.findIndex(t => t.tile_id === updated.tile_id);
     if (idx !== -1) {

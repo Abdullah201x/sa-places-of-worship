@@ -143,7 +143,8 @@ container Caddy listens on port 80 and:
   visitor IP in `CF-Connecting-IP` so country stats stay correct.
 
 The Umami website ID is the `VITE_UMAMI_WEBSITE_ID` build argument (default in
-the Dockerfile).
+the Dockerfile). The `#map=…` fragment is excluded, so panning the map is not
+counted as page views; page views before December 24, 2026 include those moves.
 
 The old GitHub Pages address keeps working: there is no root `index.html` and
 `.nojekyll` stops Jekyll from rendering this README in its place, so Pages
