@@ -398,11 +398,13 @@ export const OsmApi = {
   /**
    * Merges the edits of several queued fixes for the SAME element into one
    * edits object, so the element is fetched and uploaded exactly once.
+   * Upgrade rules run in queue order, each on the previous one's result. The
+   * queued edits themselves are not modified.
    */
   mergeEdits(list) {
     const merged = {};
     list.forEach(e => {
-      if (e.upgrade && !merged.upgrade) merged.upgrade = e.upgrade;
+      if (e.upgrade) merged.upgrade = [...(merged.upgrade || []), ...e.upgrade];
       if (e.set) merged.set = { ...(merged.set || {}), ...e.set };
       if (e.setIfMissing) merged.setIfMissing = { ...e.setIfMissing, ...(merged.setIfMissing || {}) };
       if (e.del) merged.del = [...new Set([...(merged.del || []), ...e.del])];
