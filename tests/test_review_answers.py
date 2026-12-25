@@ -90,3 +90,40 @@ def test_rejects_refs_and_answers_it_does_not_know(client, cur, body):
     login()
     assert client.put(URL, json=body, headers=CSRF).status_code == 422
     cur.execute.assert_not_called()
+
+
+@pytest.mark.skipif(not os.getenv("MANARA_DATABASE_URL"), reason="requires PostGIS")
+def test_the_restricted_api_role_can_save_answers():
+    """Production creates tables as their owner; the API's own role only gets to read them by default."""
+    from pathlib import Path
+
+    import psycopg
+    from app.schema import init_app_tables
+
+    grants = Path(__file__).parents[1] / "backend" / "migrations" / "005_review_answers_grants.sql"
+    save = """
+        INSERT INTO review_answers (kind, ref, osm_uid, answer) VALUES ('wiki', 'Q55', 990000042, %s)
+        ON CONFLICT (kind, ref, osm_uid) DO UPDATE SET answer = EXCLUDED.answer, updated_at = NOW()
+    """
+    with psycopg.connect(os.environ["MANARA_DATABASE_URL"]) as conn, conn.transaction(force_rollback=True):
+        init_app_tables(conn)
+        if not conn.execute("SELECT 1 FROM pg_roles WHERE rolname = 'manara_api'").fetchone():
+            conn.execute("CREATE ROLE manara_api")
+        conn.execute("REVOKE ALL ON review_answers FROM manara_api")
+        conn.execute("GRANT SELECT ON review_answers TO manara_api")
+        conn.execute("GRANT SELECT, DELETE ON users TO manara_api")
+        conn.execute("INSERT INTO users (osm_uid, display_name) VALUES (990000042, 'test')")
+
+        with pytest.raises(psycopg.errors.InsufficientPrivilege), conn.transaction():
+            conn.execute("SET LOCAL ROLE manara_api")
+            conn.execute(save, ("unsure",))
+
+        conn.execute(grants.read_text(encoding="utf-8"))
+        conn.execute("SET LOCAL ROLE manara_api")
+        conn.execute(save, ("unsure",))
+        conn.execute(save, ("fixed",))
+        assert conn.execute("SELECT answer FROM review_answers WHERE osm_uid = 990000042").fetchall() == [("fixed",)]
+
+        # Deleting the account takes the answers along without a right to delete them one by one.
+        conn.execute("DELETE FROM users WHERE osm_uid = 990000042")
+        assert not conn.execute("SELECT 1 FROM review_answers WHERE osm_uid = 990000042").fetchone()
