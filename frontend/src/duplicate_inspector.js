@@ -121,8 +121,9 @@ export async function fetchLiveNodeRelations(nodeId, apiUrl = 'https://api.opens
     } catch {}
     return rels;
   } catch (err) {
+    // Not an empty list: that would call the node safe to delete.
     if (timeoutId) clearTimeout(timeoutId);
-    return [];
+    throw err;
   }
 }
 
@@ -232,11 +233,16 @@ export function analyzeDuplicatePair(wayEl, nodeEl, relations = []) {
   };
 }
 
+// The latest inspection of each panel: a slower one for a place left behind draws nothing.
+const latestRun = new WeakMap();
+
 /**
  * Render the Live Duplicate Inspector into the details panel.
  */
 export async function renderDuplicateInspector(containerEl, props, lat, lon) {
   if (!containerEl) return;
+  const run = {};
+  latestRun.set(containerEl, run);
   if (!props || !props.poi_node_id) {
     containerEl.style.display = 'none';
     containerEl.innerHTML = '';
@@ -260,19 +266,19 @@ export async function renderDuplicateInspector(containerEl, props, lat, lon) {
   const siteUrl = (OsmApi && typeof OsmApi.urls === 'function') ? OsmApi.urls().site : 'https://www.openstreetmap.org';
 
   try {
-    const [wayRes, nodeRes, relsRes] = await Promise.allSettled([
+    // A lookup that failed says nothing about OSM, so it must not reach the analysis,
+    // where a missing node means "already deleted".
+    const [wayEl, nodeEl, rels] = await Promise.all([
       fetchLiveOsmElement(wayType, wayId, apiUrl),
       fetchLiveOsmElement('node', nodeId, apiUrl),
       fetchLiveNodeRelations(nodeId, apiUrl),
     ]);
 
-    const wayEl = wayRes.status === 'fulfilled' ? wayRes.value : null;
-    const nodeEl = nodeRes.status === 'fulfilled' ? nodeRes.value : null;
-    const rels = relsRes.status === 'fulfilled' ? relsRes.value : [];
-
+    if (latestRun.get(containerEl) !== run) return;
     const analysis = analyzeDuplicatePair(wayEl, nodeEl, rels);
     renderAnalysisView(containerEl, props, lat, lon, { wayEl, nodeEl, analysis, siteUrl });
   } catch (err) {
+    if (latestRun.get(containerEl) !== run) return;
     console.warn('Failed to inspect live duplicate:', err);
     containerEl.innerHTML = `
       <div class="duplicate-inspector-card error">

@@ -45,7 +45,7 @@
         <tr>
           <td><strong>{{ p.name }}</strong></td>
           <td><bdi lang="en">{{ p.name_en or '-' }}</bdi></td>
-          <td>{{ p.religion or 'مسلم' }} {% if p.denomination %}({{ p.denomination }}){% endif %}</td>
+          <td>{{ 'غير محددة' if p.religion == 'unknown' else p.religion or 'مسلم' }} {% if p.denomination and p.denomination != 'unknown' %}({{ p.denomination }}){% endif %}</td>
           <td><a href="/place/{{ p.osm_type }}/{{ p.osm_id }}">عرض المعلم</a></td>
         </tr>
         {% else %}

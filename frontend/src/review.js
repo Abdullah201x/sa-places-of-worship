@@ -41,11 +41,20 @@ export const ReviewMarks = {
     return this._marks;
   },
 
+  // The marks to change: read again, or saving would erase what another tab has
+  // marked since. Kept as they are when the last save failed (private browsing).
+  _unsaved: false,
+  _latest() {
+    if (!this._unsaved) this._marks = null;
+    return this._load();
+  },
+
   _save() {
     try {
       localStorage.setItem(this.KEY, JSON.stringify(this._marks));
+      this._unsaved = false;
     } catch (e) {
-      // Ignore storage errors in private browsing
+      this._unsaved = true;
     }
   },
 
@@ -64,7 +73,7 @@ export const ReviewMarks = {
   // rejects), so callers can wait for it before asking /api/v1/edits to bind
   // the changeset to this mark.
   set(props, status) {
-    this._load()[this.keyOf(props)] = { status, version: props.version, at: Date.now() };
+    this._latest()[this.keyOf(props)] = { status, version: props.version, at: Date.now() };
     let synced = Promise.resolve();
     if (localStorage.getItem('osm_access_token')) {
       const type = osmTypeOf(props);
@@ -79,7 +88,7 @@ export const ReviewMarks = {
   },
 
   clear(props) {
-    delete this._load()[this.keyOf(props)];
+    delete this._latest()[this.keyOf(props)];
     if (localStorage.getItem('osm_access_token')) {
       const type = osmTypeOf(props);
       fetch(`/api/v1/reviews/${type}/${props.osm_id}`, {
@@ -96,7 +105,7 @@ export const ReviewMarks = {
       if (!res.ok) return;
       const data = await res.json();
       if (!data.marks) return;
-      const local = this._load();
+      const local = this._latest();
       let changed = false;
       for (const [key, serverMark] of Object.entries(data.marks)) {
         if (!local[key] || local[key].version <= serverMark.version) {
@@ -149,7 +158,7 @@ export const ReviewMarks = {
 
   // Drops marks that newer data has superseded so storage doesn't grow forever.
   prune(places) {
-    const marks = this._load();
+    const marks = this._latest();
     const versions = new Map(places.map(f => [this.keyOf(f.properties), f.properties.version]));
     let changed = false;
     Object.keys(marks).forEach(k => {
@@ -383,6 +392,8 @@ export function setupKeyboardShortcuts() {
     if (anyModalOpen && e.key !== 'Escape') return;
 
     const key = shortcutKey(e);
+    // These keys act on the selected place, which a list on top of the map covers.
+    if (key !== '?' && document.querySelector('.qa-workspace:not(.hidden)')) return;
     const click = id => document.getElementById(id)?.click();
     const handlers = {
       n: () => navigateReview(1),

@@ -90,6 +90,7 @@ PUBLISHED_FILES = [
     "places_of_worship_sa.csv",
     "worship_gaps_sa.json",
     "worship_gaps_sa.csv",
+    "worship_gaps_sa.geojson",
     "sa_boundary.geojson",
     "sa_regions.geojson",
     "mosque_sizes.json",
@@ -177,6 +178,11 @@ def download(url, dest, etag_path=None):
         with urllib.request.urlopen(req, timeout=120) as resp, open(tmp, "wb") as out:
             shutil.copyfileobj(resp, out, length=1 << 20)
             etag = resp.headers.get("ETag")
+            expected = resp.headers.get("Content-Length")
+            # A dropped connection just ends the stream. Saving that with its ETag would
+            # keep the truncated file: every later request would answer 304.
+            if expected and out.tell() != int(expected):
+                raise OSError(f"{url}: got {out.tell()} of {expected} bytes")
     except urllib.error.HTTPError as e:
         if e.code == 304:
             return False
@@ -375,10 +381,11 @@ def run_once(force=False):
     started = time.time()
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     try:
-        write_status(last_attempt=now)
+        unfinished = read_status().get("last_result") in UNFINISHED_RESULTS
+        write_status(last_attempt=now, last_result="running")
         changed = update_extract()
         never_published = not os.path.exists(CURRENT_LINK)
-        if not (changed or force or never_published):
+        if not (changed or force or never_published or unfinished):
             log("No new OSM data since the last run; nothing to do")
             write_status(last_result="no new data")
             return True
@@ -400,13 +407,16 @@ def run_once(force=False):
 
 
 RETRY_FAILED_AFTER_S = 6 * 3600
+# "running" is left behind by a run that was killed, e.g. by a redeploy. Either way the
+# extract may already be up to date with nothing published from it.
+UNFINISHED_RESULTS = ("failed", "running")
 
 
 def failed_run_due(status, now):
-    """True when the last run failed at least RETRY_FAILED_AFTER_S ago. A run
+    """True when the last run failed, or was killed, at least RETRY_FAILED_AFTER_S ago. A run
     that fails after the diffs were applied leaves the extract up to date, so
     without a forced retry that update would never be published."""
-    if status.get("last_result") != "failed" or not status.get("last_attempt"):
+    if status.get("last_result") not in UNFINISHED_RESULTS or not status.get("last_attempt"):
         return False
     attempt = datetime.datetime.fromisoformat(status["last_attempt"])
     return (now - attempt).total_seconds() >= RETRY_FAILED_AFTER_S

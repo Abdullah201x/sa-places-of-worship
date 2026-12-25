@@ -114,6 +114,28 @@ html[lang] .topbar-brand .sign-names { display: flex; flex-direction: row; align
 #resources-menu .community-link { margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0; }
 .small-routes { display: none; }
 
+/* showToast() in ui.js runs on the map and on /start and /tasks. */
+.toast-notification {
+  position: fixed;
+  inset-block-end: calc(var(--foot) + 18px);
+  inset-inline-start: 50%;
+  z-index: 3000;
+  width: max-content;
+  max-width: min(520px, 100vw - 32px);
+  padding: 11px 20px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  transform: translateX(-50%);
+  animation: toast-in .2s ease-out;
+}
+[dir='rtl'] .toast-notification { transform: translateX(50%); }
+.toast-notification.error { background: var(--stop); }
+.toast-notification.leaving { animation: toast-out .25s ease-in forwards; }
+.toast-link { font-weight: 500; }
+@keyframes toast-in { from { opacity: 0; } }
+@keyframes toast-out { to { opacity: 0; } }
+
 @media (max-width: 1370px) {
   .topbar-search-trigger .search-trigger-text, .search-trigger-kbd { display: none; }
   .topbar-start { gap: 12px; }

@@ -142,11 +142,13 @@ export const KAABA_COORDS = { lat: 21.42252, lng: 39.82618 };
 // Localized labels for religion=* / denomination=* values (js/translations.js);
 // unknown values are shown as tagged.
 export function religionLabel(value) {
+  if (!value) return t('unspecified');
   const label = t(`rel_${value}`);
   return label === `rel_${value}` ? value : label;
 }
 
 export function denomLabel(value) {
+  if (!value) return t('unspecified');
   const label = t(`denom_${value}`);
   return label === `denom_${value}` ? value : label;
 }
@@ -174,31 +176,32 @@ export const ESRI_MAX_PROBE_ZOOM = 21;   // Esri rarely publishes real imagery d
 // Cache for max zoom levels. Keys are zoom-13 tile coordinates (approx. 4.4km x 4.4km grid cells).
 export const esriMaxZoomCache = new Map();
 
+// Throws when Esri could not be asked (offline, rate limit, server error): that says
+// nothing about the imagery.
 export async function esriTilesAvailable(zoom, centerLatLng) {
   const point = worldPixel(centerLatLng.lat, centerLatLng.lng, zoom);
   const tileSize = 256;
   const x = Math.floor(point.x / tileSize);
   const y = Math.floor(point.y / tileSize);
-  try {
-    // Request a 1x1 grid instead of 4x4 for the exact tile containing the center point.
-    // This is more accurate, less strict on boundary edges, and fetches less data.
-    const res = await fetch(`${ESRI_TILEMAP_URL}/${zoom}/${y}/${x}/1/1`);
-    if (!res.ok) return false;
-    const json = await res.json();
-    return Array.isArray(json.data) && json.data[0] === 1;
-  } catch (e) {
-    return false;
-  }
+  // Request a 1x1 grid instead of 4x4 for the exact tile containing the center point.
+  // This is more accurate, less strict on boundary edges, and fetches less data.
+  const res = await fetch(`${ESRI_TILEMAP_URL}/${zoom}/${y}/${x}/1/1`);
+  if (res.status === 429 || res.status >= 500) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) return false;
+  const json = await res.json();
+  return Array.isArray(json.data) && json.data[0] === 1;
+}
+
+// Regional key at zoom level 13, so panning locally does not probe again.
+function esriCacheKey(centerLatLng) {
+  const point13 = worldPixel(centerLatLng.lat, centerLatLng.lng, 13);
+  return `${Math.floor(point13.x / 256)}_${Math.floor(point13.y / 256)}`;
 }
 
 // Binary search between the always-available floor and the probe ceiling for the deepest
-// zoom with real imagery at the given point.
+// zoom with real imagery at the given point; null when Esri could not be asked.
 export async function findEsriMaxZoom(centerLatLng) {
-  // Determine regional cache key at zoom level 13 to avoid redundant checks when panning locally
-  const point13 = worldPixel(centerLatLng.lat, centerLatLng.lng, 13);
-  const x13 = Math.floor(point13.x / 256);
-  const y13 = Math.floor(point13.y / 256);
-  const cacheKey = `${x13}_${y13}`;
+  const cacheKey = esriCacheKey(centerLatLng);
 
   if (esriMaxZoomCache.has(cacheKey)) {
     return esriMaxZoomCache.get(cacheKey);
@@ -209,7 +212,12 @@ export async function findEsriMaxZoom(centerLatLng) {
   let best = lo;
   while (lo <= hi) {
     const mid = Math.floor((lo + hi) / 2);
-    const available = await esriTilesAvailable(mid, centerLatLng);
+    let available;
+    try {
+      available = await esriTilesAvailable(mid, centerLatLng);
+    } catch (_) {
+      return null; // not cached, so the next move asks again
+    }
     if (available) {
       best = mid;
       lo = mid + 1;
@@ -227,9 +235,12 @@ export async function findEsriMaxZoom(centerLatLng) {
 export async function updateSatelliteZoomCap() {
   if (currentBasemapKey !== 'satellite') return;
   const layer = basemaps['satellite'];
-  const maxFound = await findEsriMaxZoom(map.getCenter());
+  const center = map.getCenter();
+  const maxFound = await findEsriMaxZoom(center);
+  if (maxFound === null) return; // keep the cap: lowering it would zoom the map out
   if (currentBasemapKey !== 'satellite') return; // basemap may have changed while awaiting
-  
+  if (esriCacheKey(map.getCenter()) !== esriCacheKey(center)) return; // moved on: that move asks for itself
+
   // Only update and redraw if the zoom capability has actually changed
   if (layer.options.maxNativeZoom !== maxFound) {
     const oldMax = layer.options.maxNativeZoom;
@@ -939,7 +950,7 @@ export function setupAppShell() {
           return data.changes || [];
         }
       } catch (_) {}
-      return [];
+      return null; // not loaded, which is not the same as no changes
     },
     onInspectChange: (ch) => {
       if (ch.coordinates && ch.coordinates.length === 2) {
@@ -3094,7 +3105,11 @@ export function setAddNoteMode(enabled) {
   const mapEl = document.getElementById('map');
   if (mapEl) mapEl.classList.toggle('note-mode-active', enabled);
 
+  const toggle = document.getElementById('add-note-mode-toggle');
+  if (toggle) toggle.checked = enabled;
+
   if (enabled) {
+    if (addMosqueMode) setAddMosqueMode(false); // a map click can only mean one of the two
     loadNearbyNotes();
   } else if (noteMarkersLayer) {
     noteMarkersLayer.clearLayers();
@@ -3289,17 +3304,21 @@ export function renderNoteMarker(noteFeature) {
 // Fetches open (and recently-closed) notes within the current map view while
 // Add Note mode is active, so users can see what's already reported instead
 // of filing duplicates.
+let notesRequest = 0;
 export async function loadNearbyNotes() {
   if (!addNoteMode || !map || !noteMarkersLayer) return;
 
   const bounds = map.getBounds();
   const bbox = `${bounds.getWest()},${bounds.getSouth()},${bounds.getEast()},${bounds.getNorth()}`;
+  const request = ++notesRequest;
 
   try {
     const response = await fetch(`${OsmApi.urls().api}/api/0.6/notes.json?bbox=${bbox}&limit=100&closed=7`);
     if (!response.ok) return;
 
     const data = await response.json();
+    // The map moved on or the mode was turned off while this was loading.
+    if (request !== notesRequest || !addNoteMode) return;
     noteMarkersLayer.clearLayers();
     (data.features || []).forEach(renderNoteMarker);
   } catch (err) {

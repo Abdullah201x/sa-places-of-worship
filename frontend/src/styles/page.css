@@ -255,7 +255,8 @@ html[lang='en'] .data-table td:first-child { text-align: left; }
 .region-bar-val { font: 700 16px/1.6 var(--font-sign); text-align: end; }
 .region-code-badge { display: inline-block; min-width: 46px; color: var(--muted); font: 13px/1.6 var(--font-mono); }
 .sortable-th { cursor: pointer; }
-.sortable-th:hover { text-decoration: underline; }
+.sortable-th button { padding: 0; border: 0; background: none; }
+.sortable-th:hover button { text-decoration: underline; }
 .totals-row td { border-top: 2.5px solid var(--ink); border-bottom: 0; }
 .totals-row strong { font-weight: 700; }
 .history-controls-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 18px; }

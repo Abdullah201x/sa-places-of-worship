@@ -290,3 +290,14 @@ def test_overlays_run_before_data_hub():
     import run
     names = [s[0] for s in run.STEPS]
     assert names.index("build_overlays.py") < names.index("build_data_hub.py")
+
+
+def test_every_catalogued_national_file_is_published(tmp_path):
+    import run
+    for name in run.PUBLISHED_FILES:
+        (tmp_path / name).write_text("{}", encoding="utf-8")
+    (tmp_path / "worship_gaps_sa.json").write_text(
+        json.dumps({"grid_size": 0.004, "cells": [[11675, 6175, 100, 5.0, 50.0, 1, 2]]}), encoding="utf-8")
+    paths = {f["path"] for f in build_manifest(data_dir=str(tmp_path))["files"]}
+    assert "worship_gaps_sa.geojson" in paths
+    assert paths - set(run.PUBLISHED_FILES) == set()

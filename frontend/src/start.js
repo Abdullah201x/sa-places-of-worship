@@ -2,6 +2,7 @@
 import { escapeHtml } from './escape.js';
 import './styles/fonts.css';
 import './styles/page.css';
+import './translations_static.js';
 import practiceSign from './styles/signs/updating.svg';
 import { currentLang, setLanguage, addTranslations, t } from './i18n.js';
 import { ArabicText } from './arabic.js';
@@ -163,11 +164,15 @@ async function nextItem() {
   if (!easyQueue[0].isSandbox && easyQueue.length - currentIndex <= REFILL_AT) {
     const more = loadMore();
     if (currentIndex >= easyQueue.length) {
-      document.getElementById('queue-container').innerHTML = `<p>${escapeHtml(t('loadingQueue'))}</p>`;
+      renderCurrentQueueItem();
       await more;
     }
   }
   renderCurrentQueueItem();
+  // The button that was pressed is gone, and the keyboard focus with it.
+  if (document.activeElement === document.body) {
+    document.querySelector('#queue-container h3')?.focus({ preventScroll: true });
+  }
 }
 
 async function loadBeginnerQueue() {
@@ -209,10 +214,15 @@ function renderCurrentQueueItem() {
   const container = document.getElementById('queue-container');
   if (!container) return;
 
+  if (currentIndex >= easyQueue.length && loadingMore) {
+    container.innerHTML = `<p>${escapeHtml(t('loadingQueue'))}</p>`;
+    return;
+  }
+
   if (currentIndex >= easyQueue.length) {
     container.innerHTML = `
       <div class="success-banner">
-        <h3>${escapeHtml(currentLang === 'ar' ? 'رائع جداً!' : 'Awesome Job!')}</h3>
+        <h3 tabindex="-1">${escapeHtml(currentLang === 'ar' ? 'رائع جداً!' : 'Awesome Job!')}</h3>
         <p>${escapeHtml(currentLang === 'ar' ? 'تم استعراض جميع المساجد المقترحة في هذه الجلسة.' : 'All curated beginner queue mosques have been reviewed.')}</p>
         <a href="/qa" class="action-btn-primary">
           ${escapeHtml(currentLang === 'ar' ? 'انتقل إلى قائمة الجودة الكاملة (/qa)' : 'Explore full QA Queue (/qa)')}
@@ -224,7 +234,8 @@ function renderCurrentQueueItem() {
 
   const item = easyQueue[currentIndex];
   const arName = (item.name || '').trim();
-  const suggestedEn = ArabicText.suggestEnglishName(arName) || 'Mosque';
+  // Drawn again on a language change: keep what was typed, and a save under way.
+  const suggestedEn = item.draft ?? (ArabicText.suggestEnglishName(arName) || 'Mosque');
   const osmId = item.osm_id != null ? String(item.osm_id) : (currentLang === 'ar' ? 'تدريب تجريبي' : 'Practice Sandbox');
   const city = item.region_name || (currentLang === 'ar' ? 'المملكة العربية السعودية' : 'Saudi Arabia');
   const coords = item.coordinates || [46.6753, 24.7136];
@@ -245,7 +256,7 @@ function renderCurrentQueueItem() {
     <div class="queue-item-card">
       ${sandboxNotice}
       <div class="queue-place-header">
-        <h3 class="queue-place-name">${escapeHtml(arName)}</h3>
+        <h3 class="queue-place-name" tabindex="-1">${escapeHtml(arName)}</h3>
         <span class="queue-place-meta">${escapeHtml(city)} (ID: ${escapeHtml(osmId)})</span>
       </div>
 
@@ -282,13 +293,21 @@ function renderCurrentQueueItem() {
   const preview = document.getElementById('preview-diff-val');
   if (input && preview) {
     input.addEventListener('input', () => {
+      item.draft = input.value;
       preview.textContent = input.value.trim();
     });
   }
 
+  const saveBtn = document.getElementById('btn-accept-save');
+  const showSaving = () => {
+    saveBtn.disabled = true;
+    saveBtn.textContent = currentLang === 'ar' ? 'جاري إرسال التعديل...' : 'Submitting edit...';
+  };
+  if (item.saving) showSaving();
+
   document.getElementById('btn-skip-item')?.addEventListener('click', nextItem);
 
-  document.getElementById('btn-accept-save')?.addEventListener('click', async () => {
+  saveBtn?.addEventListener('click', async () => {
     const finalNameEn = input ? input.value.trim() : suggestedEn;
     if (!finalNameEn) return;
 
@@ -308,11 +327,8 @@ function renderCurrentQueueItem() {
       return;
     }
 
-    const saveBtn = document.getElementById('btn-accept-save');
-    if (saveBtn) {
-      saveBtn.disabled = true;
-      saveBtn.textContent = currentLang === 'ar' ? 'جاري إرسال التعديل...' : 'Submitting edit...';
-    }
+    item.saving = true;
+    showSaving();
 
     try {
       const outcome = await saveEnglishName(item, finalNameEn);
@@ -335,10 +351,8 @@ function renderCurrentQueueItem() {
           : `Failed to save edit to OSM: ${err.message || 'Unknown error'}`,
         'error'
       );
-      if (saveBtn) {
-        saveBtn.disabled = false;
-        saveBtn.textContent = currentLang === 'ar' ? 'قبول وحفظ التعديل في OSM' : 'Accept & Save to OSM';
-      }
+      item.saving = false;
+      if (easyQueue[currentIndex] === item) renderCurrentQueueItem();
     }
   });
 }

@@ -26,6 +26,7 @@ from typing import Any
 
 from change_rules import compute_tag_diff, evaluate_change_flags
 from common import configure_utf8_output, normalize_arabic
+from tag_stats import SNAPSHOT_TAG_KEYS, props_to_tags
 from worship_tags import is_worship_tagged
 
 configure_utf8_output()
@@ -128,6 +129,12 @@ def load_known_places(conn) -> dict[tuple[str, int], dict[str, Any]]:
                     if region_code:
                         place_info["region_code"] = region_code
                     if tags_val:
+                        if table == "places":
+                            # GeoJSON properties, not raw tags: see _comparable_tags
+                            place_info["snapshot"] = True
+                            if tags_val.get("poi_node_keys"):
+                                place_info["poi_node_keys"] = tags_val["poi_node_keys"]
+                            tags_val = props_to_tags(tags_val)
                         place_info["tags"] = tags_val
                     known[(osm_type, osm_id)] = place_info
             except psycopg.OperationalError:
@@ -135,6 +142,22 @@ def load_known_places(conn) -> dict[tuple[str, int], dict[str, Any]]:
             except Exception as e:
                 print(f"[WARN] Could not load known places from {table}: {e}")
     return known
+
+
+def _comparable_tags(cached: dict[str, Any], tags: dict[str, str]) -> tuple[dict[str, str], dict[str, str]]:
+    """
+    (old tags, new tags) limited to what can be compared. The daily dataset keeps only
+    some keys, and a building's may come from the POI node merged into it: differences
+    in the others are not edits. Places already seen live have their full tags.
+    """
+    old_tags = cached.get("tags") or {}
+    if not cached.get("snapshot"):
+        return old_tags, tags
+    keys = SNAPSHOT_TAG_KEYS - set(cached.get("poi_node_keys") or ())
+    if "female" not in tags:
+        keys -= {"female"}  # the dataset also fills it from female:prayer_room and similar keys
+    return ({k: v for k, v in old_tags.items() if k in keys},
+            {k: v for k, v in tags.items() if k in keys})
 
 
 def _resolve_centroid(elem, diff_nodes: dict[int, tuple[float, float]]) -> tuple[float, float] | None:
@@ -175,6 +198,8 @@ def parse_osc_stream(
     """
     known_places = known_places or {}
     events = []
+    # Places already changed by this diff, which can hold several versions of one object (None: deleted)
+    changed: dict[tuple[str, int], dict[str, Any] | None] = {}
     root = ET.fromstring(xml_bytes)
 
     # Node positions in this diff, used to place ways and relations
@@ -202,7 +227,8 @@ def parse_osc_stream(
             osm_id = int(elem.attrib.get("id", 0))
             version = int(elem.attrib.get("version", 1))
             changeset_id = int(elem.attrib.get("changeset", 0)) or None
-            cached = known_places.get((osm_type, osm_id))
+            key = (osm_type, osm_id)
+            cached = changed[key] if key in changed else known_places.get(key)
 
             # Collect tags
             tags = {}
@@ -255,8 +281,11 @@ def parse_osc_stream(
             name_norm = normalize_arabic(name) if name else ""
 
             old_tags = cached.get("tags") or {} if cached else {}
+            new_tags = tags if kind != "deleted" else {}
             if kind == "modified":
-                tag_diff = compute_tag_diff(old_tags, tags)
+                if cached:
+                    old_tags, new_tags = _comparable_tags(cached, tags)
+                tag_diff = compute_tag_diff(old_tags, new_tags)
             elif kind == "deleted":
                 tag_diff = compute_tag_diff(old_tags, {})
             else:
@@ -265,7 +294,7 @@ def parse_osc_stream(
             # Evaluate change flags
             flags = evaluate_change_flags(
                 old_tags=old_tags,
-                new_tags=tags if kind != "deleted" else {},
+                new_tags=new_tags,
                 is_deleted=(kind == "deleted"),
                 normalized_name=name_norm,
                 normalized_name_ar=normalize_arabic(tags.get("name:ar", "")),
@@ -291,6 +320,9 @@ def parse_osc_stream(
                 "version": version,
                 "timestamp": elem.attrib.get("timestamp"),
             })
+            changed[key] = None if kind == "deleted" else {
+                "lat": lat, "lon": lon, "region_code": region_code, "tags": tags,
+            }
 
     return events
 

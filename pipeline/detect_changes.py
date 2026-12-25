@@ -21,6 +21,7 @@ from common import (
     normalize_arabic,
     read_summary,
 )
+from tag_stats import props_to_tags
 
 configure_utf8_output()
 
@@ -325,6 +326,8 @@ def detect_and_record_daily_changes(conn, data_dir=BASE_DIR):
                 "tags": r[11] if isinstance(r[11], dict) else (json.loads(r[11]) if r[11] else {}),
                 "lon": r[12], "lat": r[13], "region_code": r[14],
             }
+            # The column holds the GeoJSON properties, with placeholder names and inferred religion.
+            d["tags"] = props_to_tags(d["tags"] or {})
             d["coords"] = [d.pop("lon", 0.0) or 0.0, d.pop("lat", 0.0) or 0.0]
             old_places.append(d)
 
@@ -345,6 +348,8 @@ def detect_and_record_daily_changes(conn, data_dir=BASE_DIR):
                 "tags": r[11] if isinstance(r[11], dict) else (json.loads(r[11]) if r[11] else {}),
                 "lon": r[12], "lat": r[13], "region_code": r[14],
             }
+            # The column holds the GeoJSON properties, with placeholder names and inferred religion.
+            d["tags"] = props_to_tags(d["tags"] or {})
             d["coords"] = [d.pop("lon", 0.0) or 0.0, d.pop("lat", 0.0) or 0.0]
             new_places.append(d)
 

@@ -161,5 +161,40 @@ describe('Live Duplicate POI Inspector (OSM API 0.6)', () => {
       expect(container.innerHTML).toContain('#7 (&lt;svg&gt;)');
       expect(container.innerHTML).not.toMatch(/<img|<svg/);
     });
+
+    const tags = { amenity: 'place_of_worship', name: 'مسجد' };
+    const panel = () => ({ style: {}, innerHTML: '', querySelector: () => null, querySelectorAll: () => [] });
+    const reply = elements => ({ ok: true, status: 200, json: async () => ({ elements }) });
+
+    it.each([['node', '/node/2.json'], ['building', '/way/1.json'], ['relation list', '/relations.json']])(
+      'gives no verdict when the %s could not be fetched', async (_, failing) => {
+        vi.stubGlobal('localStorage', { getItem: () => null });
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        vi.stubGlobal('fetch', vi.fn(async url => {
+          if (String(url).endsWith(failing)) return { ok: false, status: 503 };
+          return reply(String(url).includes('/relations') ? [] : [{ id: 1, version: 2, tags }]);
+        }));
+        const container = panel();
+        await renderDuplicateInspector(container, { osm_id: 1, osm_type: 'way', poi_node_id: 2 }, 24.5, 46.5);
+        expect(container.innerHTML).toContain('btn-dup-retry');
+        expect(container.innerHTML).not.toMatch(/btn-dup-mark-fixed|dup-diagnosis-banner/);
+      });
+
+    it('does not draw a slow inspection over the place opened after it', async () => {
+      vi.stubGlobal('localStorage', { getItem: () => null });
+      let release;
+      const held = new Promise(done => { release = done; });
+      vi.stubGlobal('fetch', vi.fn(async url => {
+        if (/\/(way\/1|node\/2)[./]/.test(url)) await held;
+        return reply(String(url).includes('/relations') ? [] : [{ id: 1, version: 2, tags }]);
+      }));
+      const container = panel();
+      const slow = renderDuplicateInspector(container, { osm_id: 1, osm_type: 'way', poi_node_id: 2 }, 24.5, 46.5);
+      await renderDuplicateInspector(container, { osm_id: 11, osm_type: 'way', poi_node_id: 12 }, 24.5, 46.5);
+      release();
+      await slow;
+      expect(container.innerHTML).toContain('way/11');
+      expect(container.innerHTML).not.toContain('(way/1)');
+    });
   });
 });

@@ -105,7 +105,8 @@ def get_issues(
               OR (%s::text = 'fixed' AND rm.status = 'fixed')
               OR (%s::text = 'skipped' AND rm.status = 'skipped')
           )
-        ORDER BY {"random()" if by_random else "i.osm_id ASC"}
+        -- One place can have several issues: the full key keeps pages from overlapping.
+        ORDER BY {"random()" if by_random else "i.osm_id ASC, i.osm_type ASC, i.rule_id ASC"}
         LIMIT %s OFFSET %s;
         """
         params = (
@@ -171,7 +172,7 @@ def get_issues(
               OR (%s::text = 'fixed' AND rm.status = 'fixed')
               OR (%s::text = 'skipped' AND rm.status = 'skipped')
           )
-        ORDER BY {"random()" if by_random else "p.osm_id ASC"}
+        ORDER BY {"random()" if by_random else "p.osm_id ASC, p.osm_type ASC"}
         LIMIT %s OFFSET %s;
         """
         params = (

@@ -11,7 +11,15 @@ router = APIRouter(tags=["seo"])
 TEMPLATES_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "templates")
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
 
-GENERIC_NAMES = {"مسجد", "الجامع", "جامع", "المسجد", "مصلى", "المصلى", "mosque", "masjid"}
+# Lowercase. "Mosque" and "Place of Worship" are what the pipeline calls unnamed places.
+GENERIC_NAMES = {
+    "مسجد", "الجامع", "جامع", "المسجد", "مصلى", "المصلى", "مصلي", "المصلي",
+    "mosque", "masjid", "place of worship", "unnamed",
+}
+
+
+def schema_type(religion: str | None) -> str:
+    return "Mosque" if religion in (None, "", "unknown", "muslim") else "PlaceOfWorship"
 
 
 def is_named_place(name: str | None) -> bool:
@@ -61,9 +69,10 @@ def get_region_page(
             SELECT osm_type, osm_id, name, name_en, religion, denomination
             FROM places
             WHERE region_code = %s AND name != '' AND name IS NOT NULL
+              AND LOWER(TRIM(name)) <> ALL(%s)
             ORDER BY area_m2 DESC NULLS LAST, osm_id ASC
             LIMIT 25;
-        """, (code.upper(),))
+        """, (code.upper(), sorted(GENERIC_NAMES)))
         top_places = [dict(r) for r in cur.fetchall()]
 
     canonical_url = f"https://manara.saudiosm.org/region/{region['code']}"
@@ -77,7 +86,7 @@ def get_region_page(
         "url": canonical_url,
         "containsPlace": [
             {
-                "@type": "Mosque",
+                "@type": schema_type(p.get("religion")),
                 "name": p.get("name") or "مسجد",
                 "url": f"https://manara.saudiosm.org/place/{p['osm_type']}/{p['osm_id']}",
             }
@@ -145,7 +154,7 @@ def get_place_page(
 
     json_ld = {
         "@context": "https://schema.org",
-        "@type": "Mosque",
+        "@type": schema_type(place.get("religion")),
         "name": place.get("name") or "مسجد",
         "url": canonical_url,
         "geo": {
@@ -218,9 +227,9 @@ def _build_sitemap() -> str:
             SELECT osm_type, osm_id, edited_at, name
             FROM places
             WHERE name != '' AND name IS NOT NULL
-              AND LOWER(TRIM(name)) NOT IN ('مسجد', 'الجامع', 'جامع', 'المسجد', 'مصلى', 'المصلى', 'مصلي', 'المصلي', 'mosque', 'masjid', 'place of worship', 'unnamed')
+              AND LOWER(TRIM(name)) <> ALL(%s)
             ORDER BY osm_id ASC;
-        """)
+        """, (sorted(GENERIC_NAMES),))
         for p in cur.fetchall():
             if "name" in p and p["name"] is not None and not is_named_place(p["name"]):
                 continue

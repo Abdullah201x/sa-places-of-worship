@@ -441,6 +441,7 @@ function renderRegionsTable() {
   document.querySelectorAll('#regions-table th.sortable-th').forEach(th => {
     const key = th.dataset.sort;
     const ind = th.querySelector('.sort-indicator');
+    th.setAttribute('aria-sort', key !== tableSortKey ? 'none' : tableSortAsc ? 'ascending' : 'descending');
     if (key === tableSortKey) {
       th.classList.add('active-sort');
       if (ind) ind.textContent = tableSortAsc ? '↑' : '↓';
@@ -592,18 +593,18 @@ async function renderHistorySection() {
   if (activeHistoryRegion === 'ALL') {
     series = getAggregatedKingdomSeries(allHistoryRows);
   } else {
-    if (!regionHistoryCache.has(activeHistoryRegion)) {
+    // Another region may be chosen while this one loads.
+    const region = activeHistoryRegion;
+    if (!regionHistoryCache.has(region)) {
       try {
-        const data = await fetchJson(`/api/v1/stats/history?region=${encodeURIComponent(activeHistoryRegion)}&limit=100`);
-        regionHistoryCache.set(activeHistoryRegion, data.history || []);
+        const data = await fetchJson(`/api/v1/stats/history?region=${encodeURIComponent(region)}&limit=100`);
+        regionHistoryCache.set(region, data.history || []);
       } catch (_) {
-        regionHistoryCache.set(
-          activeHistoryRegion,
-          allHistoryRows.filter(r => r.region_code === activeHistoryRegion)
-        );
+        regionHistoryCache.set(region, allHistoryRows.filter(r => r.region_code === region));
       }
+      if (region !== activeHistoryRegion) return;
     }
-    series = getRegionSeries(regionHistoryCache.get(activeHistoryRegion) || [], activeHistoryRegion);
+    series = getRegionSeries(regionHistoryCache.get(region) || [], region);
   }
 
   if (!series.length) {
@@ -1032,10 +1033,19 @@ function bindEvents() {
   }
 }
 
+// Without data there is only the error and its retry button to show, not
+// placeholders that look as if they are still loading.
+function showSections(visible) {
+  document.querySelectorAll('.community-section, #community-meta-bar').forEach(el => {
+    el.style.display = visible ? '' : 'none';
+  });
+}
+
 async function loadCommunityData() {
   const errBox = document.getElementById('community-error');
   const errText = document.getElementById('community-error-text');
   if (errBox) errBox.style.display = 'none';
+  showSections(true);
 
   try {
     const [statsRes, regionsRes, historyRes, metaRes, meRes, lbRes, editsRes, changesRes] = await Promise.all([
@@ -1061,6 +1071,7 @@ async function loadCommunityData() {
     renderAll();
   } catch (err) {
     console.error('Failed to load community stats:', err);
+    showSections(Boolean(overallStats));
     if (errBox && errText) {
       errText.textContent = t('errLoadFailed');
       errBox.style.display = 'flex';

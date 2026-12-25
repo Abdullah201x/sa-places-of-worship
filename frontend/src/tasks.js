@@ -968,7 +968,11 @@ async function executeTileAction(tile, action, extraBody = {}) {
   }
 }
 
+let cancelInvalidate = null; // set while the modal is open
+
 function openInvalidateModal(tile) {
+  // Confirming must reject this tile only, never one the modal was opened for before.
+  cancelInvalidate?.();
   const modal = document.getElementById('invalidate-modal');
   const textarea = document.getElementById('invalidate-reason-input');
   const confirmBtn = document.getElementById('btn-confirm-invalidate');
@@ -996,10 +1000,12 @@ function openInvalidateModal(tile) {
   };
 
   function cleanup() {
+    cancelInvalidate = null;
     confirmBtn.removeEventListener('click', handleConfirm);
     cancelBtn.removeEventListener('click', handleCancel);
   }
 
+  cancelInvalidate = handleCancel;
   confirmBtn.addEventListener('click', handleConfirm);
   cancelBtn?.addEventListener('click', handleCancel);
 }
@@ -1024,6 +1030,12 @@ function setupGlobalShortcuts() {
 
     const key = shortcutKey(e);
 
+    // The tile being rejected stays the subject until the modal closes.
+    if (cancelInvalidate) {
+      if (key === 'Escape') cancelInvalidate();
+      return;
+    }
+
     if (key === 'n') {
       const nextTile = findNextReadyTile(currentTiles);
       if (nextTile) {
@@ -1031,11 +1043,6 @@ function setupGlobalShortcuts() {
         renderTileGrid(currentTiles);
         renderInspector(nextTile);
         highlightMapTile(nextTile.tile_id);
-      }
-    } else if (key === 'Escape') {
-      const modal = document.getElementById('invalidate-modal');
-      if (modal && modal.style.display === 'flex') {
-        modal.style.display = 'none';
       }
     } else if (selectedTileId) {
       const tile = currentTiles.find(t => t.tile_id === selectedTileId);

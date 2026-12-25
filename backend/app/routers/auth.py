@@ -264,17 +264,26 @@ def delete_me(
     Clears session cookie.
     """
     uid = user["osm_uid"]
-    with conn.cursor() as cur:
-        # 1. Scrub sprint tile locks and attribution
+    with conn.transaction(), conn.cursor() as cur:
+        # 1. Release this user's tile locks, as "release" in sprints.py does, and scrub
+        # attribution. Locks other mappers hold on the same tiles stay untouched.
         cur.execute("""
             UPDATE sprint_tiles
-            SET lock_uid = NULL,
+            SET state = CASE state WHEN 'mapping' THEN 'ready' WHEN 'validating' THEN 'mapped' ELSE state END,
+                lock_uid = NULL,
                 lock_display_name = NULL,
+                lock_kind = NULL,
                 lock_expires_at = NULL,
-                mapped_by = CASE WHEN mapped_by = %s THEN NULL ELSE mapped_by END,
-                validated_by = CASE WHEN validated_by = %s THEN NULL ELSE validated_by END
-            WHERE lock_uid = %s OR mapped_by = %s OR validated_by = %s;
-        """, (uid, uid, uid, uid, uid))
+                rev = rev + 1,
+                updated_at = NOW()
+            WHERE lock_uid = %s;
+        """, (uid,))
+        cur.execute("""
+            UPDATE sprint_tiles
+            SET mapped_by = NULLIF(mapped_by, %s),
+                validated_by = NULLIF(validated_by, %s)
+            WHERE mapped_by = %s OR validated_by = %s;
+        """, (uid, uid, uid, uid))
 
         # 2. Anonymize tile events and review events
         cur.execute("UPDATE tile_events SET osm_uid = 0 WHERE osm_uid = %s;", (uid,))
