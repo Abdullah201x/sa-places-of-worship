@@ -43,7 +43,8 @@ const KINDS = {
 let active = false, loading = false, saving = false, generation = 0;
 let screen = 'areas'; // areas, ask, fix or rest
 let area = null, kind = 'all';
-let feeds = {}, failed = [], unsent = false;
+let feeds = {}, failed = [];
+let unsent = false, resending = false, onTheWay = 0; // answers that the server does not have yet
 let tasks = [];       // everything still open, best first
 let now = null;       // { task, issue }: the question in hand
 let here = null;      // the place looked at last; the next one is chosen near it
@@ -323,6 +324,18 @@ function roadView() {
       <span>${fmtNum(done)} ${tr('من', 'of')} ${fmtNum(goal)}</span></div>`;
 }
 
+// What went wrong, above the question. Drawn on its own, so the rest of the panel keeps its place.
+function renderNotes() {
+  if (!active) return;
+  const notes = [], box = el('desk-feedback'), focused = box.contains(document.activeElement);
+  if (failed.length && screen === 'areas') notes.push(esc(tr('تعذّر تحميل: ', 'Could not load: ') + failed.map(key => tr(...KINDS[key])).join('، ')) +
+    btn('retry', tr('إعادة المحاولة', 'Retry')));
+  if (unsent) notes.push(tr('لم تصل بعض إجاباتك إلى الخادم. هي محفوظة على هذا الجهاز.', 'Some answers did not reach the server. They are kept on this device.') +
+    btn('resend', resending ? tr('جارٍ الإرسال…', 'Sending…') : tr('إعادة الإرسال', 'Send again')));
+  box.innerHTML = notes.map(n => `<div>${n}</div>`).join('');
+  if (focused) (box.querySelector('[data-do=resend]') || el('desk-body').querySelector('.desk-title, .desk-ask'))?.focus();
+}
+
 function render(focus = false) {
   if (!active) return;
   document.title = tr('المراجعة | منارة', 'Review | Manara');
@@ -330,11 +343,7 @@ function render(focus = false) {
   const asking = screen === 'ask' || screen === 'fix';
   el('app-container').classList.toggle('review-asking', asking);
   el('desk-top').innerHTML = !loading && asking ? roadView() : '';
-  const notes = [];
-  if (failed.length && screen === 'areas') notes.push(esc(tr('تعذّر تحميل: ', 'Could not load: ') + failed.map(key => tr(...KINDS[key])).join('، ')) +
-    btn('retry', tr('إعادة المحاولة', 'Retry')));
-  if (unsent) notes.push(tr('لم تصل بعض إجاباتك إلى الخادم. هي محفوظة على هذا الجهاز.', 'Some answers did not reach the server. They are kept on this device.'));
-  el('desk-feedback').innerHTML = notes.map(n => `<div>${n}</div>`).join('');
+  renderNotes();
   if (loading) body.innerHTML = `<p class="desk-wait">${tr('جارٍ التحميل…', 'Loading…')}</p>`;
   else if (screen === 'areas') body.innerHTML = areasView();
   else if (screen === 'rest') body.innerHTML = restView();
@@ -432,12 +441,33 @@ async function save({ task, issue }, answer) {
   }
   if (task.kind === 'ai') return true;
   // Kept in this browser before the first await, so the next question can come at once.
+  onTheWay++;
   ReviewAnswers.save(...answerKey(task, issue), answer).then(reached => {
+    onTheWay--;
     if (reached) return;
     unsent = true;
-    render();
+    renderNotes();
   });
   return true;
+}
+
+/** Sends what is still only in this browser: when the tab opens, when the connection returns and on request. */
+async function resend() {
+  if (resending || !signedIn()) return;
+  resending = true;
+  renderNotes();
+  // An answer given meanwhile is waiting too, but reports for itself.
+  unsent = await ReviewAnswers.resend().finally(() => { resending = false; }) > onTheWay;
+  renderNotes();
+}
+
+async function sendAgain() {
+  if (resending) return;
+  if (!signedIn()) return openModal('osm-auth-overlay');
+  await resend();
+  if (!active) return;
+  if (unsent) showToast(tr('ما زالت بعض الإجابات محفوظة هنا فقط. حاول لاحقاً.', 'Some answers are still only on this device. Try again later.'), 'error');
+  else showToast(tr('وصلت إجاباتك إلى الخادم', 'Your answers reached the server'));
 }
 
 async function answer(index) {
@@ -518,6 +548,7 @@ function act(action) {
   if (saving || loading) return;
   const task = entry()?.task;
   if (action === 'retry') return load();
+  if (action === 'resend') return sendAgain();
   if (action === 'areas') return showAreas();
   if (action === 'close') return close();
   if (action === 'more') return startStretch();
@@ -575,6 +606,7 @@ async function load() {
   feeds = { changes: data.change, suggestions: data.wiki, detections: data.ai };
   loading = false;
   rebuild();
+  resend();
   // Return to the area of the last visit when it still has something to ask.
   if (!area) {
     try {
@@ -678,6 +710,7 @@ function setup() {
     else if (action) act(action);
     else answer(Number(key) - 1);
   }, true);
+  window.addEventListener('online', () => { if (active && unsent) resend(); });
   onLanguageChange(() => render());
 }
 

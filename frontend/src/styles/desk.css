@@ -25,6 +25,7 @@
 .desk-road .sign-road::before { inset-block: 7px; }
 
 #desk-feedback > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 20px; background: var(--red-tint); font-size: 14px; }
+#desk-feedback button { flex: none; white-space: nowrap; }
 #desk-body { flex: 1; min-height: 0; padding: 14px 20px 20px; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
 #desk-body :is(.desk-title, .desk-ask):focus { outline: 0; }
 .desk-wait { padding: 32px 0; font-size: 17px; }

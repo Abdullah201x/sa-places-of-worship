@@ -206,6 +206,53 @@ test('satellite finds and recent edits: saved on the server, kept when it fails'
   expect(problems).toEqual([]);
 });
 
+test('answers that did not reach the server are sent again', async ({ page }) => {
+  const problems = watchPage(page);
+  await signIn(page);
+  // Given before signing in.
+  await page.addInitScript(() => {
+    localStorage.manara_review_answers ??= JSON.stringify({ 'issue/way/20@2/duplicate_poi': { answer: 'unsure' } });
+  });
+  const sent = [];
+  let status = 503;
+  await page.route('**/api/v1/reviews/answers', route => {
+    if (route.request().method() !== 'PUT') return route.fulfill({ json: { answers: {} } });
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({ status, json: {} });
+  });
+  await open(page, '/review#lang=en');
+  const note = page.locator('#desk-feedback');
+  const again = note.getByRole('button', { name: 'Send again' });
+
+  // Opening the tab tries at once, and so does a returning connection.
+  await expect(again).toBeVisible();
+  expect(sent).toEqual([{ kind: 'issue', ref: 'way/20@2/duplicate_poi', answer: 'unsure' }]);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect.poll(() => sent.length).toBe(2);
+  await expect(again).toBeVisible();
+
+  // The question in hand and the focus stay where they are.
+  await everywhere(page).click();
+  await expect(question(page)).toContainText('in use as a mosque');
+  await again.press('Enter');
+  await expect.poll(() => sent.length).toBe(3);
+  await expect(again).toBeFocused();
+  await expect(page.locator('.toast-notification')).toContainText('Try again later');
+  status = 200;
+  await again.press('Enter');
+  await expect(note).toBeEmpty();
+  await expect(question(page)).toBeFocused();
+  await expect(page.locator('.toast-notification')).toContainText('reached the server');
+  expect(await page.evaluate(() => JSON.parse(localStorage.manara_review_answers)))
+    .toEqual({ 'issue/way/20@2/duplicate_poi': { answer: 'unsure', sent: true } });
+
+  // Nothing is left, so opening the tab again sends nothing.
+  await page.reload();
+  await expect(question(page)).toContainText('in use as a mosque', { timeout: 60_000 });
+  expect(sent.length).toBe(4);
+  expect(problems).toEqual([]);
+});
+
 test('the part of the map in view stays the area while the map moves', async ({ page }) => {
   // A resize during startup must not overwrite the incoming permalink.
   await page.route('**/data/summary.json', async route => {

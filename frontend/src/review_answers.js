@@ -5,7 +5,8 @@
 const KEY = 'manara_review_answers';
 const URL = '/api/v1/reviews/answers';
 let answers = null;
-const sending = new Map(); // key -> the save on its way
+const sending = new Map(); // key -> the request on its way
+let resending = null;
 
 function all() {
   if (answers) return answers;
@@ -33,9 +34,12 @@ async function send(body) {
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(10000),
     });
-    return res.ok;
+    if (res.ok) return 'ok';
+    const status = res.status;
+    if (status >= 400 && status < 500 && status !== 401 && status !== 403 && status !== 429) return 'skip';
+    return 'stop';
   } catch {
-    return false;
+    return 'stop';
   }
 }
 
@@ -60,12 +64,68 @@ export const ReviewAnswers = {
       return send({ kind, ref, answer });
     })();
     sending.set(key, mine);
-    const ok = await mine;
+    const result = await mine;
     if (sending.get(key) === mine) sending.delete(key);
-    if (!ok) return false;
+    if (result !== 'ok') return false;
     entry.sent = true;
     store();
     return true;
+  },
+
+  /** Sends waiting answers, stopping at the first network or server trouble. */
+  resend() {
+    if (resending) return resending;
+    let finish;
+    let fail;
+    const inner = new Promise((resolve, reject) => {
+      finish = resolve;
+      fail = reject;
+    });
+    resending = inner.finally(() => {
+      resending = null;
+    });
+    (async () => {
+      const waiting = () => Object.keys(all()).filter(key => !all()[key]?.sent).length;
+      if (!signedIn()) return waiting();
+      let requests = 0;
+      for (const key of Object.keys(all())) {
+        if (requests >= 50 || !signedIn()) break;
+        let entry = all()[key];
+        if (!entry || entry.sent) continue;
+        while (sending.has(key)) {
+          await sending.get(key);
+          entry = all()[key];
+          if (!entry || entry.sent) break;
+        }
+        if (!signedIn()) break;
+        if (!entry || entry.sent) continue;
+        const slash = key.indexOf('/');
+        const kind = slash === -1 ? key : key.slice(0, slash);
+        const ref = slash === -1 ? '' : key.slice(slash + 1);
+        let release;
+        const mine = new Promise(resolve => { release = resolve; });
+        sending.set(key, mine);
+        let result;
+        try {
+          const request = send({ kind, ref, answer: entry.answer });
+          request.then(release);
+          result = await request;
+        } finally {
+          if (sending.get(key) === mine) sending.delete(key);
+        }
+        requests++;
+        if (result === 'ok') {
+          if (all()[key] === entry) {
+            entry.sent = true;
+            store();
+          }
+        } else if (result === 'stop') {
+          break;
+        }
+      }
+      return waiting();
+    })().then(finish, fail);
+    return resending;
   },
 
   /** Brings in answers given on other devices. One not sent from here yet wins. */
