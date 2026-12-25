@@ -42,7 +42,7 @@ describe('tagsFromValues', () => {
     expect(tagsFromValues(MOSQUE_PRESET, {
       'name:ar': '  جامع   النور ',
       'name:en': 'Al-Noor Mosque',
-      'female:prayer_room': true,
+      female: true,
       building: false,
       wheelchair: '',
       wikidata: 'https://www.wikidata.org/wiki/q123',
@@ -54,7 +54,7 @@ describe('tagsFromValues', () => {
       name: 'جامع النور',
       'name:ar': 'جامع النور',
       'name:en': 'Al-Noor Mosque',
-      'female:prayer_room': 'yes',
+      female: 'yes',
       wikidata: 'Q123',
       capacity: '300',
     });

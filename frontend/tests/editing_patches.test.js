@@ -112,6 +112,11 @@ describe('LocalPatches & Persistent Edit Queue', () => {
       expect(patched.version).toBe(3);
     });
 
+    it('prefers female over the old female:prayer_room key', () => {
+      LocalPatches.set('way', 556, 2, { female: 'no', 'female:prayer_room': 'yes' });
+      expect(LocalPatches.apply({ osm_id: 556, osm_type: 'way' }).female).toBe('no');
+    });
+
     it('prunes patches that are older than pbf_timestamp', () => {
       const now = Date.now();
       LocalPatches.set('way', 101, 2, { 'name:en': 'Old' });

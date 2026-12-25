@@ -176,7 +176,7 @@ export function analyzeDuplicatePair(wayEl, nodeEl, relations = []) {
   // Compile detailed tag diff
   const allKeys = [...new Set([...Object.keys(wayTags), ...Object.keys(nodeTags)])].sort((a, b) => {
     // Prioritize name and classification tags at the top
-    const prio = ['name', 'name:ar', 'name:en', 'amenity', 'building', 'religion', 'denomination', 'female:prayer_room', 'wheelchair'];
+    const prio = ['name', 'name:ar', 'name:en', 'amenity', 'building', 'religion', 'denomination', 'female', 'female:prayer_room', 'wheelchair'];
     const pa = prio.indexOf(a);
     const pb = prio.indexOf(b);
     if (pa !== -1 && pb !== -1) return pa - pb;
