@@ -10,6 +10,7 @@ import { OsmApi, EditHistory } from './osm_api.js';
 import { FIELDS, MOSQUE_PRESET, BUILDING_YES_RULE, fieldLabel, fieldPlaceholder, fieldOptions, optionLabel, normalizeValue, validateValue, outdatedRules, upgradeChanges, tagsFromProps } from './presets.js';
 import { allPlaces, selectedPlace, osmTypeOf, getIssues, invalidateIssues, updateImprovementIssueCounts, showToast, placeName, showDetails } from './app.js';
 import { openModal, closeModal, downloadFile } from './ui.js';
+import { fixTarget } from './fix_target.js';
 import { FocusMode, CHANGESET_LIMITS, getChangesetSizeReminder } from './focus_mode.js';
 
 addTranslations({
@@ -138,14 +139,6 @@ export const QUICK_FIXES = {
     edits: v => ({ set: { 'place_of_worship': v, 'check_date': new Date().toISOString().slice(0, 10) } })
   }
 };
-
-export function fixTarget(props, fix) {
-  const target = typeof fix.target === 'function' ? fix.target(props) : fix.target;
-  if (target === 'poi' && props.poi_node_id) {
-    return { type: 'node', id: props.poi_node_id, expectedVersion: props._editedNodeVersion || props.poi_node_version };
-  }
-  return { type: osmTypeOf(props), id: props.osm_id, expectedVersion: props._editedVersion || props.version };
-}
 
 export function findPlaceByKey(key) {
   return allPlaces.find(f => ReviewMarks.keyOf(f.properties) === key);
