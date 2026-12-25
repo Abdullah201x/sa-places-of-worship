@@ -45,7 +45,7 @@ addTranslations({
   editSuccess: ['تم رفع التعديل بنجاح.', 'Edit uploaded.'],
   editViewChangeset: ['عرض مجموعة التغييرات', 'View changeset'],
   editUnchanged: ['لا حاجة للتعديل: الوسوم على OSM مصححة بالفعل.', 'Nothing to change: the tags on OSM are already fixed.'],
-  editConflict: ['تم تعديل هذا العنصر على OSM منذ آخر تحديث للبيانات (النسخة {v}). هل تريد المتابعة وتطبيق التعديل على النسخة الحالية؟', 'This element was edited on OSM since the data was published (now version {v}). Apply the fix to the current version anyway?'],
+  editConflict: ['تم تعديل هذا العنصر على OSM منذ آخر تحديث للبيانات (النسخة {v}). سيغيّر تعديلك النسخة الحالية كما يلي:\n\n{changes}\n\nهل تريد المتابعة؟', 'This element was edited on OSM since the data was published (now version {v}). Your edit would change the current version like this:\n\n{changes}\n\nContinue?'],
   editFailed: ['فشل الرفع: {msg}', 'Upload failed: {msg}'],
   editAuthExpired: ['انتهت صلاحية تسجيل الدخول. سجّل الدخول مجدداً.', 'Your login has expired. Please log in again.'],
   batchAdded: ['أضيف إلى الدفعة ({n} تعديل).', 'Added to the batch ({n} edits).'],
@@ -547,13 +547,26 @@ export function handleEditError(err) {
   }
 }
 
+// Shows what the edits would change on the element as it is on OSM now, and asks.
+// Resolves to the version the user agreed to change, or null.
+async function confirmOnCurrentVersion(type, id, edits) {
+  const { tags, version } = await OsmApi.fetchElement(type, id);
+  const newTags = OsmApi.applyEditsToTags(tags, edits);
+  if (!newTags) return version; // already as wanted: uploading will find nothing to do
+  const changes = Object.keys({ ...tags, ...newTags })
+    .filter(k => tags[k] !== newTags[k])
+    .map(k => `${k}: ${tags[k] ?? '∅'} → ${newTags[k] ?? '∅'}`);
+  return window.confirm(t('editConflict', { v: version, changes: changes.join('\n') })) ? version : null;
+}
+
 export async function uploadSingle(item, comment, source) {
   try {
     let { changesetId, results } = await OsmApi.applyEdits([item], { comment, source, deferReport: true });
     let r = results[0];
-    if (r.status === 'conflict') {
-      if (!window.confirm(t('editConflict', { v: r.currentVersion }))) return false;
-      ({ changesetId, results } = await OsmApi.applyEdits([{ ...item, force: true }], { comment, source, deferReport: true }));
+    while (r.status === 'conflict') {
+      const expectedVersion = await confirmOnCurrentVersion(item.type, item.id, item.edits);
+      if (!expectedVersion) return false;
+      ({ changesetId, results } = await OsmApi.applyEdits([{ ...item, expectedVersion }], { comment, source, deferReport: true }));
       r = results[0];
     }
     if (r.status === 'success') {
@@ -836,10 +849,38 @@ export const EditBatch = {
     return true;
   },
 
-  remove(index) {
-    const items = this.items();
-    items.splice(index, 1);
-    this._save(items);
+  _sameFix(a, b) {
+    return a.type === b.type && a.id === b.id && a.fixId === b.fixId;
+  },
+
+  remove(item) {
+    this._save(this.items().filter(i => !this._sameFix(i, item)));
+  },
+
+  // The user agreed to apply the queued fixes of an element to this version.
+  acceptVersion(type, id, version) {
+    this._save(this.items().map(i => {
+      if (i.type !== type || i.id !== id) return i;
+      const accepted = { ...i, expectedVersion: version };
+      delete accepted.lastStatus;
+      return accepted;
+    }));
+  },
+
+  // Removes what an upload finished and flags what it could not. Fixes queued,
+  // changed or removed while it was running stay as the user left them.
+  settle(uploaded, results) {
+    this._save(this.items().flatMap(item => {
+      const at = uploaded.findIndex(u => this._sameFix(u, item));
+      if (at !== -1 && JSON.stringify(uploaded[at].edits) === JSON.stringify(item.edits)) {
+        const { status } = results[at];
+        return ['conflict', 'error'].includes(status) ? [{ ...item, lastStatus: status }] : [];
+      }
+      // Our own upload moved the element on; that is not someone else's edit.
+      const own = results.findIndex(r => r.type === item.type && r.id === item.id && r.status === 'success');
+      return own !== -1 && item.expectedVersion === uploaded[own].expectedVersion
+        ? [{ ...item, expectedVersion: results[own].newVersion }] : [item];
+    }));
   },
 
   replace(items) {
@@ -858,6 +899,8 @@ export function renderBatchDock() {
   dock.title = rem.text;
   dock.style.display = n ? '' : 'none';
 }
+
+let batchUploading = false;
 
 export function openBatchDialog() {
   openOverlay('batch-overlay', (card, close) => {
@@ -901,7 +944,7 @@ export function openBatchDialog() {
 
     const list = document.createElement('ul');
     list.className = 'batch-list';
-    items.forEach((item, i) => {
+    items.forEach(item => {
       const li = document.createElement('li');
       const text = document.createElement('span');
       const statusBadge = item.lastStatus === 'conflict'
@@ -920,12 +963,14 @@ export function openBatchDialog() {
       retryBtn.addEventListener('click', async () => {
         retryBtn.disabled = true;
         try {
-          const fresh = await OsmApi.fetchElement(item.type, item.id);
-          item.expectedVersion = fresh.version;
-          item.force = true;
-          delete item.lastStatus;
-          EditBatch.replace(items);
-          showToast(t('batchRefetched', { v: fresh.version }));
+          const queued = items.filter(i => i.type === item.type && i.id === item.id);
+          const version = await confirmOnCurrentVersion(item.type, item.id, OsmApi.mergeEdits(queued.map(i => i.edits)));
+          if (!version) {
+            retryBtn.disabled = false;
+            return;
+          }
+          EditBatch.acceptVersion(item.type, item.id, version);
+          showToast(t('batchRefetched', { v: version }));
           openBatchDialog();
         } catch (err) {
           showToast(err.message, 'error');
@@ -938,7 +983,7 @@ export function openBatchDialog() {
       rm.className = 'review-action-btn subtle';
       rm.textContent = t('batchRemove');
       rm.addEventListener('click', () => {
-        EditBatch.remove(i);
+        EditBatch.remove(item);
         openBatchDialog();
       });
 
@@ -970,9 +1015,11 @@ export function openBatchDialog() {
       const uploadBtn = document.createElement('button');
       uploadBtn.className = 'auth-submit-btn';
       uploadBtn.textContent = t('batchUpload', { n: fmtNum(items.length) });
-      uploadBtn.disabled = !OsmApi.canEdit();
+      // The dialog can be closed and opened again while an upload is running.
+      uploadBtn.disabled = !OsmApi.canEdit() || batchUploading;
       uploadBtn.addEventListener('click', async () => {
         uploadBtn.disabled = true;
+        batchUploading = true;
         progress.style.display = '';
         try {
           // The source field covers the whole changeset; one value per batch.
@@ -998,15 +1045,7 @@ export function openBatchDialog() {
           // Marks reach the server before the changeset is reported for binding.
           await Promise.all(markSyncs);
           if (changesetId) OsmApi.reportEdit(changesetId);
-          // Keep only what still needs attention, tracking status for conflict resolution.
-          const kept = [];
-          items.forEach((item, i) => {
-            if (['conflict', 'error'].includes(results[i].status)) {
-              item.lastStatus = results[i].status;
-              kept.push(item);
-            }
-          });
-          EditBatch.replace(kept);
+          EditBatch.settle(items, results);
           refreshAfterEdits();
           const msg = t('batchDone', {
             ok: fmtNum(counts.success), skipped: fmtNum(counts.unchanged),
@@ -1019,6 +1058,8 @@ export function openBatchDialog() {
         } catch (err) {
           handleEditError(err);
           uploadBtn.disabled = false;
+        } finally {
+          batchUploading = false;
         }
       });
 
