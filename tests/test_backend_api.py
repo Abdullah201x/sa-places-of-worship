@@ -188,6 +188,31 @@ def test_get_issues_endpoint():
     app.dependency_overrides.clear()
 
 
+@pytest.mark.parametrize("has_issues_table", [True, False])
+def test_issues_return_the_edit_target_and_its_version(has_issues_table):
+    mock_conn = MagicMock()
+    mock_cur = mock_conn.cursor.return_value.__enter__.return_value
+    mock_cur.fetchone.return_value = {"?column?": 1} if has_issues_table else None
+    target = {
+        "name_original": "مسجد التقوى", "name_en_original": "",
+        "version": 3, "poi_node_id": 99, "poi_node_version": 7,
+    }
+    mock_cur.fetchall.return_value = [{"osm_type": "way", "osm_id": 10, "lon": 46.7, "lat": 24.7, **target}]
+    app.dependency_overrides[get_db] = lambda: mock_conn
+    try:
+        with TestClient(app, raise_server_exceptions=False) as c:
+            res = c.get("/api/v1/issues?rule_id=missing_name_en")
+    finally:
+        app.dependency_overrides.clear()
+    assert res.status_code == 200
+    assert target.items() <= res.json()["issues"][0].items()
+    query = mock_cur.execute.call_args.args[0]
+    assert ("FROM issues i" in query) is has_issues_table
+    for column in ("p.name_original,", "p.name_en_original,", "p.version,", "p.poi_node_id,",
+                   "(p.tags->>'poi_node_version')::int AS poi_node_version"):
+        assert column in query
+
+
 def test_issues_rejects_sql_injection_payload():
     mock_conn = MagicMock()
     mock_cur = MagicMock()
