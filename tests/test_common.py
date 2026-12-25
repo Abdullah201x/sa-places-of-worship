@@ -7,7 +7,7 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from common import (axis_deviation, calculate_qibla_azimuth, is_generic_mosque_name,  # noqa: E402
-                    normalize_arabic, ring_centroid)
+                    normalize_arabic, ring_centroid, write_json)
 from extract_places import POI_TAG_KEYS, _create_feature  # noqa: E402
 from import_wikidata_suggestions import clean_name, is_non_mosque_entity  # noqa: E402
 
@@ -193,3 +193,13 @@ def test_assert_snapshot_pbf_rejects_osh_name(tmp_path):
 
     with pytest.raises(SystemExit):
         common.assert_snapshot_pbf(str(tmp_path / "x.osh.pbf"))
+
+
+def test_written_datasets_are_readable_by_the_web_server(tmp_path):
+    # The updater writes them and the web container reads them as another user.
+    path = tmp_path / "summary.json"
+    for value in (1, 2):
+        write_json(path, {"value": value})
+        assert json.loads(path.read_text(encoding="utf-8")) == {"value": value}
+        assert path.stat().st_mode & 0o044 == 0o044
+    assert [p.name for p in tmp_path.iterdir()] == ["summary.json"]
