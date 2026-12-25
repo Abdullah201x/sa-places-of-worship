@@ -7,8 +7,7 @@ import time
 import numpy as np
 import osmium
 import shapely
-from shapely.geometry import Point
-from shapely.strtree import STRtree
+from sklearn.neighbors import BallTree
 
 from common import (BASE_DIR, M_PER_DEG_LAT, find_pbf, load_boundary,
                     update_summary, write_json)
@@ -111,6 +110,17 @@ def rep_offsets(rep_lon, rep_lat, gx, gy, grid_size):
     return rx, ry
 
 
+def nearest_worship_distances_m(worship_lonlat, candidate_lonlat):
+    """Measure great-circle distances with the same Earth radius as the map."""
+    if not len(worship_lonlat):
+        raise ValueError("Cannot measure coverage without places of worship")
+    # BallTree expects latitude first, in radians. Scaling absolute longitude
+    # by each point's latitude separately skews even north-south distances.
+    tree = BallTree(np.radians(np.asarray(worship_lonlat)[:, 1::-1]), metric="haversine")
+    angles, _ = tree.query(np.radians(candidate_lonlat[:, 1::-1]), k=1)
+    return angles[:, 0] * 6_371_000
+
+
 def main():
     pbf_path = find_pbf(BASE_DIR)
     worship_path = os.path.join(BASE_DIR, "places_of_worship_sa.geojson")
@@ -148,13 +158,6 @@ def main():
     MIN_GAP_DISTANCE_M = 750   # walkable distance; below this, not a gap
     MAX_GAP_SCORE_DISTANCE_M = 3000
 
-    print("Indexing places of worship for nearest-distance queries...")
-    worship_tree = STRtree([
-        Point(f["geometry"]["coordinates"][0] * (111_320.0 * math.cos(math.radians(f["geometry"]["coordinates"][1]))),
-              f["geometry"]["coordinates"][1] * M_PER_DEG_LAT)
-        for f in worship_features
-    ])
-
     print("Mapping roads to grid...")
     # Per-cell sums with numpy. np.bincount adds in input order, and cells are
     # visited in first-seen order, so results match a sequential dict loop.
@@ -177,7 +180,6 @@ def main():
     print("Computing coverage gaps and AI urgency scores...")
     candidate_keys = []
     candidate_points = []      # (lon, lat) in degrees, for output/containment
-    candidate_points_m = []    # projected meters, for nearest-distance query
     candidate_lengths = []
     candidate_res_lengths = []
 
@@ -192,19 +194,17 @@ def main():
         seg = first_seen[c]
         candidate_keys.append((int(grid_x[seg]), int(grid_y[seg])))
         candidate_points.append((rep_lon, rep_lat))
-        candidate_points_m.append((rep_lon * (111_320.0 * math.cos(math.radians(rep_lat))), rep_lat * M_PER_DEG_LAT))
         candidate_lengths.append(float(cell_road_m[c]))
         candidate_res_lengths.append(float(cell_res_m[c]))
 
     gap_cells = []
-    if candidate_points_m:
-        xy_m = np.asarray(candidate_points_m)
-        _, distances = worship_tree.query_nearest(
-            shapely.points(xy_m[:, 0], xy_m[:, 1]), return_distance=True, all_matches=False
+    if candidate_points:
+        lonlat = np.asarray(candidate_points)
+        distances = nearest_worship_distances_m(
+            [f["geometry"]["coordinates"][:2] for f in worship_features], lonlat
         )
 
         # Vectorized point-in-boundary test (same predicate as prepared contains).
-        lonlat = np.asarray(candidate_points)
         shapely.prepare(boundary_poly)
         inside_mask = shapely.contains_xy(boundary_poly, lonlat[:, 0], lonlat[:, 1])
 

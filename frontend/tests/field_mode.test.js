@@ -95,7 +95,7 @@ describe('Manara Field: Surveyor Mode', () => {
     // Minimal stand-ins for the rendered buttons (the tests run without a DOM).
     const group = [];
     const button = (qId, val) => {
-      const attrs = { 'data-place-id': '9', 'data-q-id': qId, 'data-val': val };
+      const attrs = { 'data-place-index': '0', 'data-q-id': qId, 'data-val': val };
       const classes = new Set();
       const btn = {
         parentElement: { querySelectorAll: () => group },
@@ -123,6 +123,23 @@ describe('Manara Field: Surveyor Mode', () => {
     const pressed = container.innerHTML.match(/<button[^>]*aria-pressed="true"[^>]*>/g);
     expect(pressed).toHaveLength(1);
     expect(pressed[0]).toContain('data-q-id="female_prayer_room" data-val="no"');
+  });
+
+  it('queues the selected way even when a nearby node has the same ID', () => {
+    const places = ['node', 'way'].map(osm_type => ({
+      properties: { osm_type, osm_id: 42, version: 1, name: osm_type }, distanceMeters: 20,
+    }));
+    const button = {
+      parentElement: { querySelectorAll: () => [] },
+      getAttribute: key => ({ 'data-place-index': '1', 'data-q-id': 'wheelchair_access', 'data-val': 'limited' })[key],
+      addEventListener: (_, fn) => { button.click = fn; },
+    };
+    const container = { querySelectorAll: () => [button] };
+    renderFieldSurveyorUI(container, 24.7, 46.6, places);
+    expect(container.innerHTML).toContain('data-place-index="1"');
+    button.click();
+    expect(queuedSurveyAnswer(places[0], 'wheelchair_access')).toBeNull();
+    expect(queuedSurveyAnswer(places[1], 'wheelchair_access')).toBe('limited');
   });
 
   it('asks mosque or musalla, without claiming to record Friday prayer', () => {

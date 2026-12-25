@@ -120,7 +120,7 @@ export function renderFieldSurveyorUI(containerEl, userLat, userLon, nearbyPlace
     return;
   }
 
-  const placesHtml = nearbyPlaces.map(p => {
+  const placesHtml = nearbyPlaces.map((p, index) => {
     const props = p.properties || {};
     const name = (isAr ? props.name : props.name_en) || props.name || props.name_en || (isAr ? 'مسجد غير مسمى' : 'Unnamed Mosque');
     const dist = `${p.distanceMeters}m`;
@@ -134,7 +134,7 @@ export function renderFieldSurveyorUI(containerEl, userLat, userLon, nearbyPlace
         const optLabel = isAr ? opt.label.ar : opt.label.en;
         const current = opt.value === answer;
         return `
-          <button type="button" class="field-opt-btn${current ? ' active' : ''}" aria-pressed="${current}" data-place-id="${props.osm_id}" data-q-id="${q.id}" data-val="${opt.value}">
+          <button type="button" class="field-opt-btn${current ? ' active' : ''}" aria-pressed="${current}" data-place-index="${index}" data-q-id="${q.id}" data-val="${opt.value}">
             ${optLabel}
           </button>
         `;
@@ -176,11 +176,11 @@ export function renderFieldSurveyorUI(containerEl, userLat, userLon, nearbyPlace
 
   // Attach button event listeners
   containerEl.querySelectorAll('.field-opt-btn').forEach(btn => {
+    // OSM nodes, ways and relations can share a numeric ID. Bind the rendered card.
+    const place = nearbyPlaces[btn.getAttribute('data-place-index')];
     btn.addEventListener('click', () => {
-      const pId = btn.getAttribute('data-place-id');
       const qId = btn.getAttribute('data-q-id');
       const val = btn.getAttribute('data-val');
-      const place = nearbyPlaces.find(p => String(p.properties?.osm_id) === String(pId));
       if (place && queueSurveyAnswer(place, qId, val)) {
         btn.parentElement.querySelectorAll('.field-opt-btn').forEach(other => {
           other.classList.toggle('active', other === btn);

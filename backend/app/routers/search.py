@@ -13,6 +13,9 @@ def search_places(
 ):
     clean_q = q.strip()
     norm_q = normalize_arabic(clean_q)
+    # An empty normalized term would turn the Arabic ILIKE pattern into '%%'.
+    if len(clean_q) < 2 or not norm_q:
+        return {"query": clean_q, "count": 0, "results": []}
 
     # Escape LIKE metacharacters to prevent wildcard injection
     escaped_norm = norm_q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
