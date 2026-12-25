@@ -16,8 +16,8 @@ const mockSession = new MockStorage();
 vi.stubGlobal('localStorage', mockLocal);
 vi.stubGlobal('sessionStorage', mockSession);
 
-const { computeHaversineDistance, findNearbyPlaces, queueSurveyAnswer, renderFieldSurveyorUI, SURVEY_QUESTIONS } = await import('../src/field_mode.js');
-const { EditBatch } = await import('../src/editing.js');
+const { FIELD_RADIUS_M, computeHaversineDistance, findNearbyPlaces, queueSurveyAnswer, queuedSurveyAnswer, renderFieldSurveyorUI, SURVEY_QUESTIONS } = await import('../src/field_mode.js');
+const { EditBatch, createBatchEditItem } = await import('../src/editing.js');
 
 describe('Manara Field: Surveyor Mode', () => {
   beforeEach(() => {
@@ -61,9 +61,82 @@ describe('Manara Field: Surveyor Mode', () => {
     const items = EditBatch.items();
     expect(items.length).toBe(1);
     expect(items[0].id).toBe(12345);
-    expect(items[0].edits.set['female:prayer_room']).toBe('yes');
+    expect(items[0].edits.set.female).toBe('yes');
+    expect(items[0].edits.set).not.toHaveProperty('female:prayer_room');
     expect(items[0].edits.set.check_date).toBeDefined();
     expect(items[0].source).toBe('survey');
+  });
+
+  it('a changed answer replaces the queued one and keeps the other fixes', () => {
+    const props = { osm_id: 12345, osm_type: 'way', version: 3, name: 'مسجد الإيمان' };
+    const place = { properties: props };
+    queueSurveyAnswer(place, 'female_prayer_room', 'yes');
+    queueSurveyAnswer(place, 'wheelchair_access', 'limited');
+    EditBatch.add(createBatchEditItem(props, 'missing_name_en', 'Al-Iman Mosque'));
+    expect(queueSurveyAnswer(place, 'female_prayer_room', 'no')).toBe(true);
+
+    const items = EditBatch.items();
+    expect(items.map(i => i.fixId)).toEqual(['female_prayer_room', 'wheelchair_access', 'missing_name_en']);
+    expect(items[0].edits.set.female).toBe('no');
+    expect(queuedSurveyAnswer(place, 'female_prayer_room')).toBe('no');
+    expect(queuedSurveyAnswer(place, 'wheelchair_access')).toBe('limited');
+    expect(queuedSurveyAnswer(place, 'place_of_worship_type')).toBeNull();
+  });
+
+  it('add() still refuses a second item for the same fix', () => {
+    const props = { osm_id: 7, osm_type: 'way', version: 1, name: 'x' };
+    expect(EditBatch.add(createBatchEditItem(props, 'missing_name_en', 'A'))).toBe(true);
+    expect(EditBatch.add(createBatchEditItem(props, 'missing_name_en', 'B'))).toBe(false);
+    expect(EditBatch.items()[0].edits.set['name:en']).toBe('A');
+  });
+
+  it('shows only the current answer as pressed, on click and when reopened', () => {
+    const place = { properties: { osm_id: 9, osm_type: 'way', version: 1, name: 'x' }, distanceMeters: 40 };
+    // Minimal stand-ins for the rendered buttons (the tests run without a DOM).
+    const group = [];
+    const button = (qId, val) => {
+      const attrs = { 'data-place-id': '9', 'data-q-id': qId, 'data-val': val };
+      const classes = new Set();
+      const btn = {
+        parentElement: { querySelectorAll: () => group },
+        classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) },
+        getAttribute: k => attrs[k],
+        setAttribute: (k, v) => { attrs[k] = v; },
+        addEventListener: (_, fn) => { btn.click = fn; },
+        state: () => [classes.has('active'), attrs['aria-pressed']],
+      };
+      group.push(btn);
+      return btn;
+    };
+    const yes = button('female_prayer_room', 'yes');
+    const no = button('female_prayer_room', 'no');
+    const container = { innerHTML: '', querySelectorAll: () => group };
+    renderFieldSurveyorUI(container, 24.7, 46.6, [place]);
+    expect(container.innerHTML).not.toContain('aria-pressed="true"');
+
+    yes.click();
+    no.click();
+    expect(yes.state()).toEqual([false, 'false']);
+    expect(no.state()).toEqual([true, 'true']);
+
+    renderFieldSurveyorUI(container, 24.7, 46.6, [place]);
+    const pressed = container.innerHTML.match(/<button[^>]*aria-pressed="true"[^>]*>/g);
+    expect(pressed).toHaveLength(1);
+    expect(pressed[0]).toContain('data-q-id="female_prayer_room" data-val="no"');
+  });
+
+  it('asks mosque or musalla, without claiming to record Friday prayer', () => {
+    const q = SURVEY_QUESTIONS.find(x => x.id === 'place_of_worship_type');
+    expect(q.options.map(o => o.value)).toEqual(['mosque', 'musalla']);
+    expect(JSON.stringify(q)).not.toMatch(/جمعة|جامع|Friday|Jumu|Grand/);
+  });
+
+  it('the empty message states the search radius', () => {
+    const container = { innerHTML: '' };
+    renderFieldSurveyorUI(container, 24.7, 46.6, []);
+    expect(FIELD_RADIUS_M).toBe(500);
+    expect(container.innerHTML).toContain('500');
+    expect(container.innerHTML).not.toContain('300');
   });
 
   it('SURVEY_QUESTIONS contains the three essential worshipper amenities', () => {

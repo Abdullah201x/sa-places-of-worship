@@ -23,7 +23,9 @@
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
-		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		# Field mode locates the mapper with the Geolocation API. vite.config.js
+		# reads this line too.
+		Permissions-Policy "camera=(), microphone=(), geolocation=(self), payment=()"
 		# Everything the app loads is self-hosted. External hosts: Esri/CARTO
 		# tiles, the OSM API and OAuth token endpoint (prod + dev), and JOSM
 		# Remote Control on the mapper's own machine. frontend/vite.config.js

@@ -1,8 +1,11 @@
 // Manara Field: Lightweight Mobile On-The-Ground Resurvey Mode
-// Rapid tap-based amenities survey (women's facilities, wheelchair access, Jumu'ah status, sign name check).
+// Rapid tap-based amenities survey (women's facilities, wheelchair access, mosque or prayer hall).
 import { currentLang } from './i18n.js';
 import { escapeHtml } from './escape.js';
 import { EditBatch, createBatchEditItem } from './editing.js';
+
+// How far from the mapper field mode looks for places, in meters.
+export const FIELD_RADIUS_M = 500;
 
 export function computeHaversineDistance(lat1, lon1, lat2, lon2) {
   const R = 6371000; // Earth radius in meters
@@ -15,7 +18,7 @@ export function computeHaversineDistance(lat1, lon1, lat2, lon2) {
   return Math.round(R * c);
 }
 
-export function findNearbyPlaces(places, userLat, userLon, maxDist = 300) {
+export function findNearbyPlaces(places, userLat, userLon, maxDist = FIELD_RADIUS_M) {
   if (!Array.isArray(places)) return [];
   const nearby = [];
 
@@ -73,14 +76,14 @@ export const SURVEY_QUESTIONS = [
   },
   {
     id: 'place_of_worship_type',
-    title: { ar: 'صلاة الجمعة والصفة', en: 'Friday Prayer Status' },
+    title: { ar: 'نوع المكان', en: 'Type of Place' },
     prompt: {
-      ar: 'هل هو جامع تقام به صلاة الجمعة أم مسجد فروض فقط؟',
-      en: 'Is this a Friday Jumu’ah Grand Mosque or daily neighborhood mosque?'
+      ar: 'هل هذا المكان مسجد أم مصلى؟',
+      en: 'Is this a mosque or a prayer hall (musalla)?'
     },
     options: [
-      { id: 'mosque_jumuah', label: { ar: 'جامع (جمعة)', en: 'Grand Mosque' }, value: 'mosque' },
-      { id: 'musalla', label: { ar: 'مصلى مجمع/محطة', en: 'Prayer Hall (Musalla)' }, value: 'musalla' }
+      { id: 'mosque', label: { ar: 'مسجد', en: 'Mosque' }, value: 'mosque' },
+      { id: 'musalla', label: { ar: 'مصلى', en: 'Prayer Hall (Musalla)' }, value: 'musalla' }
     ]
   }
 ];
@@ -88,8 +91,17 @@ export const SURVEY_QUESTIONS = [
 export function queueSurveyAnswer(place, questionId, value) {
   const item = createBatchEditItem(place.properties, questionId, value, 'survey');
   if (!item) return false;
-  EditBatch.add(item);
-  return true;
+  return EditBatch.set(item);
+}
+
+// The answer waiting in the batch for this question, or null.
+export function queuedSurveyAnswer(place, questionId) {
+  const question = SURVEY_QUESTIONS.find(q => q.id === questionId);
+  const target = createBatchEditItem(place.properties, questionId, null, 'survey');
+  if (!question || !target) return null;
+  const queued = EditBatch.items().find(i => i.type === target.type && i.id === target.id && i.fixId === questionId);
+  const values = Object.values(queued?.edits?.set || {});
+  return question.options.find(o => values.includes(o.value))?.value ?? null;
 }
 
 export function renderFieldSurveyorUI(containerEl, userLat, userLon, nearbyPlaces, onSelectPlace) {
@@ -99,7 +111,7 @@ export function renderFieldSurveyorUI(containerEl, userLat, userLon, nearbyPlace
   if (!nearbyPlaces || nearbyPlaces.length === 0) {
     containerEl.innerHTML = `
       <div class="field-empty">
-        <h2>${isAr ? 'لا توجد مساجد مرصودة ضمن 300 متر' : 'No mapped mosques within 300m'}</h2>
+        <h2>${isAr ? `لا توجد مساجد مرصودة ضمن ${FIELD_RADIUS_M} متر` : `No mapped mosques within ${FIELD_RADIUS_M}m`}</h2>
         <p>
           ${isAr ? 'يمكنك استخدام خيار "إضافة مسجد" لتوثيق هذا الموقع إذا كنت أمام دار عبادة غير مسجلة.' : 'You can use "Add Mosque" if you are at an unmapped place of worship.'}
         </p>
@@ -117,10 +129,12 @@ export function renderFieldSurveyorUI(containerEl, userLat, userLon, nearbyPlace
       const qTitle = isAr ? q.title.ar : q.title.en;
       const qPrompt = isAr ? q.prompt.ar : q.prompt.en;
 
+      const answer = queuedSurveyAnswer(p, q.id);
       const optsHtml = q.options.map(opt => {
         const optLabel = isAr ? opt.label.ar : opt.label.en;
+        const current = opt.value === answer;
         return `
-          <button type="button" class="field-opt-btn" data-place-id="${props.osm_id}" data-q-id="${q.id}" data-val="${opt.value}">
+          <button type="button" class="field-opt-btn${current ? ' active' : ''}" aria-pressed="${current}" data-place-id="${props.osm_id}" data-q-id="${q.id}" data-val="${opt.value}">
             ${optLabel}
           </button>
         `;
@@ -152,7 +166,7 @@ export function renderFieldSurveyorUI(containerEl, userLat, userLon, nearbyPlace
     <div class="field-surveyor-header">
       <h2>${isAr ? 'المسح الميداني الذكي (منارة فيلد)' : 'Smart Field Surveyor (Manara Field)'}</h2>
       <p>
-        ${isAr ? `تم العثور على ${nearbyPlaces.length} مساجد ضمن نطاق 300م من موقعك.` : `Found ${nearbyPlaces.length} mosques within 300m of your location.`}
+        ${isAr ? `تم العثور على ${nearbyPlaces.length} مساجد ضمن نطاق ${FIELD_RADIUS_M}م من موقعك.` : `Found ${nearbyPlaces.length} mosques within ${FIELD_RADIUS_M}m of your location.`}
       </p>
     </div>
     <div class="field-places-list">
@@ -168,8 +182,10 @@ export function renderFieldSurveyorUI(containerEl, userLat, userLon, nearbyPlace
       const val = btn.getAttribute('data-val');
       const place = nearbyPlaces.find(p => String(p.properties?.osm_id) === String(pId));
       if (place && queueSurveyAnswer(place, qId, val)) {
-        btn.classList.add('active');
-        btn.setAttribute('aria-pressed', 'true');
+        btn.parentElement.querySelectorAll('.field-opt-btn').forEach(other => {
+          other.classList.toggle('active', other === btn);
+          other.setAttribute('aria-pressed', String(other === btn));
+        });
       }
     });
   });
