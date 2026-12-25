@@ -10,6 +10,7 @@ import { OsmApi, EditHistory } from './osm_api.js';
 import { FIELDS, MOSQUE_PRESET, BUILDING_YES_RULE, fieldLabel, fieldPlaceholder, fieldOptions, optionLabel, normalizeValue, validateValue, outdatedRules, upgradeChanges, tagsFromProps } from './presets.js';
 import { allPlaces, selectedPlace, osmTypeOf, getIssues, invalidateIssues, updateImprovementIssueCounts, showToast, placeName, showDetails } from './app.js';
 import { openModal, closeModal, downloadFile } from './ui.js';
+import { fixTarget } from './fix_target.js';
 import { FocusMode, CHANGESET_LIMITS, getChangesetSizeReminder } from './focus_mode.js';
 
 addTranslations({
@@ -125,7 +126,7 @@ export const QUICK_FIXES = {
   female_prayer_room: {
     target: 'poi',
     source: 'survey',
-    edits: v => ({ set: { 'female:prayer_room': v, 'check_date': new Date().toISOString().slice(0, 10) } })
+    edits: v => ({ set: { 'female': v, 'check_date': new Date().toISOString().slice(0, 10) } })
   },
   wheelchair_access: {
     target: 'poi',
@@ -138,14 +139,6 @@ export const QUICK_FIXES = {
     edits: v => ({ set: { 'place_of_worship': v, 'check_date': new Date().toISOString().slice(0, 10) } })
   }
 };
-
-export function fixTarget(props, fix) {
-  const target = typeof fix.target === 'function' ? fix.target(props) : fix.target;
-  if (target === 'poi' && props.poi_node_id) {
-    return { type: 'node', id: props.poi_node_id, expectedVersion: props._editedNodeVersion || props.poi_node_version };
-  }
-  return { type: osmTypeOf(props), id: props.osm_id, expectedVersion: props._editedVersion || props.version };
-}
 
 export function findPlaceByKey(key) {
   return allPlaces.find(f => ReviewMarks.keyOf(f.properties) === key);
@@ -685,8 +678,8 @@ export const LocalPatches = {
     if (t.building) props.building = t.building;
     if (t.amenity) props.amenity = t.amenity;
     if (t.wheelchair) props.wheelchair = t.wheelchair;
-    if (t['female:prayer_room'] || t.female) {
-      props.female = t['female:prayer_room'] || t.female;
+    if (t.female || t['female:prayer_room']) {
+      props.female = t.female || t['female:prayer_room'];
     }
     if (t.wikidata) props.wikidata = t.wikidata;
     if (t.opening_hours) props.opening_hours = t.opening_hours;
@@ -829,6 +822,17 @@ export const EditBatch = {
         showToast(reminder.text, reminder.level === 'alert' ? 'error' : 'warning');
       }
     }
+    return true;
+  },
+
+  // Like add(), but a queued item for the same object and fix is replaced in
+  // place: the latest survey answer wins.
+  set(item) {
+    const items = this.items();
+    const at = items.findIndex(i => i.type === item.type && i.id === item.id && i.fixId === item.fixId);
+    if (at === -1) return this.add(item);
+    items[at] = item;
+    this._save(items);
     return true;
   },
 

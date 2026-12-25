@@ -37,12 +37,15 @@ const DATA_FILES = new Set([
 const dataDir = path.resolve(here, process.env.MANARA_DATA_DIR || '..');
 
 let CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://server.arcgisonline.com https://*.basemaps.cartocdn.com; font-src 'self'; connect-src 'self' https://*.basemaps.cartocdn.com https://api.openstreetmap.org https://www.openstreetmap.org https://master.apis.dev.openstreetmap.org https://server.arcgisonline.com http://127.0.0.1:8111 https://osmose.openstreetmap.fr https://overpass-api.de; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'";
+let PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(self), payment=()';
 try {
   const caddyPath = path.resolve(here, '../deploy/Caddyfile.container');
   if (fs.existsSync(caddyPath)) {
     const caddyfile = fs.readFileSync(caddyPath, 'utf8');
     const match = caddyfile.match(/Content-Security-Policy "([^"]+)"/);
     if (match) CSP = match[1];
+    const permissions = caddyfile.match(/Permissions-Policy "([^"]+)"/);
+    if (permissions) PERMISSIONS_POLICY = permissions[1];
   }
 } catch (_) {}
 
@@ -138,7 +141,11 @@ export default defineConfig({
       '/sitemap.xml': 'http://127.0.0.1:8010',
     },
   },
-  preview: { port: 8000, strictPort: true, headers: { 'Content-Security-Policy': CSP } },
+  preview: {
+    port: 8000,
+    strictPort: true,
+    headers: { 'Content-Security-Policy': CSP, 'Permissions-Policy': PERMISSIONS_POLICY },
+  },
   build: {
     // Lightning CSS (Vite's default CSS minifier) collapses
     // backdrop-filter + -webkit-backdrop-filter with var() values into the

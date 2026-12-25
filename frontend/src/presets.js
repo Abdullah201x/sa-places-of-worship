@@ -33,8 +33,8 @@ export const FIELDS = {
     label: ['الاسم بالإنجليزية', 'English name'],
     placeholder: ['e.g. Al-Iman Mosque', 'e.g. Al-Iman Mosque'],
   },
-  'female:prayer_room': {
-    key: 'female:prayer_room', type: 'check', checkValue: 'yes',
+  female: {
+    key: 'female', type: 'check', checkValue: 'yes',
     label: ['مصلى نساء', "Women's prayer room"],
   },
   building: {
@@ -57,7 +57,7 @@ export const MOSQUE_PRESET = {
   tags: { ...idPreset.tags },
   addTags: { ...(idPreset.addTags || idPreset.tags) },
   fields: ['name:ar', 'name:en'],
-  moreFields: ['female:prayer_room', 'building', 'wheelchair', 'wikidata', 'capacity', 'opening_hours'],
+  moreFields: ['female', 'building', 'wheelchair', 'wikidata', 'capacity', 'opening_hours'],
 };
 
 function idFieldOf(fieldId) {

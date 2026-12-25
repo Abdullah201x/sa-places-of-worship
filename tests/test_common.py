@@ -130,6 +130,20 @@ def test_create_feature_preserves_name_ar():
     assert f2["properties"]["name"] == "Mosque"
 
 
+@pytest.mark.parametrize("tags, expected", [
+    ({"female": "yes"}, "yes"),
+    ({"female:prayer_room": "yes"}, "yes"),
+    ({"female": "no", "female:prayer_room": "yes"}, "no"),
+])
+def test_create_feature_reads_both_women_keys(tags, expected):
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+
+    obj = SimpleNamespace(version=1, timestamp=datetime.now(timezone.utc))
+    feature = _create_feature(1003, 24.5, 46.5, tags, "Point", obj)
+    assert feature["properties"]["female"] == expected
+
+
 def test_missing_name_en_excludes_unnamed_mosques():
     """Verify quality issues logic: mosques without name or name:ar must NOT be flagged as missing_name_en."""
     def check_missing_name_en(props):

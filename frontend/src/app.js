@@ -13,6 +13,7 @@ import { currentLang, t, fmtNum, fmtDate, onLanguageChange, setLanguage } from '
 import { ArabicText } from './arabic.js';
 import { ReviewMarks, hideReviewedPlaces, setHideReviewedPlaces, isHiddenByReview, markCurrentPlace, clearCurrentMark, renderReviewActions, rebuildReviewQueue, navigateReview, updateReviewNavUI, Permalink, updatePermalinkSoon, setupKeyboardShortcuts } from './review.js';
 import { OsmApi, EditHistory } from './osm_api.js';
+import { osmTypeOf } from './fix_target.js';
 import { renderQuickFixes, setupEditing, createFieldRow, readFieldValues, showFieldErrors, openEditDialog, LocalPatches } from './editing.js';
 import { FocusMode } from './focus_mode.js';
 import { MOSQUE_PRESET, presetFieldIds, tagsFromValues, validateValues } from './presets.js';
@@ -24,7 +25,7 @@ import { canViewSuggestions, checkSuggestionsAccess } from './suggestions_access
 import { setupAiDetections } from './ai_detections.js';
 import { fetchNearbyOsmoseIssues, renderOsmoseResults } from './osmose.js';
 import { renderDuplicateInspector } from './duplicate_inspector.js';
-import { findNearbyPlaces, renderFieldSurveyorUI } from './field_mode.js';
+import { FIELD_RADIUS_M, findNearbyPlaces, renderFieldSurveyorUI } from './field_mode.js';
 import { sendJosmCommand } from './josm.js';
 export let map;
 export let heatmapLayer = null;
@@ -258,12 +259,7 @@ export function formatDay(day) {
 // Returns the URL only if it uses http(s); blocks javascript: and similar schemes.
 
 // OSM element type ('node' | 'way' | 'relation') for a place's properties.
-export function osmTypeOf(props) {
-  if (props.osm_type) return props.osm_type;
-  if (props.geom_type === 'Point') return 'node';
-  if (props.geom_type === 'Relation') return 'relation';
-  return 'way';
-}
+export { osmTypeOf };
 
 // Mapping issues for a place, judged with the current user-adjustable
 // size and Qibla thresholds. The rules themselves live in validator.js.
@@ -3335,7 +3331,7 @@ export function setupFieldMode() {
           if (map && typeof map.setView === 'function') {
             map.setView([latitude, longitude], 17);
           }
-          const nearby = findNearbyPlaces(allPlaces, latitude, longitude, 500);
+          const nearby = findNearbyPlaces(allPlaces, latitude, longitude, FIELD_RADIUS_M);
           renderFieldSurveyorUI(contentEl, latitude, longitude, nearby);
           openModal(overlay);
         },
@@ -3559,7 +3555,7 @@ export function openAddMosqueComposer(lat, lon, prefill = {}) {
   nameArInput.removeAttribute('aria-invalid');
   nameEnInput.removeAttribute('aria-invalid');
   renderAddMosqueFields({
-    'female:prayer_room': Boolean(prefill.female),
+    female: Boolean(prefill.female),
     building: Boolean(prefill.building),
     wheelchair: prefill.wheelchair,
     wikidata: prefill.wikidata || prefill.qid,

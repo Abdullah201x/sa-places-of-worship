@@ -29,6 +29,11 @@ describe('tagsToPlaceProps', () => {
     expect(p).toMatchObject({ name: 'مسجد', name_en: 'Mosque', name_ar: 'مسجد', religion: 'muslim', female: 'yes', amenity: 'place_of_worship' });
   });
 
+  it('reads both women keys, female first', () => {
+    expect(tagsToPlaceProps({ female: 'yes' }).female).toBe('yes');
+    expect(tagsToPlaceProps({ female: 'no', 'female:prayer_room': 'yes' }).female).toBe('no');
+  });
+
   it('does not call a non-mosque muslim without a religion tag', () => {
     expect(tagsToPlaceProps({ amenity: 'place_of_worship' }).religion).toBe('unknown');
     expect(tagsToPlaceProps({ amenity: 'mosque' }).religion).toBe('muslim');

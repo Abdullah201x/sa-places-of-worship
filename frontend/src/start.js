@@ -3,11 +3,12 @@ import { escapeHtml } from './escape.js';
 import './styles/fonts.css';
 import './styles/page.css';
 import practiceSign from './styles/signs/updating.svg';
-import { currentLang, setLanguage, addTranslations } from './i18n.js';
+import { currentLang, setLanguage, addTranslations, t } from './i18n.js';
 import { ArabicText } from './arabic.js';
 import { OsmApi } from './osm_api.js';
 import { initAnalytics } from './analytics.js';
 import { showToast } from './ui.js';
+import { fixTarget } from './fix_target.js';
 
 addTranslations({
   startTitle: ['ابدأ هنا: مسار المبتدئين | منارة', 'Start Here: Beginner Onboarding | Manara'],
@@ -33,20 +34,61 @@ addTranslations({
   nextStepsHeading: ['ماذا بعد ذلك؟', 'What to do next?'],
   viewRuleLinkText: ['تعرف على وسم name:en في دليل الوسوم ←', 'Learn more about name:en in Tag Directory ←'],
   exploreQaLinkText: ['انتقل إلى قائمة الجودة الكاملة (/qa) ←', 'Explore full QA Queue (/qa) ←'],
+  nameAlreadyAdded: ['أضاف شخص آخر اسماً إنجليزياً لهذا المسجد بالفعل، فلم نرفع شيئاً. ننتقل إلى المسجد التالي.', 'Someone already added an English name for this mosque, so nothing was uploaded. Moving on to the next one.'],
+  placeChanged: ['تغيّر هذا المسجد على OpenStreetMap منذ إعداد القائمة، فلم نرفع شيئاً. ننتقل إلى المسجد التالي.', 'This mosque changed on OpenStreetMap since the list was prepared, so nothing was uploaded. Moving on to the next one.'],
   sandboxBadge: ['وضع تدريب تجريبي (وضع قراءة فقط - الحفظ الفعلي معطل)', 'Practice Sandbox Mode (Read-only demo - live saving disabled)'],
 });
 
 export let easyQueue = [];
 export let currentIndex = 0;
 
+const isArabicOnly = text => /\p{Script=Arabic}/u.test(text) && !/\p{Script=Latin}/u.test(text);
+
 export function filterEasyQueue(places) {
   return (places || []).filter(f => {
     const p = f.properties || f;
     const arName = (p.name_original || p['name:ar'] || p.name || '').trim();
-    const enName = (p.name_en_original || p['name:en'] || p.name_en || '').trim();
-    if (!arName || ArabicText.isGenericMosqueName(arName)) return false;
-    return !enName || enName.toLowerCase() === 'mosque' || enName === arName;
+    // A Latin name has nothing to transliterate: the engine would mangle it.
+    if (!isArabicOnly(arName) || !ArabicText.suggestEnglishName(arName)) return false;
+    // This page only adds a missing name:en, so any existing tag rules the place out.
+    // name_en alone may be the pipeline's fallback rather than a real tag.
+    if ((p.name_en_original || '').trim()) return false;
+    const enName = (p['name:en'] || p.name_en || '').trim();
+    return !enName || enName.toLowerCase() === 'mosque' || enName === arName || enName === p.name;
   });
+}
+
+// Queue items from /api/v1/issues rows. Rows without the target's version are
+// dropped: without it a change made since the snapshot could not be detected.
+export function buildQueue(issues) {
+  return filterEasyQueue(issues).map(i => ({
+    target: fixTarget(i, { target: 'poi' }),
+    osm_id: i.osm_id,
+    name: (i.name_original || i.name).trim(),
+    region_name: i.region_name || '',
+    coordinates: i.coordinates || [46.6753, 24.7136],
+    isSandbox: false,
+  })).filter(i => i.target.id && i.target.expectedVersion);
+}
+
+// Adds name:en to the live object, never replacing one. Resolves to 'success',
+// 'exists' (someone already added name:en) or 'changed' (edited since the queue
+// was built); only 'success' uploads anything.
+export async function saveEnglishName(item, nameEn) {
+  const { results } = await OsmApi.applyEdits([{
+    ...item.target,
+    label: item.name,
+    edits: { setIfMissing: { 'name:en': nameEn } },
+  }], {
+    comment: `Add English name (${nameEn}) for ${item.name} #sa-worship-map`,
+    source: 'translating',
+  });
+  const result = results[0];
+  if (result.status === 'success') return 'success';
+  // Adding name:en bumps the version, so it usually shows up as a conflict.
+  if (result.status === 'unchanged' || (result.status === 'conflict' && result.oldTags?.['name:en'])) return 'exists';
+  if (result.status === 'conflict') return 'changed';
+  throw new Error(result.error || result.status);
 }
 
 function checkAuthStatus() {
@@ -94,19 +136,7 @@ async function loadBeginnerQueue() {
     const res = await fetch('/api/v1/issues?rule_id=missing_name_en&limit=50');
     if (res.ok) {
       const data = await res.json();
-      const issues = data.issues || [];
-      easyQueue = issues.filter(i => {
-        const arName = (i.name || '').trim();
-        return arName && !ArabicText.isGenericMosqueName(arName);
-      }).map(i => ({
-        osm_type: i.osm_type || 'way',
-        osm_id: i.osm_id,
-        name: i.name,
-        name_en: i.name_en || '',
-        region_name: i.region_name || '',
-        coordinates: i.coordinates || [46.6753, 24.7136],
-        isSandbox: false,
-      }));
+      easyQueue = buildQueue(data.issues);
     }
   } catch (err) {
     console.warn('Failed to load places for start queue from API:', err);
@@ -147,7 +177,7 @@ function renderCurrentQueueItem() {
     container.innerHTML = `
       <div class="success-banner">
         <h3>${escapeHtml(currentLang === 'ar' ? 'رائع جداً!' : 'Awesome Job!')}</h3>
-        <p>${escapeHtml(currentLang === 'ar' ? 'تم استعراض جميع المساجد المقترحة في هذه الجلسة.' : 'All curated beginner queue mosques have been completed!')}</p>
+        <p>${escapeHtml(currentLang === 'ar' ? 'تم استعراض جميع المساجد المقترحة في هذه الجلسة.' : 'All curated beginner queue mosques have been reviewed.')}</p>
         <a href="/qa" class="action-btn-primary">
           ${escapeHtml(currentLang === 'ar' ? 'انتقل إلى قائمة الجودة الكاملة (/qa)' : 'Explore full QA Queue (/qa)')}
         </a>
@@ -230,7 +260,7 @@ function renderCurrentQueueItem() {
     if (!finalNameEn) return;
 
     if (isSandbox) {
-      showSuccessState(finalNameEn, arName);
+      showSuccessState(finalNameEn, arName, true);
       return;
     }
 
@@ -252,30 +282,16 @@ function renderCurrentQueueItem() {
     }
 
     try {
-      const comment = `Add English name (${finalNameEn}) for ${arName} #sa-worship-map`;
-      const targetType = item.osm_type || 'way';
-      const targetId = Number(item.osm_id);
-
-      const editItem = {
-        type: targetType,
-        id: targetId,
-        label: arName,
-        edits: {
-          set: { 'name:en': finalNameEn }
-        }
-      };
-
-      const { results } = await OsmApi.applyEdits([editItem], {
-        comment,
-        source: 'translating'
-      });
-
-      const firstRes = results && results[0];
-      if (firstRes && firstRes.status === 'success') {
+      const outcome = await saveEnglishName(item, finalNameEn);
+      if (outcome === 'success') {
         showSuccessState(finalNameEn, arName);
-      } else {
-        const errorMsg = (firstRes && (firstRes.error || firstRes.status)) || 'Upload failed';
-        throw new Error(errorMsg);
+        return;
+      }
+      showToast(t(outcome === 'exists' ? 'nameAlreadyAdded' : 'placeChanged'), 'warning');
+      // The user may have skipped ahead while the check was running.
+      if (easyQueue[currentIndex] === item) {
+        currentIndex++;
+        renderCurrentQueueItem();
       }
     } catch (err) {
       console.error('OSM upload error:', err);
@@ -293,21 +309,19 @@ function renderCurrentQueueItem() {
   });
 }
 
-function showSuccessState(enName, arName) {
-  const node2 = document.getElementById('step-node-2');
-  const node3 = document.getElementById('step-node-3');
-  if (node2) node2.classList.add('completed');
-  if (node3) {
-    node3.classList.add('active');
-    node3.classList.add('completed');
+function showSuccessState(enName, arName, isPractice = false) {
+  if (!isPractice) {
+    document.getElementById('step-node-2')?.classList.add('completed');
+    document.getElementById('step-node-3')?.classList.add('active', 'completed');
   }
 
   const container = document.getElementById('step-3-container');
   if (container) {
+    document.getElementById('step-3-published').hidden = isPractice;
+    document.getElementById('step-3-practice').hidden = !isPractice;
+    document.getElementById(isPractice ? 'practice-place-name' : 'success-place-name').textContent = `${arName} (${enName})`;
     container.style.display = 'block';
     container.scrollIntoView({ behavior: 'smooth' });
-    const nameEl = document.getElementById('success-place-name');
-    if (nameEl) nameEl.textContent = `${arName} (${enName})`;
   }
 }
 
