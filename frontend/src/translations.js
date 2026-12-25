@@ -91,6 +91,7 @@ addTranslations({
   addMosqueLoginRequired: ['يتطلب رفع المسجد تسجيل الدخول بحساب OpenStreetMap.', 'Adding a mosque requires logging in with an OpenStreetMap account.'],
   addMosqueUploading: ['جارٍ إنشاء العقدة ورفعها إلى OpenStreetMap...', 'Creating node and uploading to OpenStreetMap...'],
   addMosqueFailed: ['فشل رفع المسجد: {msg}', 'Failed to add mosque: {msg}'],
+  addMosqueUnconfirmed: ['انقطع الاتصال ولا نعرف بعد هل أُضيف المسجد. أعد الإرسال من النموذج نفسه عند عودة الاتصال: سنتحقق أولاً حتى لا يُضاف مرتين.', 'The connection dropped, so we cannot tell yet whether the mosque was added. Submit this form again once you are online: we check first, so it is not added twice.'],
   addMosquePostedAs: ['سيتم النشر بحساب OSM: {name}', 'Will be uploaded as OSM user: {name}'],
   addMosqueNeedsAuth: ['يجب تسجيل الدخول بحساب OpenStreetMap مع صلاحية write_api لرفع المعالم.', 'You must log in with OpenStreetMap (write_api scope) to upload nodes.'],
 

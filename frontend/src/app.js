@@ -3541,6 +3541,9 @@ export function renderAddMosqueFields(values = {}) {
     .map(fieldId => createFieldRow(fieldId, values[fieldId], 'add-mosque-field')));
 }
 
+let composerOpened = 0; // counts openings, to tell whether a finished upload's form is still the open one
+let addingMosque = false;
+
 export function openAddMosqueComposer(lat, lon, prefill = {}) {
   const overlay = document.getElementById('add-mosque-overlay');
   const coordsDisplay = document.getElementById('add-mosque-coords-display');
@@ -3553,6 +3556,7 @@ export function openAddMosqueComposer(lat, lon, prefill = {}) {
 
   if (!overlay || !nameArInput) return;
 
+  composerOpened++;
   pendingMosqueLatLng = { lat, lon };
   pendingMosqueSuggestionQid = prefill.qid || null;
 
@@ -3644,6 +3648,10 @@ export function handleMapClickForAddMosque(e) {
 
 export async function submitPendingMosqueNode() {
   if (!pendingMosqueLatLng) return;
+  if (addingMosque) {
+    showToast(t('addMosqueUploading'), 'info');
+    return;
+  }
   if (!OsmApi.canEdit()) {
     showToast(t('addMosqueNeedsAuth'), 'warning');
     redirectToOSM();
@@ -3662,7 +3670,9 @@ export async function submitPendingMosqueNode() {
   if (submitBtn) submitBtn.disabled = true;
 
   // The preset's addTags plus every filled-in field (presets.js).
-  const tags = tagsFromValues(MOSQUE_PRESET, values, 'point');
+  let tags = tagsFromValues(MOSQUE_PRESET, values, 'point');
+  const suggestionQid = pendingMosqueSuggestionQid;
+  const thisForm = composerOpened;
   const wikidata = tags.wikidata || '';
   const source = (document.getElementById('add-mosque-source')?.value || '').trim();
   let comment = (document.getElementById('add-mosque-comment')?.value || '').trim();
@@ -3671,16 +3681,28 @@ export async function submitPendingMosqueNode() {
     comment = `Add mosque${tags.name ? ': ' + tags.name : ''} via #sa-worship-map`;
   }
 
+  let changesetId, nodeId;
+  addingMosque = true;
   try {
     showToast(t('addMosqueUploading'), 'info');
-    const { changesetId, nodeId } = await OsmApi.addNode({
+    ({ changesetId, nodeId, tags } = await OsmApi.addNode({
       lat,
       lon,
       tags,
       comment,
       source
-    });
+    }));
+  } catch (err) {
+    console.error('Failed to add mosque node to OSM:', err);
+    showToast(err.message === 'NODE_UNCONFIRMED' ? t('addMosqueUnconfirmed') : t('addMosqueFailed', { msg: err.message }), 'error');
+    return;
+  } finally {
+    addingMosque = false;
+    if (submitBtn) submitBtn.disabled = false;
+  }
 
+  // The mosque is on OSM now: a problem showing it must not look like a failed upload.
+  try {
     const nodeUrl = OsmApi.nodeUrl(nodeId);
     showToast(t('addMosqueSuccess'), 'success', {
       link: { href: nodeUrl, text: t('addMosqueViewNode') }
@@ -3713,21 +3735,20 @@ export async function submitPendingMosqueNode() {
     // If added from a Wikidata suggestion, remove suggestion marker
     const qidMatch = wikidata.match(/Q[0-9]+/i);
     const cleanWikidataQid = qidMatch ? qidMatch[0].toUpperCase() : wikidata;
-    const qidToRemove = pendingMosqueSuggestionQid || (cleanWikidataQid && (suggestionsByQid[cleanWikidataQid] || suggestionsMarkers.some(m => (m.qid || m._sugProperties?.qid) === cleanWikidataQid)) ? cleanWikidataQid : null);
+    const qidToRemove = suggestionQid || (cleanWikidataQid && (suggestionsByQid[cleanWikidataQid] || suggestionsMarkers.some(m => (m.qid || m._sugProperties?.qid) === cleanWikidataQid)) ? cleanWikidataQid : null);
     if (qidToRemove) {
       removeSuggestion(qidToRemove);
       showToast(t('sugDirectSuccess'), 'success');
     }
 
-    closeAddMosqueComposer();
-    if (reviewDesk.isOpen()) reviewDesk.added();
-    else showDetails(newFeature.properties, lat, lon);
-
+    if (thisForm === composerOpened) {
+      closeAddMosqueComposer();
+      if (reviewDesk.isOpen()) reviewDesk.added();
+      else showDetails(newFeature.properties, lat, lon);
+    }
   } catch (err) {
-    console.error('Failed to add mosque node to OSM:', err);
-    showToast(t('addMosqueFailed', { msg: err.message }), 'error');
-  } finally {
-    if (submitBtn) submitBtn.disabled = false;
+    console.error('Added the mosque but could not show it:', err);
+    if (thisForm === composerOpened) closeAddMosqueComposer();
   }
 }
 

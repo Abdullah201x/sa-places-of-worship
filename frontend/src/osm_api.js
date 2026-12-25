@@ -239,6 +239,7 @@ export const OsmApi = {
           } catch (_) {
             // Keep going if backend is temporarily unreachable
           }
+          PendingReports.flush();
           return true;
         }
       } else if (response.status === 401 || response.status === 403) {
@@ -302,6 +303,7 @@ export const OsmApi = {
         }
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      PendingReports.clear();
       this.logout(false);
       return true;
     } catch (err) {
@@ -330,7 +332,7 @@ export const OsmApi = {
     if (!token) throw new Error('NOT_AUTHENTICATED');
     const headers = { Authorization: `Bearer ${token}` };
     if (body) headers['Content-Type'] = 'application/xml; charset=utf-8';
-    const res = await fetch(`${this.urls().api}/api/0.6/${path}`, { method, headers, body });
+    const res = await fetch(`${this.urls().api}/api/0.6/${path}`, { method, headers, body, signal: AbortSignal.timeout(60000) });
     if (res.status === 401 || res.status === 403) throw new Error('AUTH_EXPIRED');
     const text = await res.text();
     if (res.status === 409 && /version mismatch/i.test(text)) {
@@ -343,7 +345,7 @@ export const OsmApi = {
 
   // Current XML of an element, its tags and version.
   async fetchElement(type, id) {
-    const res = await fetch(`${this.urls().api}/api/0.6/${type}/${id}`);
+    const res = await fetch(`${this.urls().api}/api/0.6/${type}/${id}`, { signal: AbortSignal.timeout(30000) });
     if (res.status === 404 || res.status === 410) throw new Error(`ELEMENT_GONE ${type}/${id}`);
     if (!res.ok) throw new Error(`GET ${type}/${id}: HTTP ${res.status}`);
     const doc = new DOMParser().parseFromString(await res.text(), 'application/xml');
@@ -480,15 +482,68 @@ export const OsmApi = {
     return Number(responseText.trim());
   },
 
+  // The node a changeset created ({ nodeId, tags }), or null if it created none.
+  async findCreatedNode(changesetId) {
+    const res = await fetch(`${this.urls().api}/api/0.6/changeset/${changesetId}/download`, { signal: AbortSignal.timeout(30000) });
+    if (!res.ok) throw new Error(`GET changeset/${changesetId}/download: HTTP ${res.status}`);
+    const doc = new DOMParser().parseFromString(await res.text(), 'application/xml');
+    if (!doc.querySelector('osmChange')) throw new Error(`Could not parse changeset/${changesetId}`);
+    const node = doc.querySelector('create > node');
+    if (!node) return null;
+    const tags = {};
+    node.querySelectorAll(':scope > tag').forEach(tag => { tags[tag.getAttribute('k')] = tag.getAttribute('v'); });
+    return { nodeId: Number(node.getAttribute('id')), tags };
+  },
+
+  // An addNode() whose outcome is unknown: { changesetId, lat, lon }.
+  _unconfirmedAdd: null,
+
+  // Asks OSM whether an add whose reply was lost went through. Throws
+  // NODE_UNCONFIRMED while OSM cannot tell, so the caller never adds it twice.
+  async _confirmAdd({ changesetId, lat, lon }) {
+    this._unconfirmedAdd = { changesetId, lat, lon };
+    await this.closeChangeset(changesetId); // nothing can be added to it after this
+    let created;
+    try {
+      created = await this.findCreatedNode(changesetId);
+    } catch (err) {
+      console.warn('Could not check the changeset:', err);
+      throw new Error('NODE_UNCONFIRMED');
+    }
+    this._unconfirmedAdd = null;
+    return created;
+  },
+
   /**
    * Creates a new node in its own changeset, reports it, and records it in local EditHistory.
+   * Retrying at the same position after a lost reply returns the node the first
+   * attempt created, if it did. The returned tags are those of the created node.
    */
   async addNode({ lat, lon, tags, comment, source }) {
     if (!this.canEdit()) throw new Error('NOT_AUTHENTICATED');
     let changesetId = null;
+    let created = null;
+    const earlier = this._unconfirmedAdd;
+    if (earlier && earlier.lat === lat && earlier.lon === lon) {
+      created = await this._confirmAdd(earlier);
+      if (created) changesetId = earlier.changesetId;
+    }
     try {
-      changesetId = await this.openChangeset(comment, source);
-      const nodeId = await this.createNode(changesetId, { lat, lon, tags });
+      if (!created) {
+        changesetId = await this.openChangeset(comment, source);
+        try {
+          created = { nodeId: await this.createNode(changesetId, { lat, lon, tags }), tags };
+          if (!created.nodeId) throw new Error('No node ID in the reply');
+        } catch (err) {
+          // OSM refused it: nothing was created. Anything else (connection lost,
+          // timeout, server error) may have happened after the node was saved.
+          if (/^(AUTH_EXPIRED|NOT_AUTHENTICATED|VERSION_CONFLICT|Invalid coordinates)|HTTP 4\d\d/.test(err.message)) throw err;
+          created = await this._confirmAdd({ changesetId, lat, lon });
+          if (!created) throw err;
+        }
+      }
+      const { nodeId } = created;
+      tags = created.tags;
       trackEvent('Node created', { type: 'mosque' });
       EditHistory.add({
         changesetId,
@@ -504,13 +559,13 @@ export const OsmApi = {
           wikidata: tags.wikidata || ''
         }]
       });
-      return { changesetId, nodeId };
+      return { changesetId, nodeId, tags };
     } finally {
       if (changesetId) {
         await this.closeChangeset(changesetId);
         // The backend verifies against OSM that the changeset is closed, so
         // report only after closing (reporting earlier was always rejected).
-        await this.reportEdit(changesetId);
+        this.reportEdit(changesetId);
       }
     }
   },
@@ -519,8 +574,8 @@ export const OsmApi = {
    * Applies tag edits to several elements in ONE changeset (one element is
    * just a batch of one). Each item: { type, id, edits, expectedVersion,
    * label }. Items whose element changed since expectedVersion are skipped
-   * with status "conflict" unless item.force is set; items the edit would
-   * not change are skipped as "unchanged". The changeset is always closed.
+   * with status "conflict"; items the edit would not change are skipped as
+   * "unchanged", whatever their version. The changeset is always closed.
    */
   async applyEdits(items, { comment, source, onProgress, deferReport = false } = {}) {
     if (!this.canEdit()) throw new Error('NOT_AUTHENTICATED');
@@ -542,19 +597,18 @@ export const OsmApi = {
         if (group[0] !== i) continue; // filled in from the group's first item below
         const result = results[i];
         const edits = group.length > 1 ? this.mergeEdits(group.map(j => items[j].edits)) : item.edits;
-        const force = group.some(j => items[j].force);
         if (onProgress) onProgress({ current: i + 1, total: items.length, item });
         try {
           const element = await this.fetchElement(item.type, item.id);
           result.oldTags = element.tags;
-          if (item.expectedVersion && element.version !== item.expectedVersion && !force) {
-            result.status = 'conflict';
-            result.currentVersion = element.version;
-            continue;
-          }
           const newTags = this.applyEditsToTags(element.tags, edits);
           if (!newTags) {
             result.status = 'unchanged';
+            continue;
+          }
+          if (group.some(j => items[j].expectedVersion && items[j].expectedVersion !== element.version)) {
+            result.status = 'conflict';
+            result.currentVersion = element.version;
             continue;
           }
           if (!changesetId) changesetId = await this.openChangeset(comment, source);
@@ -562,7 +616,12 @@ export const OsmApi = {
           result.newTags = newTags;
           result.status = 'success';
         } catch (err) {
-          if (err.message === 'AUTH_EXPIRED') throw err;
+          if (err.message === 'AUTH_EXPIRED') {
+            if (!results.some(r => r.status === 'success')) throw err;
+            // Some fixes are already on OSM: finish and record those, keep the rest.
+            results.filter(r => r.status === 'pending').forEach(r => Object.assign(r, { status: 'error', error: err.message }));
+            break;
+          }
           if (err.message.startsWith('VERSION_CONFLICT')) {
             result.status = 'conflict';
           } else {
@@ -615,16 +674,11 @@ export const OsmApi = {
     return [...byRef.values()];
   },
 
+  // Tells the backend about a closed changeset. Never rejects: a report that
+  // does not get through is kept and sent again later.
   async reportEdit(changesetId) {
-    try {
-      await fetch('/api/v1/edits', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Manara-CSRF': '1' },
-        body: JSON.stringify({ changeset_id: Number(changesetId) }),
-      });
-    } catch (e) {
-      console.warn('Could not report edit to backend:', e);
-    }
+    PendingReports.add(Number(changesetId));
+    await PendingReports.flush();
   },
 
   changesetUrl(changesetId) {
@@ -639,6 +693,77 @@ export const OsmApi = {
     return `${this.urls().site}/${type}/${id}`;
   }
 };
+
+// Changesets the backend has not confirmed yet. Reporting one twice is harmless.
+export const PendingReports = {
+  KEY: 'manara_pending_reports_v1',
+  MAX_AGE_MS: 7 * 86400000,
+  RETRY_DELAYS_MS: [5000, 30000, 120000], // then on the next page load or reconnect
+  FINAL: [403, 404, 413, 422], // refused for good: sending it again changes nothing
+  _running: null,
+  _retries: 0,
+
+  list() {
+    try {
+      const all = JSON.parse(localStorage.getItem(this.KEY)) || [];
+      return all.filter(r => Date.now() - r.at < this.MAX_AGE_MS);
+    } catch (_) {
+      return [];
+    }
+  },
+
+  _save(list) {
+    try {
+      localStorage.setItem(this.KEY, JSON.stringify(list));
+    } catch (_) {
+      // Ignore storage errors in private browsing
+    }
+  },
+
+  add(id) {
+    if (!this.list().some(r => r.id === id)) this._save([...this.list(), { id, uid: OsmApi.uid(), at: Date.now() }]);
+    this._retries = 0;
+  },
+
+  clear() {
+    localStorage.removeItem(this.KEY);
+  },
+
+  // Sends this user's waiting reports one by one; callers share a running pass.
+  flush() {
+    this._running ??= this._sendAll().finally(() => { this._running = null; });
+    return this._running;
+  },
+
+  async _sendAll() {
+    const tried = new Set();
+    let failed = false;
+    // Read the list again each time: another edit may be added while sending.
+    for (;;) {
+      const next = this.list().find(r => r.uid === OsmApi.uid() && !tried.has(r.id));
+      if (!next) break;
+      tried.add(next.id);
+      try {
+        const res = await fetch('/api/v1/edits', {
+          method: 'POST',
+          keepalive: true, // survives leaving the page
+          signal: AbortSignal.timeout(30000),
+          headers: { 'Content-Type': 'application/json', 'X-Manara-CSRF': '1' },
+          body: JSON.stringify({ changeset_id: next.id }),
+        });
+        if (res.ok || this.FINAL.includes(res.status)) this._save(this.list().filter(r => r.id !== next.id));
+        else failed = true;
+      } catch (e) {
+        console.warn('Could not report edit to backend, will retry:', e);
+        failed = true;
+      }
+    }
+    if (failed && this._retries < this.RETRY_DELAYS_MS.length) {
+      setTimeout(() => this.flush(), this.RETRY_DELAYS_MS[this._retries++]);
+    }
+  },
+};
+globalThis.addEventListener?.('online', () => PendingReports.flush());
 
 // Local record of changesets made from this browser (most recent first).
 export const EditHistory = {
