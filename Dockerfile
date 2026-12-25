@@ -52,7 +52,10 @@ COPY --from=compress /srv/manara /srv/manara
 USER 65534:65534
 EXPOSE 80
 
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+# Traefik sends no visitors here until the first check passes, and Coolify removes
+# the old container about 5 s after this one starts. Check every second at first,
+# or each deploy leaves the site answering 503 until the 30 s interval is up.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --start-interval=1s --retries=3 \
   CMD wget -q -O /dev/null http://127.0.0.1/healthz || exit 1
 
 CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
