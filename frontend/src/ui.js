@@ -33,7 +33,7 @@ export function showToast(message, type = 'success', options = {}) {
   
   // Trigger slide-out and removal
   setTimeout(() => {
-    toast.style.animation = 'slide-out-left 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+    toast.classList.add('leaving');
     toast.addEventListener('animationend', () => {
       toast.remove();
     });

@@ -67,7 +67,7 @@ export const SURVEY_QUESTIONS = [
     },
     options: [
       { id: 'yes', label: { ar: '✓ مهيأ بالكامل', en: '✓ Fully Accessible' }, value: 'yes' },
-      { id: 'limited', label: { ar: '⚡ وصول جزئي', en: '⚡ Limited' }, value: 'limited' },
+      { id: 'limited', label: { ar: 'وصول جزئي', en: 'Limited' }, value: 'limited' },
       { id: 'no', label: { ar: '✕ غير مهيأ (درج)', en: '✕ Inaccessible' }, value: 'no' }
     ]
   },
@@ -79,8 +79,8 @@ export const SURVEY_QUESTIONS = [
       en: 'Is this a Friday Jumu’ah Grand Mosque or daily neighborhood mosque?'
     },
     options: [
-      { id: 'mosque_jumuah', label: { ar: '🕌 جامع (جمعة)', en: '🕌 Grand Mosque' }, value: 'mosque' },
-      { id: 'musalla', label: { ar: '🚪 مصلى مجمع/محطة', en: '🚪 Prayer Hall (Musalla)' }, value: 'musalla' }
+      { id: 'mosque_jumuah', label: { ar: 'جامع (جمعة)', en: 'Grand Mosque' }, value: 'mosque' },
+      { id: 'musalla', label: { ar: 'مصلى مجمع/محطة', en: 'Prayer Hall (Musalla)' }, value: 'musalla' }
     ]
   }
 ];
@@ -98,12 +98,9 @@ export function renderFieldSurveyorUI(containerEl, userLat, userLon, nearbyPlace
 
   if (!nearbyPlaces || nearbyPlaces.length === 0) {
     containerEl.innerHTML = `
-      <div style="text-align: center; padding: 28px 16px; color: var(--color-text-muted);">
-        <div style="font-size: 32px; margin-bottom: 10px;">📍</div>
-        <p style="font-size: 14px; font-weight: 600; color: var(--color-text); margin-bottom: 4px;">
-          ${isAr ? 'لا توجد مساجد مرصودة ضمن 300 متر' : 'No mapped mosques within 300m'}
-        </p>
-        <p style="font-size: 12px;">
+      <div class="field-empty">
+        <h2>${isAr ? 'لا توجد مساجد مرصودة ضمن 300 متر' : 'No mapped mosques within 300m'}</h2>
+        <p>
           ${isAr ? 'يمكنك استخدام خيار "إضافة مسجد" لتوثيق هذا الموقع إذا كنت أمام دار عبادة غير مسجلة.' : 'You can use "Add Mosque" if you are at an unmapped place of worship.'}
         </p>
       </div>
@@ -123,17 +120,17 @@ export function renderFieldSurveyorUI(containerEl, userLat, userLon, nearbyPlace
       const optsHtml = q.options.map(opt => {
         const optLabel = isAr ? opt.label.ar : opt.label.en;
         return `
-          <button type="button" class="field-opt-btn" data-place-id="${props.osm_id}" data-q-id="${q.id}" data-val="${opt.value}" style="flex: 1; padding: 8px 10px; font-size: 11px; font-weight: 600; border-radius: 8px; border: 1px solid var(--panel-border); background: rgba(255,255,255,0.04); color: var(--color-text); cursor: pointer; transition: all 0.2s;">
+          <button type="button" class="field-opt-btn" data-place-id="${props.osm_id}" data-q-id="${q.id}" data-val="${opt.value}">
             ${optLabel}
           </button>
         `;
       }).join('');
 
       return `
-        <div class="field-question-row" style="margin-top: 10px; padding: 10px; background: rgba(0,0,0,0.25); border-radius: 10px;">
-          <div style="font-size: 11px; font-weight: 600; color: var(--color-primary); margin-bottom: 2px;">${qTitle}</div>
-          <div style="font-size: 11px; color: var(--color-text-muted); margin-bottom: 8px;">${qPrompt}</div>
-          <div style="display: flex; gap: 6px;">
+        <div class="field-question-row">
+          <h4>${qTitle}</h4>
+          <p>${qPrompt}</p>
+          <div class="field-options">
             ${optsHtml}
           </div>
         </div>
@@ -141,10 +138,10 @@ export function renderFieldSurveyorUI(containerEl, userLat, userLon, nearbyPlace
     }).join('');
 
     return `
-      <div class="field-place-card" style="padding: 14px; margin-bottom: 12px; background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 14px;">
-        <div style="display: flex; justify-content: space-between; align-items: baseline;">
-          <h3 style="font-size: 15px; font-weight: 700; color: var(--color-text); margin: 0;">${escapeHtml(name)}</h3>
-          <span style="font-size: 11px; font-weight: 700; color: var(--color-accent); padding: 2px 6px; background: rgba(0,255,135,0.1); border-radius: 6px;">📍 ${dist}</span>
+      <div class="field-place-card">
+        <div class="field-place-head">
+          <h3 dir="auto">${escapeHtml(name)}</h3>
+          <span>${dist}</span>
         </div>
         ${questionsHtml}
       </div>
@@ -152,11 +149,9 @@ export function renderFieldSurveyorUI(containerEl, userLat, userLon, nearbyPlace
   }).join('');
 
   containerEl.innerHTML = `
-    <div class="field-surveyor-header" style="margin-bottom: 14px;">
-      <h2 style="font-size: 16px; font-weight: 700; color: var(--color-text); display: flex; align-items: center; gap: 8px;">
-        <span>📱</span> <span>${isAr ? 'المسح الميداني الذكي (منارة فيلد)' : 'Smart Field Surveyor (Manara Field)'}</span>
-      </h2>
-      <p style="font-size: 12px; color: var(--color-text-muted); margin: 0;">
+    <div class="field-surveyor-header">
+      <h2>${isAr ? 'المسح الميداني الذكي (منارة فيلد)' : 'Smart Field Surveyor (Manara Field)'}</h2>
+      <p>
         ${isAr ? `تم العثور على ${nearbyPlaces.length} مساجد ضمن نطاق 300م من موقعك.` : `Found ${nearbyPlaces.length} mosques within 300m of your location.`}
       </p>
     </div>
@@ -173,9 +168,8 @@ export function renderFieldSurveyorUI(containerEl, userLat, userLon, nearbyPlace
       const val = btn.getAttribute('data-val');
       const place = nearbyPlaces.find(p => String(p.properties?.osm_id) === String(pId));
       if (place && queueSurveyAnswer(place, qId, val)) {
-        btn.style.background = 'rgba(0, 242, 254, 0.2)';
-        btn.style.borderColor = 'var(--color-primary)';
-        btn.style.color = 'var(--color-primary)';
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
       }
     });
   });

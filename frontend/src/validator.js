@@ -112,8 +112,8 @@ export const RULES = [
     // Isolation Forest verdict from detect_geometry_anomalies.py
     id: 'ml_geometry_anomaly',
     check: props => (props.ml_anomaly && props.ml_anomaly.is_anomaly ? {
-      title_ar: `🤖 شذوذ هندسي (ذكاء اصطناعي): ${props.ml_anomaly.diagnosis}`,
-      title_en: `🤖 ML Geometry Anomaly: ${props.ml_anomaly.diagnosis_en || props.ml_anomaly.diagnosis}`,
+      title_ar: `شذوذ هندسي (ذكاء اصطناعي): ${props.ml_anomaly.diagnosis}`,
+      title_en: `ML Geometry Anomaly: ${props.ml_anomaly.diagnosis_en || props.ml_anomaly.diagnosis}`,
     } : null),
   },
   {
@@ -149,8 +149,8 @@ export const RULES = [
       const a = props.ml_anomaly;
       if (!a || typeof a.qibla_dev !== 'number' || a.qibla_dev < ctx.qiblaDevThreshold) return null;
       return {
-        title_ar: `🕋 انحراف حاد عن القبلة (${a.qibla_dev}° — سمت القبلة ${a.qibla_az}° مقابل ${a.bldg_az}° لمحور المبنى)`,
-        title_en: `🕋 Severe Qibla deviation (${a.qibla_dev}°: Qibla bearing ${a.qibla_az}° vs building axis ${a.bldg_az}°)`,
+        title_ar: `انحراف حاد عن القبلة (${a.qibla_dev}° — سمت القبلة ${a.qibla_az}° مقابل ${a.bldg_az}° لمحور المبنى)`,
+        title_en: `Severe Qibla deviation (${a.qibla_dev}°: Qibla bearing ${a.qibla_az}° vs building axis ${a.bldg_az}°)`,
       };
     },
   },

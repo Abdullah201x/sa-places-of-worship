@@ -6,7 +6,7 @@ import { sendJosmCommand } from './josm.js';
 import { map, filteredPlaces, currentMode, currentReligionFilter, currentImprovementFilter, osmTypeOf, getIssues, showToast } from './app.js';
 
 addTranslations({
-  exportTitle: ['📤 تصدير القائمة الحالية', '📤 Export current list'],
+  exportTitle: ['تصدير القائمة الحالية', 'Export current list'],
   exportCsv: ['CSV (Excel)', 'CSV (Excel)'],
   exportMapRoulette: ['MapRoulette GeoJSON', 'MapRoulette GeoJSON'],
   exportJosmVisible: ['تحميل المرئي في JOSM', 'Load visible in JOSM'],

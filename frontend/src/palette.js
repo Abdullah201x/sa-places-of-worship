@@ -36,24 +36,24 @@ export const QA_RULES = [
 ];
 
 export const ACTIONS = [
-  { id: 'review', name_ar: 'فتح قائمة المراجعة حسب الأولوية', name_en: 'Open priority review queue', icon: '☷' },
-  { id: 'mode_poi', name_ar: 'تفعيل وضع كثافة الأماكن (1)', name_en: 'Switch to POI Density Mode (1)', icon: '🕌' },
-  { id: 'mode_gap', name_ar: 'تفعيل وضع فجوات التغطية (2)', name_en: 'Switch to Coverage Gaps Mode (2)', icon: '⚠️' },
-  { id: 'mode_improve', name_ar: 'تفعيل وضع تحسين البيانات (3)', name_en: 'Switch to Data Improvement Mode (3)', icon: '🛠️' },
-  { id: 'toggle_satellite', name_ar: 'تبديل طبقة الأقمار الصناعية (B)', name_en: 'Toggle Satellite Basemap (B)', icon: '🛰️' },
-  { id: 'toggle_qibla', name_ar: 'إظهار / إخفاء مؤشر القبلة (Q)', name_en: 'Toggle Qibla Compass (Q)', icon: '🧭' },
-  { id: 'toggle_wikidata', name_ar: 'إظهار / إخفاء اقتراحات ويكي بيانات', name_en: 'Toggle Wikidata Suggestions', icon: '💡' },
-  { id: 'export_csv', name_ar: 'تصدير القائمة الحالية (CSV)', name_en: 'Export current list (CSV)', icon: '📊' },
-  { id: 'edit_history', name_ar: 'فتح سجل تعديلاتي الميدانية', name_en: 'Open My Edits History', icon: '📝' },
-  { id: 'shortcuts', name_ar: 'عرض اختصارات لوحة المفاتيح (?)', name_en: 'View Keyboard Shortcuts (?)', icon: '⌨️' },
-  { id: 'start', name_ar: 'مسار المبتدئين (ابدأ هنا)', name_en: 'New Contributor Onboarding (Start Here)', icon: '🚀' },
-  { id: 'guides', name_ar: 'أدلة وإرشادات التحرير', name_en: 'Open Documentation & Guides', icon: '📚' },
-  { id: 'tasks', name_ar: 'فتح حملات التحرير والتخطيط', name_en: 'Open Mapping Tasks & Sprints', icon: '🎯' },
-  { id: 'tags', name_ar: 'فتح دليل وسوم المساجد', name_en: 'Open Saudi Tag Directory', icon: '📖' },
-  { id: 'data_hub', name_ar: 'فتح مركز تحميل البيانات المفتوحة', name_en: 'Open Data Downloads Hub', icon: '💾' },
-  { id: 'community', name_ar: 'فتح إحصاءات المجتمع ولوحة الشرف', name_en: 'Open Community Stats & Leaderboard', icon: '🏆' },
-  { id: 'toggle_lang', name_ar: 'تبديل اللغة (English / العربية)', name_en: 'Toggle Language (Arabic / English)', icon: '🌐' },
-  { id: 'auth_login', name_ar: 'تسجيل الدخول عبر OpenStreetMap', name_en: 'Sign in with OpenStreetMap', icon: '👤' },
+  { id: 'review', name_ar: 'ابدأ المراجعة', name_en: 'Start reviewing' },
+  { id: 'mode_poi', name_ar: 'تفعيل وضع كثافة الأماكن (1)', name_en: 'Switch to POI Density Mode (1)' },
+  { id: 'mode_gap', name_ar: 'تفعيل وضع فجوات التغطية (2)', name_en: 'Switch to Coverage Gaps Mode (2)' },
+  { id: 'mode_improve', name_ar: 'تفعيل وضع تحسين البيانات (3)', name_en: 'Switch to Data Improvement Mode (3)' },
+  { id: 'toggle_satellite', name_ar: 'تبديل طبقة الأقمار الصناعية (B)', name_en: 'Toggle Satellite Basemap (B)' },
+  { id: 'toggle_qibla', name_ar: 'إظهار / إخفاء مؤشر القبلة (Q)', name_en: 'Toggle Qibla Compass (Q)' },
+  { id: 'toggle_wikidata', name_ar: 'إظهار / إخفاء اقتراحات ويكي بيانات', name_en: 'Toggle Wikidata Suggestions' },
+  { id: 'export_csv', name_ar: 'تصدير القائمة الحالية (CSV)', name_en: 'Export current list (CSV)' },
+  { id: 'edit_history', name_ar: 'فتح سجل تعديلاتي الميدانية', name_en: 'Open My Edits History' },
+  { id: 'shortcuts', name_ar: 'عرض اختصارات لوحة المفاتيح (?)', name_en: 'View Keyboard Shortcuts (?)' },
+  { id: 'start', name_ar: 'مسار المبتدئين (ابدأ هنا)', name_en: 'New Contributor Onboarding (Start Here)' },
+  { id: 'guides', name_ar: 'أدلة وإرشادات التحرير', name_en: 'Open Documentation & Guides' },
+  { id: 'tasks', name_ar: 'فتح حملات التحرير والتخطيط', name_en: 'Open Mapping Tasks & Sprints' },
+  { id: 'tags', name_ar: 'فتح دليل وسوم المساجد', name_en: 'Open Saudi Tag Directory' },
+  { id: 'data_hub', name_ar: 'فتح مركز تحميل البيانات المفتوحة', name_en: 'Open Data Downloads Hub' },
+  { id: 'community', name_ar: 'فتح إحصاءات المجتمع ولوحة الشرف', name_en: 'Open Community Stats & Leaderboard' },
+  { id: 'toggle_lang', name_ar: 'تبديل اللغة (English / العربية)', name_en: 'Toggle Language (Arabic / English)' },
+  { id: 'auth_login', name_ar: 'تسجيل الدخول عبر OpenStreetMap', name_en: 'Sign in with OpenStreetMap' },
 ];
 
 export function filterPaletteItems(query, lang = 'ar') {
@@ -112,7 +112,6 @@ export function filterPaletteItems(query, lang = 'ar') {
         id: act.id,
         name_ar: act.name_ar,
         name_en: act.name_en,
-        icon: act.icon,
       });
     }
   }
@@ -142,12 +141,14 @@ export function setupCommandPalette(handlers = {}) {
       empty.className = 'palette-empty';
       empty.textContent = currentLang === 'ar' ? 'لا توجد نتائج مطابقة' : 'No matching results';
       list.appendChild(empty);
+      input.removeAttribute('aria-activedescendant');
       return;
     }
 
     results.forEach((item, idx) => {
       const row = document.createElement('div');
       row.className = `palette-item ${idx === selectedIdx ? 'selected' : ''}`;
+      row.id = `palette-option-${idx}`;
       row.setAttribute('role', 'option');
       row.setAttribute('aria-selected', idx === selectedIdx ? 'true' : 'false');
 
@@ -161,7 +162,6 @@ export function setupCommandPalette(handlers = {}) {
       else badgeText = isAr ? 'أمر' : 'Action';
 
       row.innerHTML = `
-        <div class="palette-item-icon">${item.icon || (item.type === 'region' ? '📍' : '⚡')}</div>
         <div class="palette-item-text">
           <span class="palette-item-title">${escapeHtml(title)}</span>
           <span class="palette-item-sub">${escapeHtml(subtitle || '')}</span>
@@ -179,6 +179,7 @@ export function setupCommandPalette(handlers = {}) {
 
       list.appendChild(row);
     });
+    input.setAttribute('aria-activedescendant', `palette-option-${selectedIdx}`);
   }
 
   function updateSelection() {
@@ -187,6 +188,7 @@ export function setupCommandPalette(handlers = {}) {
       if (i === selectedIdx) {
         r.classList.add('selected');
         r.setAttribute('aria-selected', 'true');
+        input.setAttribute('aria-activedescendant', r.id);
         r.scrollIntoView({ block: 'nearest' });
       } else {
         r.classList.remove('selected');

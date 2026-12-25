@@ -2,7 +2,7 @@
 import { escapeHtml } from './escape.js';
 import './styles/fonts.css';
 import './styles/page.css';
-import './styles/start.css';
+import practiceSign from './styles/signs/updating.svg';
 import { currentLang, setLanguage, addTranslations } from './i18n.js';
 import { ArabicText } from './arabic.js';
 import { OsmApi } from './osm_api.js';
@@ -61,9 +61,8 @@ function checkAuthStatus() {
     if (authBox) {
       authBox.innerHTML = `
         <div class="user-status-text">
-          <span style="color: var(--color-emerald); font-weight: 700;">✓</span>
           <span>${escapeHtml(currentLang === 'ar' ? 'أنت مسجل الدخول باسم:' : 'Signed in as:')}</span>
-          <strong style="color: var(--color-primary); font-family: var(--font-mono);">@${escapeHtml(username || 'mapper')}</strong>
+          <strong>@${escapeHtml(username || 'mapper')}</strong>
         </div>
       `;
     }
@@ -88,7 +87,7 @@ async function loadBeginnerQueue() {
   const container = document.getElementById('queue-container');
   if (!container) return;
 
-  container.innerHTML = `<p style="color: var(--color-text-muted);">${escapeHtml(currentLang === 'ar' ? 'جاري تجهيز قائمة المساجد المقترحة للتصحيح...' : 'Loading curated beginner queue...')}</p>`;
+  container.innerHTML = `<p>${escapeHtml(currentLang === 'ar' ? 'جاري تجهيز قائمة المساجد المقترحة للتصحيح...' : 'Loading curated beginner queue...')}</p>`;
 
   try {
     // Fetch issues endpoint (lightweight ~15 KB) instead of downloading entire 6.7 MB GeoJSON
@@ -147,9 +146,9 @@ function renderCurrentQueueItem() {
   if (currentIndex >= easyQueue.length) {
     container.innerHTML = `
       <div class="success-banner">
-        <h3>🎉 ${escapeHtml(currentLang === 'ar' ? 'رائع جداً!' : 'Awesome Job!')}</h3>
+        <h3>${escapeHtml(currentLang === 'ar' ? 'رائع جداً!' : 'Awesome Job!')}</h3>
         <p>${escapeHtml(currentLang === 'ar' ? 'تم استعراض جميع المساجد المقترحة في هذه الجلسة.' : 'All curated beginner queue mosques have been completed!')}</p>
-        <a href="/qa" class="action-btn-primary" style="text-decoration: none; display: inline-block;">
+        <a href="/qa" class="action-btn-primary">
           ${escapeHtml(currentLang === 'ar' ? 'انتقل إلى قائمة الجودة الكاملة (/qa)' : 'Explore full QA Queue (/qa)')}
         </a>
       </div>
@@ -171,8 +170,8 @@ function renderCurrentQueueItem() {
     : '#';
 
   const sandboxNotice = isSandbox
-    ? `<div style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 6px; padding: 8px 12px; margin-bottom: 12px; font-size: 0.85rem; color: #fbbf24;">
-        ⚠️ ${escapeHtml(currentLang === 'ar' ? 'وضع تدريب تجريبي (وضع قراءة فقط - الحفظ الفعلي معطل)' : 'Practice Sandbox Mode (Read-only demo - live saving disabled)')}
+    ? `<div class="queue-notice">
+        <img src="${practiceSign}" alt="" width="34"> <span>${escapeHtml(currentLang === 'ar' ? 'وضع تدريب تجريبي (وضع قراءة فقط - الحفظ الفعلي معطل)' : 'Practice Sandbox Mode (Read-only demo - live saving disabled)')}</span>
       </div>`
     : '';
 
@@ -181,15 +180,15 @@ function renderCurrentQueueItem() {
       ${sandboxNotice}
       <div class="queue-place-header">
         <h3 class="queue-place-name">${escapeHtml(arName)}</h3>
-        <span class="queue-place-meta">📍 ${escapeHtml(city)} (ID: ${escapeHtml(osmId)})</span>
+        <span class="queue-place-meta">${escapeHtml(city)} (ID: ${escapeHtml(osmId)})</span>
       </div>
 
       <div class="suggestion-box">
         <div class="suggestion-label">
-          ✨ ${escapeHtml(currentLang === 'ar' ? 'الاسم الإنجليزي المقترح طبقاً للمعايير الوطنية (GASGI):' : 'Suggested English Name per national standards (GASGI):')}
+          ${escapeHtml(currentLang === 'ar' ? 'الاسم الإنجليزي المقترح طبقاً للمعايير الوطنية (GASGI):' : 'Suggested English Name per national standards (GASGI):')}
         </div>
         <div class="suggestion-input-wrapper">
-          <input type="text" id="input-suggested-name" value="${escapeHtml(suggestedEn)}" />
+          <input type="text" id="input-suggested-name" aria-label="${escapeHtml(currentLang === 'ar' ? 'الاسم الإنجليزي المقترح' : 'Suggested English name')}" value="${escapeHtml(suggestedEn)}" />
         </div>
       </div>
 
@@ -200,14 +199,14 @@ function renderCurrentQueueItem() {
 
       <div class="queue-actions-row">
         <button type="button" id="btn-accept-save" class="action-btn-primary">
-          💾 ${escapeHtml(currentLang === 'ar' ? (isSandbox ? 'إكمال التجربة (تجريبي)' : 'قبول وحفظ التعديل في OSM') : (isSandbox ? 'Complete Practice (Demo)' : 'Accept & Save to OSM'))}
+          ${escapeHtml(currentLang === 'ar' ? (isSandbox ? 'إكمال التجربة (تجريبي)' : 'قبول وحفظ التعديل في OSM') : (isSandbox ? 'Complete Practice (Demo)' : 'Accept & Save to OSM'))}
         </button>
         <button type="button" id="btn-skip-item" class="action-btn-secondary">
-          ⏩ ${escapeHtml(currentLang === 'ar' ? 'تخطي للمسجد التالي' : 'Skip to next')}
+          ${escapeHtml(currentLang === 'ar' ? 'تخطي للمسجد التالي' : 'Skip to next')}
         </button>
         ${!isSandbox ? `
         <a href="${escapeHtml(idEditUrl)}" target="_blank" rel="noopener noreferrer" class="action-btn-secondary">
-          ✏️ ${escapeHtml(currentLang === 'ar' ? 'التحرير في محرر iD' : 'Edit in iD')}
+          ${escapeHtml(currentLang === 'ar' ? 'التحرير في محرر iD' : 'Edit in iD')}
         </a>` : ''}
       </div>
     </div>

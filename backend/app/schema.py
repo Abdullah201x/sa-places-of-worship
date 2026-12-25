@@ -61,6 +61,19 @@ def init_app_tables(conn):
         );
         CREATE INDEX IF NOT EXISTS idx_review_events_osm ON review_events (osm_type, osm_id);
 
+        -- Answers given in the review tab. A place can have several problems, so
+        -- its ref names the version and the rule; one answer per mapper and question.
+        CREATE TABLE IF NOT EXISTS review_answers (
+            kind VARCHAR(16) NOT NULL,
+            ref VARCHAR(96) NOT NULL,
+            osm_uid BIGINT NOT NULL REFERENCES users(osm_uid) ON DELETE CASCADE,
+            answer VARCHAR(16) NOT NULL,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            PRIMARY KEY (kind, ref, osm_uid)
+        );
+        CREATE INDEX IF NOT EXISTS idx_review_answers_uid ON review_answers (osm_uid);
+
         CREATE TABLE IF NOT EXISTS edits (
             changeset_id BIGINT PRIMARY KEY,
             osm_uid BIGINT NOT NULL REFERENCES users(osm_uid) ON DELETE CASCADE,

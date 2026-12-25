@@ -1,7 +1,6 @@
 // Saudi Places of Worship Tagging Directory (/tags)
 import './styles/fonts.css';
 import './styles/page.css';
-import './styles/tags.css';
 import './translations_static.js';
 import { currentLang, setLanguage, addTranslations } from './i18n.js';
 import { ArabicText } from './arabic.js';
@@ -25,8 +24,8 @@ addTranslations({
   saudiGuidelines: ['إرشادات الاستخدام في السعودية', 'Saudi Mapping Guidelines'],
   liveUsageInKSA: ['الاستخدام في مساجد المملكة:', 'Usage across Saudi mosques:'],
   commonCooccurring: ['أكثر الوسوم المرافقة:', 'Common with:'],
-  goodExample: ['✓ استخدام صحيح', '✓ Recommended example'],
-  badExample: ['✕ خطأ شائع', '✕ Discouraged usage'],
+  goodExample: ['استخدام صحيح', 'Recommended example'],
+  badExample: ['خطأ شائع', 'Discouraged usage'],
   whyReason: ['السبب:', 'Why:'],
   associatedRules: ['قواعد الجودة المرتبطة:', 'Associated QA rules:'],
   inspectInQA: ['افحص في الجودة', 'Inspect in QA'],
@@ -178,8 +177,8 @@ export function createTagCard(doc, lang) {
   if (goodList.length > 0 || badList.length > 0) {
     const goodHtml = goodList.map(ex => `
       <div class="example-box good">
-        <div class="example-header">${isAr ? '✓ استخدام صحيح وموصى به' : '✓ Recommended tag format'}</div>
-        <pre class="example-tags">${formatTagsObj(ex.tags)}</pre>
+        <div class="example-header">${isAr ? 'استخدام صحيح وموصى به' : 'Recommended tag format'}</div>
+        <pre class="example-tags" tabindex="0">${formatTagsObj(ex.tags)}</pre>
       </div>
     `).join('');
 
@@ -187,8 +186,8 @@ export function createTagCard(doc, lang) {
       const why = isAr ? (ex.why?.ar || ex.why?.en) : (ex.why?.en || ex.why?.ar);
       return `
         <div class="example-box bad">
-          <div class="example-header">${isAr ? '✕ خطأ شائع' : '✕ Discouraged format'}</div>
-          <pre class="example-tags">${formatTagsObj(ex.tags)}</pre>
+          <div class="example-header">${isAr ? 'خطأ شائع' : 'Discouraged format'}</div>
+          <pre class="example-tags" tabindex="0">${formatTagsObj(ex.tags)}</pre>
           ${why ? `<div class="example-why"><strong>${isAr ? 'السبب:' : 'Why:'}</strong> ${why}</div>` : ''}
         </div>
       `;
@@ -207,7 +206,7 @@ export function createTagCard(doc, lang) {
   if (doc.rules && doc.rules.length > 0) {
     const ruleBadges = doc.rules.map(r => `
       <a href="/qa?rule=${encodeURIComponent(r)}" class="qa-rule-link" title="${isAr ? 'افحص هذه القاعدة في قائمة الجودة' : 'Inspect rule in QA queue'}">
-        ⚠ ${r}
+        ${r}
       </a>
     `).join('');
     rulesHtml = `
@@ -223,7 +222,7 @@ export function createTagCard(doc, lang) {
   if (doc.tools && doc.tools.includes('transliterate')) {
     toolHtml = `
       <div class="tool-box-transliterate" data-transliterate-box>
-        <div class="tool-box-title">🔤 ${isAr ? 'أداة الترجمة الصوتية الفورية (UNGEGN/GASGI)' : 'Instant Transliteration Tool (UNGEGN/GASGI)'}</div>
+        <div class="tool-box-title">${isAr ? 'أداة الترجمة الصوتية الفورية (UNGEGN/GASGI)' : 'Instant Transliteration Tool (UNGEGN/GASGI)'}</div>
         <div class="transliterate-form">
           <input type="text" placeholder="${isAr ? 'اكتب اسم المسجد بالعربية (مثل: جامع الملك فهد)...' : 'Type Arabic mosque name...'}" class="transliterate-input" />
         </div>
@@ -257,7 +256,7 @@ export function createTagCard(doc, lang) {
     </h2>
 
     <div class="saudi-note-box">
-      <strong>🕌 ${isAr ? 'إرشادات الاستخدام في السعودية' : 'Saudi Arabia Mapping Guidelines'}</strong>
+      <strong>${isAr ? 'إرشادات الاستخدام في السعودية' : 'Saudi Arabia Mapping Guidelines'}</strong>
       <div>${notes}</div>
     </div>
 
@@ -269,14 +268,14 @@ export function createTagCard(doc, lang) {
       ${rulesHtml}
       <div class="tag-links-group">
         <a href="${idUrl}" target="_blank" rel="noopener noreferrer" class="ext-action-btn">
-          ✏️ ${isAr ? 'فتح في iD' : 'Open in iD'}
+          ${isAr ? 'فتح في iD' : 'Open in iD'}
         </a>
         <a href="${overpassUrl}" target="_blank" rel="noopener noreferrer" class="ext-action-btn">
-          ⚡ ${isAr ? 'استعلام Overpass' : 'Overpass'}
+          ${isAr ? 'استعلام Overpass' : 'Overpass'}
         </a>
         ${doc.wiki ? `
           <a href="${doc.wiki}" target="_blank" rel="noopener noreferrer" class="ext-action-btn">
-            📖 ${isAr ? 'ويكي OSM' : 'OSM Wiki'}
+            ${isAr ? 'ويكي OSM' : 'OSM Wiki'}
           </a>
         ` : ''}
       </div>

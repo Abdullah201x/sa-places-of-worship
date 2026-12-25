@@ -8,7 +8,6 @@
   <link rel="canonical" href="https://manara.saudiosm.org/guides">
   <meta name="description" content="أدلة وإرشادات رسم المساجد وبيوت الله في خريطة الشارع المفتوحة بالمملكة العربية السعودية: معايير الأسماء والترجمة الصوتية، رسم حدود المباني، وإعداد JOSM.">
   <link rel="stylesheet" href="./src/styles/page.css">
-  <link rel="stylesheet" href="./src/styles/guides.css">
 </head>
 <body data-title-key="guidesTitle">
   <header class="page-header">
@@ -17,18 +16,19 @@
   </header>
 
   <main class="guides-container">
-    <div class="guides-hero">
-      <h1 data-lang="ar">أدلة وإرشادات رسم المساجد</h1>
-      <h1 data-lang="en">Mapping guides</h1>
-      <p data-lang="ar">
+    <div class="page-head">
+      <h1 class="sign"><span class="sign-names"><span lang="ar">أدلة وإرشادات رسم المساجد</span><span lang="en">Mapping guides</span></span></h1>
+      <div>
+        <p data-lang="ar">
         دليل شامل للمساهمين في خريطة الشارع المفتوحة بالمملكة: قواعد الأسماء، التمييز بين المباني والنقاط، إعداد المحررات، وآداب التعاون.
       </p>
-      <p data-lang="en">
+        <p data-lang="en">
         Comprehensive guides for OpenStreetMap contributors in Saudi Arabia: naming rules, outlines vs nodes, editor setup, and collaboration etiquette.
       </p>
+      </div>
     </div>
 
-    <nav class="guide-index">
+    <nav class="guide-index" aria-label="محتويات الصفحة">
       <a href="#names-and-transliteration"><span data-lang="ar">التسمية</span><span data-lang="en">Naming</span></a>
       <a href="#outlines-vs-nodes"><span data-lang="ar">حدود المباني</span><span data-lang="en">Building outlines</span></a>
       <a href="#josm-setup">JOSM</a>
@@ -88,7 +88,7 @@
         <div class="guide-action-box">
           <a href="/tags#tag-name_en" class="guide-link-btn">
             <span data-lang="ar">عرض وسم name:en في دليل الوسوم ←</span>
-            <span data-lang="en">View name:en in Tag Directory ←</span>
+            <span data-lang="en">View name:en in Tag Directory →</span>
           </a>
         </div>
       </article>
@@ -130,7 +130,7 @@
         <div class="guide-action-box">
           <a href="/tags#tag-building_mosque" class="guide-link-btn">
             <span data-lang="ar">عرض وسم building=mosque ←</span>
-            <span data-lang="en">View building=mosque tag ←</span>
+            <span data-lang="en">View building=mosque tag →</span>
           </a>
         </div>
       </article>

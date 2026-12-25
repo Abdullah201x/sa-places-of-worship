@@ -7,6 +7,7 @@
   <link rel="icon" href="/icon.svg">
   <link rel="canonical" href="https://manara.saudiosm.org/tasks">
   <meta name="description" content="حملات التخطيط وتنسيق التحرير لمساجد المملكة العربية السعودية في خريطة الشارع المفتوحة: تقسيم المربعات، قفل المهام، والتحقق المتبادل.">
+  <link rel="stylesheet" href="./src/styles/page.css">
 </head>
 <body data-title-key="tasksTitle">
   <header class="page-header">
@@ -18,9 +19,9 @@
   <main class="tasks-container">
     <!-- View 1: Sprints Overview List -->
     <section id="sprints-list-view">
-      <div class="tasks-hero">
-        <h1 data-lang="ar">حملات تحسين وتوثيق المساجد</h1>
-        <h1 data-lang="en">Mapping sprints</h1>
+      <div class="page-head">
+      <h1 class="sign"><span class="sign-names"><span lang="ar">حملات تحسين وتوثيق المساجد</span><span lang="en">Mapping sprints</span></span></h1>
+      <div>
         <p data-lang="ar">
           نسق جهود المجتمع الجغرافي عبر حملات مركزة ومقسمة إلى مربعات (Tiles)، مع إمكانية القفل، التحرير المباشر في iD و JOSM، والتحقق المتبادل.
         </p>
@@ -28,13 +29,12 @@
           Coordinate community mapping via focused area sprints divided into tiles with locking, live editing in iD & JOSM, and peer validation.
         </p>
       </div>
+    </div>
 
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h2 style="font-size: 1.3rem; margin: 0;">
+      <h2>
           <span data-lang="ar">الحملات الجارية والنشطة</span>
           <span data-lang="en">Active Sprints</span>
         </h2>
-      </div>
 
       <div id="sprints-grid" class="sprints-grid">
         <!-- Rendered by /src/tasks.js -->
@@ -48,37 +48,37 @@
         <div class="board-top-row">
           <div>
             <a href="/tasks" class="board-nav-back">
-              <span data-lang="ar">← العودة إلى قائمة الحملات</span>
+              <span data-lang="ar">→ العودة إلى قائمة الحملات</span>
               <span data-lang="en">← Back to Sprints</span>
             </a>
             <h2 class="board-title" id="board-sprint-title">Sprint Title</h2>
           </div>
           <div class="board-actions">
             <span class="sprint-hashtag" id="board-sprint-hashtag">#hashtag</span>
-            <a href="#" id="btn-export-maproulette" target="_blank" rel="noopener noreferrer" class="btn-open-sprint" style="width: auto; padding: 6px 12px; font-size: 0.85rem;">
-              🗺️ <span data-lang="ar">تصدير كـ MapRoulette</span><span data-lang="en">MapRoulette Export</span>
+            <a href="#" id="btn-export-maproulette" target="_blank" rel="noopener noreferrer" class="btn">
+              <span data-lang="ar">تصدير كـ MapRoulette</span><span data-lang="en">MapRoulette Export</span>
             </a>
           </div>
         </div>
 
         <div class="board-progress-stats">
           <div class="stat-pill-item">
-            <span class="stat-pill-val" id="stat-total-tiles" style="color: var(--color-primary);">0</span>
+            <span class="stat-pill-val" id="stat-total-tiles">0</span>
             <span class="stat-pill-lbl" data-lang="ar">إجمالي المربعات</span>
             <span class="stat-pill-lbl" data-lang="en">Total Tiles</span>
           </div>
           <div class="stat-pill-item">
-            <span class="stat-pill-val" id="stat-validated-tiles" style="color: var(--color-emerald);">0</span>
+            <span class="stat-pill-val" id="stat-validated-tiles">0</span>
             <span class="stat-pill-lbl" data-lang="ar">المعتمدة</span>
             <span class="stat-pill-lbl" data-lang="en">Validated</span>
           </div>
           <div class="stat-pill-item">
-            <span class="stat-pill-val" id="stat-workload-tiles" style="color: var(--color-amber);">0</span>
+            <span class="stat-pill-val" id="stat-workload-tiles">0</span>
             <span class="stat-pill-lbl" data-lang="ar">الأعمال المتبقية</span>
             <span class="stat-pill-lbl" data-lang="en">Workload Left</span>
           </div>
           <div class="stat-pill-item">
-            <span class="stat-pill-val" id="stat-pct-tiles" style="color: var(--color-purple);">0%</span>
+            <span class="stat-pill-val" id="stat-pct-tiles">0%</span>
             <span class="stat-pill-lbl" data-lang="ar">نسبة الإنجاز</span>
             <span class="stat-pill-lbl" data-lang="en">Completion</span>
           </div>
@@ -88,22 +88,32 @@
       <div class="board-view-controls">
         <div class="view-switch-group">
           <button type="button" class="view-switch-btn active" id="btn-view-map">
-            🗺️ <span data-lang="ar">الخريطة</span><span data-lang="en">Map</span>
+            <span data-lang="ar">الخريطة</span><span data-lang="en">Map</span>
           </button>
           <button type="button" class="view-switch-btn" id="btn-view-split">
-            ◫ <span data-lang="ar">مدمج</span><span data-lang="en">Split</span>
+            <span data-lang="ar">مدمج</span><span data-lang="en">Split</span>
           </button>
           <button type="button" class="view-switch-btn" id="btn-view-grid">
-            ⊞ <span data-lang="ar">الشبكة</span><span data-lang="en">Grid</span>
+            <span data-lang="ar">الشبكة</span><span data-lang="en">Grid</span>
           </button>
         </div>
       </div>
+
+      <ul class="tile-key">
+        <li><i class="ready" aria-hidden="true"></i><span data-lang="ar">جاهز للرسم</span><span data-lang="en">Ready</span></li>
+        <li><i class="mapping" aria-hidden="true"></i><span data-lang="ar">قيد الرسم</span><span data-lang="en">Mapping</span></li>
+        <li><i class="mapped" aria-hidden="true"></i><span data-lang="ar">تم الرسم</span><span data-lang="en">Mapped</span></li>
+        <li><i class="validating" aria-hidden="true"></i><span data-lang="ar">قيد التحقق</span><span data-lang="en">Validating</span></li>
+        <li><i class="validated" aria-hidden="true"></i><span data-lang="ar">معتمد</span><span data-lang="en">Validated</span></li>
+        <li><i class="invalidated" aria-hidden="true"></i><span data-lang="ar">مرفوض للتصحيح</span><span data-lang="en">Needs work</span></li>
+        <li><i class="skipped" aria-hidden="true"></i><span data-lang="ar">تم التخطي</span><span data-lang="en">Skipped</span></li>
+      </ul>
 
       <div class="board-layout view-mode-map" id="board-layout-container">
         <!-- Center/Left: Spatial Map & Grid Container -->
         <div class="board-visual-area">
           <div id="board-map-view" class="board-map-container">
-            <div id="sprint-leaflet-map" style="width: 100%; height: 100%; min-height: 540px;"></div>
+            <div id="sprint-leaflet-map"></div>
           </div>
           <div id="board-grid-view" class="tile-grid-view" style="display: none;">
             <div id="tile-grid-matrix" class="tile-grid-matrix">
@@ -115,7 +125,7 @@
         <!-- Right: Inspector Panel -->
         <aside class="board-inspector">
           <div id="board-inspector-body">
-            <div style="text-align: center; color: var(--color-text-muted); padding: 40px 10px;">
+            <div class="inspector-empty">
               <p data-lang="ar">اختر مربعاً من اللوحة للبدء، أو اضغط <strong>N</strong> للانتقال إلى المربع الجاهز التالي.</p>
               <p data-lang="en">Select a tile from the grid or press <strong>N</strong> for next ready tile.</p>
             </div>
@@ -143,10 +153,10 @@
     <div class="modal-content">
       <h3 data-lang="ar">طلب تصحيح المربع</h3>
       <h3 data-lang="en">Invalidate Tile</h3>
-      <p style="color: var(--color-text-muted); font-size: 0.9rem;" data-lang="ar">
+      <p data-lang="ar">
         اذكر سبب الرفض أو النواقص التي تتطلب تصحيحاً من الرسام:
       </p>
-      <p style="color: var(--color-text-muted); font-size: 0.9rem;" data-lang="en">
+      <p data-lang="en">
         State the reason or missing items requiring correction by the mapper:
       </p>
       <textarea id="invalidate-reason-input" placeholder="مثال: ينقص وسم رسم حدود مبنى المسجد في الزاوية الشمالية..."></textarea>

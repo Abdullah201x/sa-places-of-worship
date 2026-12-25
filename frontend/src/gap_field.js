@@ -3,10 +3,10 @@
 // Web Mercator pixels, and the mask that clips the satellite imagery.
 
 export const GAP_GRADIENT_STOPS = [
-  { stop: 0.0, color: [63, 43, 150] },   // Deep Indigo
-  { stop: 0.5, color: [168, 192, 255] }, // Soft Lilac
-  { stop: 0.8, color: [236, 0, 140] },   // Neon Magenta
-  { stop: 1.0, color: [252, 103, 103] }  // Flame Orange/Red
+  { stop: 0.0, color: [246, 208, 140] },
+  { stop: 0.5, color: [224, 122, 0] },
+  { stop: 0.8, color: [200, 16, 46] },
+  { stop: 1.0, color: [122, 8, 28] },
 ];
 
 export function gapScoreToColor(t) {
