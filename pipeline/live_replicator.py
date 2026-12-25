@@ -20,6 +20,7 @@ import os
 import sys
 import time
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from datetime import datetime, timezone
 from typing import Any
 
@@ -31,6 +32,7 @@ configure_utf8_output()
 
 DEFAULT_REPLICATION_URL = "https://planet.openstreetmap.org/replication/minute"
 USER_AGENT = "Manara/1.0 (+https://manara.saudiosm.org)"
+CATCH_UP_DELAY_SECONDS = 1  # pause between diffs while behind, to stay polite to the server
 KNOWN_RELOAD_CHECK_SECONDS = 600  # how often to check for a daily dataset swap
 BULK_CREATE_WARN = 50  # worship creates in one changeset worth a log line
 
@@ -89,6 +91,8 @@ def load_known_places(conn) -> dict[tuple[str, int], dict[str, Any]]:
     ~14k places in the daily dataset plus live-created ones. Enables tag diffing,
     worship-tag removal detection, and deletion recognition.
     """
+    import psycopg
+
     known: dict[tuple[str, int], dict[str, Any]] = {}
     with conn.cursor() as cur:
         for table in ("places", "live_places"):
@@ -126,6 +130,8 @@ def load_known_places(conn) -> dict[tuple[str, int], dict[str, Any]]:
                     if tags_val:
                         place_info["tags"] = tags_val
                     known[(osm_type, osm_id)] = place_info
+            except psycopg.OperationalError:
+                raise  # a lost connection must not look like an empty table
             except Exception as e:
                 print(f"[WARN] Could not load known places from {table}: {e}")
     return known
@@ -164,14 +170,12 @@ def parse_osc_stream(
     - other worship-tagged ways/relations are located from nodes in the same
       diff; if that fails they are appended to `pending` (when given) for the
       daily run to confirm, and otherwise dropped.
+
+    Raises on malformed XML, so the caller retries the diff instead of skipping it.
     """
     known_places = known_places or {}
     events = []
-    try:
-        root = ET.fromstring(xml_bytes)
-    except Exception as e:
-        print(f"[WARN] Failed to parse OSC XML: {e}")
-        return []
+    root = ET.fromstring(xml_bytes)
 
     # Node positions in this diff, used to place ways and relations
     diff_nodes: dict[int, tuple[float, float]] = {}
@@ -291,9 +295,10 @@ def parse_osc_stream(
     return events
 
 
-def record_live_events(conn, seq: int, osm_timestamp: str, events: list[dict[str, Any]], sync_live_places: bool = False):
+def record_live_events(conn, seq: int, osm_timestamp: str | datetime, events: list[dict[str, Any]], sync_live_places: bool = False):
     """
     Atomically records live change events, optionally updates live_places, and updates replication_state.
+    `osm_timestamp` is the sequence's timestamp; an event uses its element's own edit time when it has one.
     """
     with conn.transaction():
         with conn.cursor() as cur:
@@ -304,7 +309,7 @@ def record_live_events(conn, seq: int, osm_timestamp: str, events: list[dict[str
                 params = [
                     ev["source"],
                     False,  # confirmed later by daily run
-                    osm_timestamp,
+                    ev.get("timestamp") or osm_timestamp,
                     ev.get("changeset_id"),
                     seq,
                     ev["osm_type"],
@@ -349,7 +354,7 @@ def record_live_events(conn, seq: int, osm_timestamp: str, events: list[dict[str
             """, (seq, osm_timestamp))
 
 
-def sync_live_place(cur, ev: dict[str, Any], osm_timestamp: str) -> None:
+def sync_live_place(cur, ev: dict[str, Any], osm_timestamp: str | datetime) -> None:
     """Write one event through manara_upsert_live_place.
 
     A worship-tagged, located create/modify is an upsert. A delete, or a modify that
@@ -406,16 +411,40 @@ def latest_dataset_version(conn):
     return row["version"] if isinstance(row, dict) else row[0]
 
 
-def fetch_replication_state(base_url: str = DEFAULT_REPLICATION_URL) -> dict[str, Any]:
-    """Fetches and parses current state.txt from the replication feed."""
+def fetch_replication_state(base_url: str = DEFAULT_REPLICATION_URL, seq: int | None = None) -> dict[str, Any]:
+    """Fetches and parses the feed's current state.txt, or the state file of sequence `seq`."""
     import urllib.request
     req = urllib.request.Request(
-        f"{base_url.rstrip('/')}/state.txt",
+        f"{base_url.rstrip('/')}/{'' if seq is None else format_sequence_path(seq) + '.'}state.txt",
         headers={"User-Agent": USER_AGENT},
     )
     with urllib.request.urlopen(req, timeout=15) as res:
         content = res.read().decode("utf-8")
     return parse_state_txt(content)
+
+
+def fetch_sequence_timestamp(base_url: str, seq: int, remote_state: dict[str, Any]) -> str | None:
+    """
+    The timestamp of sequence `seq` itself, or None when its state file is missing or
+    unreadable. Temporary failures (429, 5xx, timeouts) raise, so the sequence is retried.
+    """
+    import urllib.error
+    try:
+        # The feed's state.txt already describes the newest sequence.
+        state = remote_state if remote_state.get("sequence") == seq else fetch_replication_state(base_url, seq)
+        if state.get("sequence") != seq:
+            raise ValueError(f"it describes sequence {state.get('sequence')}")
+        timestamp = state.get("timestamp") or ""
+        datetime.fromisoformat(timestamp)
+        return timestamp
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+        reason: Exception = e
+    except ValueError as e:
+        reason = e
+    print(f"[WARN] No usable state file for sequence {seq}: {reason}")
+    return None
 
 
 def fetch_diff_bytes(base_url: str, seq: int) -> bytes:
@@ -431,7 +460,8 @@ def fetch_diff_bytes(base_url: str, seq: int) -> bytes:
 
 def run_replication_step(conn, known_places: dict, base_url: str = DEFAULT_REPLICATION_URL) -> int:
     """
-    Runs one sequence catchup or advances to current. Returns number of events processed.
+    Processes the next sequence, if there is one. Returns how many sequences are
+    still waiting after it (0 = caught up).
     """
     with conn.cursor() as cur:
         cur.execute("SELECT sequence, osm_timestamp FROM replication_state WHERE id = 1;")
@@ -439,23 +469,27 @@ def run_replication_step(conn, known_places: dict, base_url: str = DEFAULT_REPLI
 
     remote_state = fetch_replication_state(base_url)
     remote_seq = remote_state.get("sequence")
-    remote_ts = remote_state.get("timestamp")
+    if remote_seq is None:
+        raise ValueError("The replication feed's state.txt has no sequence number")
 
     if not row or not row.get("sequence"):
         # Initialize at current remote sequence - 1 to start monitoring live
-        init_seq = remote_seq - 1 if remote_seq else 0
+        current_seq = remote_seq - 1
+        # osm_timestamp is NOT NULL: an unknown time is stored as the epoch, never as fresh
+        current_ts = (fetch_sequence_timestamp(base_url, current_seq, remote_state)
+                      or datetime.fromtimestamp(0, timezone.utc))
         with conn.cursor() as cur:
             cur.execute("""
             INSERT INTO replication_state (id, sequence, osm_timestamp, processed_at)
             VALUES (1, %s, %s, NOW())
             ON CONFLICT (id) DO UPDATE SET sequence = EXCLUDED.sequence, osm_timestamp = EXCLUDED.osm_timestamp;
-            """, (init_seq, remote_ts))
-        print(f"  [INIT] Replication state initialized at sequence {init_seq} ({remote_ts}).")
-        current_seq = init_seq
+            """, (current_seq, current_ts))
+        print(f"  [INIT] Replication state initialized at sequence {current_seq} ({current_ts}).")
     else:
         current_seq = row["sequence"]
+        current_ts = row["osm_timestamp"]
 
-    if remote_seq is None or current_seq >= remote_seq:
+    if current_seq >= remote_seq:
         return 0
 
     target_seq = current_seq + 1
@@ -463,10 +497,12 @@ def run_replication_step(conn, known_places: dict, base_url: str = DEFAULT_REPLI
     sync = os.environ.get("MANARA_LIVE_PLACES_SYNC") == "1"
     pending: list[dict[str, Any]] | None = [] if sync else None
     events = parse_osc_stream(xml_bytes, known_places=known_places, pending=pending)
-    record_live_events(conn, target_seq, remote_ts or datetime.now(timezone.utc).isoformat(), events,
-                       sync_live_places=sync)
-    if pending:
-        record_live_pending(conn, pending)
+    # Without its own timestamp, keep the previous one: lag is then overstated, never hidden
+    target_ts = fetch_sequence_timestamp(base_url, target_seq, remote_state) or current_ts
+    with conn.transaction():
+        record_live_events(conn, target_seq, target_ts, events, sync_live_places=sync)
+        if pending:
+            record_live_pending(conn, pending)
     warn_bulk_creates(events)
 
     # Update cache with newly processed events
@@ -483,7 +519,61 @@ def run_replication_step(conn, known_places: dict, base_url: str = DEFAULT_REPLI
             }
 
     print(f"  [OK] Processed sequence {target_seq}: {len(events)} worship change events.")
-    return len(events)
+    return remote_seq - target_seq
+
+
+def run_replicator(connect: Callable[[], Any], interval: int, once: bool = False) -> None:
+    """
+    Processes sequences forever, or with `once` until caught up. Sleeps `interval` only
+    when caught up. Errors back off and retry (with `once` they propagate).
+
+    A lost database connection is reopened here rather than by exiting: the supervisor
+    (run.py) cannot restart this process while a daily pipeline run is in progress.
+    """
+    import psycopg
+
+    conn = None
+    known: dict[tuple[str, int], dict[str, Any]] | None = None  # None until loaded over `conn`
+    dataset_version = None
+    last_version_check = 0.0
+    consecutive_errors = 0
+    try:
+        while True:
+            try:
+                if conn is None:
+                    conn = connect()
+                    print("Loading known places cache into memory...")
+                    dataset_version = latest_dataset_version(conn)
+                    known = load_known_places(conn)
+                    last_version_check = time.monotonic()
+                    print(f"Known places loaded: {len(known)} entries (~{len(known)*300//1024} KB).")
+
+                behind = run_replication_step(conn, known)
+                if time.monotonic() - last_version_check >= KNOWN_RELOAD_CHECK_SECONDS:
+                    last_version_check = time.monotonic()
+                    current_version = latest_dataset_version(conn)
+                    if current_version != dataset_version:
+                        # A daily swap replaced `places`
+                        known = load_known_places(conn)
+                        dataset_version = current_version
+                        print(f"[RELOAD] Dataset {current_version}: known places reloaded ({len(known)} entries).")
+                consecutive_errors = 0
+                if once and behind == 0:
+                    return
+                delay = CATCH_UP_DELAY_SECONDS if behind else interval
+            except Exception as e:
+                if once:
+                    raise
+                consecutive_errors += 1
+                delay = min(300, interval * (2 ** min(consecutive_errors, 5)))
+                print(f"[ERROR] Live replication error: {e}. Backing off {delay}s.")
+                if conn is not None and (known is None or conn.closed or isinstance(e, psycopg.OperationalError)):
+                    conn.close()
+                    conn = known = None  # reconnect and reload on the next attempt
+            time.sleep(delay)
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 def main():
@@ -493,55 +583,22 @@ def main():
 
     import argparse
     parser = argparse.ArgumentParser(description="Manara Live Minutely Replicator")
-    parser.add_argument("--once", action="store_true", help="Process available sequences once and exit")
+    parser.add_argument("--once", action="store_true", help="Process all available sequences and exit")
     parser.add_argument("--interval", type=int, default=60, help="Poll interval in seconds (default 60)")
     args = parser.parse_args()
 
-    try:
-        import psycopg
-        from psycopg.rows import dict_row
-        conn = psycopg.connect(DATABASE_URL, row_factory=dict_row, autocommit=True)
-    except Exception as e:
-        sys.exit(f"Could not connect to database: {e}")
+    import psycopg
+    from psycopg.rows import dict_row
 
-    try:
-        print("Loading known places cache into memory...")
-        known = load_known_places(conn)
-        print(f"Known places loaded: {len(known)} entries (~{len(known)*300//1024} KB).")
-        dataset_version = latest_dataset_version(conn)
-        last_version_check = time.monotonic()
+    def connect():
+        return psycopg.connect(DATABASE_URL, row_factory=dict_row, autocommit=True, connect_timeout=15)
 
-        if args.once:
-            run_replication_step(conn, known)
-            return
-
+    if not args.once:
         print(f"Starting live replication daemon (polling every {args.interval}s)...")
-        consecutive_errors = 0
-        while True:
-            try:
-                processed = run_replication_step(conn, known)
-                if time.monotonic() - last_version_check >= KNOWN_RELOAD_CHECK_SECONDS:
-                    last_version_check = time.monotonic()
-                    current_version = latest_dataset_version(conn)
-                    if current_version != dataset_version:
-                        # A daily swap replaced `places`: refresh the cache in place.
-                        fresh = load_known_places(conn)
-                        known.clear()
-                        known.update(fresh)
-                        dataset_version = current_version
-                        print(f"[RELOAD] Dataset {current_version}: known places reloaded ({len(known)} entries).")
-                consecutive_errors = 0
-                time.sleep(args.interval if processed == 0 else 5)
-            except KeyboardInterrupt:
-                print("\nShutting down live replicator.")
-                break
-            except Exception as e:
-                consecutive_errors += 1
-                backoff = min(300, args.interval * (2 ** min(consecutive_errors, 5)))
-                print(f"[ERROR] Live replication error: {e}. Backing off {backoff}s.")
-                time.sleep(backoff)
-    finally:
-        conn.close()
+    try:
+        run_replicator(connect, args.interval, once=args.once)
+    except KeyboardInterrupt:
+        print("\nShutting down live replicator.")
 
 
 def import_json(val: Any) -> str:
