@@ -322,7 +322,7 @@ addStaticTranslations({
   "مساحة متابعة التغييرات والتحديثات": "Changes & Updates Workspace",
   "وضع التركيز والتعديل السريع": "Focus & Quick Edit Mode",
   "ابحث بالاسم أو المسار...": "Search by name, layer, or filename...",
-  "ابحث عن مسجد، أو منطقة، أو أمر...": "Search mosques, regions or commands...",
+  "ابحث عن مسجد أو منطقة أو أمر، أو الصق رابط OSM...": "Search mosques, regions or commands, or paste an OSM link...",
   "ابحث في الوسوم، المفاتيح، أو القواعد... (اضغط / للتركيز)": "Search tags, keys, or rules... (press / to focus)",
   "مثال: جامع الإيمان / مسجد النور": "e.g. Al-Iman Grand Mosque / Al-Noor Mosque",
   "مثال: ينقص وسم رسم حدود مبنى المسجد في الزاوية الشمالية...": "e.g. Missing mosque building outline at the north corner...",

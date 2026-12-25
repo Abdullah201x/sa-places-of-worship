@@ -3,7 +3,8 @@
 import { escapeHtml } from './escape.js';
 import { ArabicText } from './arabic.js';
 import { currentLang } from './i18n.js';
-import { searchPlaces } from './place_search.js';
+import { distanceKm, searchPlaces } from './place_search.js';
+import { osmTypeOf } from './fix_target.js';
 
 export const REGIONS = [
   { code: 'SA-01', name_ar: 'منطقة الرياض', name_en: 'Riyadh Region', center: [24.7136, 46.6753], zoom: 11 },
@@ -33,6 +34,7 @@ export const QA_RULES = [
   { id: 'size_too_large', name_ar: 'مبنى كبير جداً عن المعتاد', name_en: 'Building footprint too large', badge: 'QA' },
   { id: 'stale_data', name_ar: 'بيانات قديمة (إصدار 1 منذ 5+ سنوات)', name_en: 'Stale data (version 1)', badge: 'QA' },
   { id: 'outdated_tags', name_ar: 'وسوم قديمة أو غير قياسية', name_en: 'Outdated or non-standard tags', badge: 'QA' },
+  { id: 'missing_name', name_ar: 'اسم المسجد مفقود أو عام', name_en: 'Missing or generic mosque name', badge: 'QA' },
 ];
 
 export const ACTIONS = [
@@ -73,7 +75,7 @@ export function filterPaletteItems(query, lang = 'ar') {
   const matches = (textAr, textEn) => {
     const nAr = ArabicText.normalize(textAr || '').toLowerCase();
     const lEn = (textEn || '').toLowerCase();
-    return nAr.includes(normQ) || lEn.includes(rawQ);
+    return (normQ && nAr.includes(normQ)) || lEn.includes(rawQ);
   };
 
   const results = [];
@@ -116,19 +118,34 @@ export function filterPaletteItems(query, lang = 'ar') {
     }
   }
 
+  const exact = results.findIndex(item => item.id.toLowerCase() === rawQ);
+  if (exact > 0) results.unshift(...results.splice(exact, 1));
   return results.slice(0, 12);
 }
 
 // Mosques found by name, as palette rows. The distance tells apart the many
 // mosques that share a name.
 export function placePaletteItems(places, query, center) {
-  return searchPlaces(places, query, center).map(({ place, km }) => {
+  // A mapper can paste an OSM link even when the place has no name.
+  const ref = /^(?:https?:\/\/(?:www\.)?openstreetmap\.org\/)?(node|way|relation)\/([1-9]\d*)\/?(?:[?#].*)?$/i.exec(query.trim());
+  let matches;
+  if (ref) {
+    const type = ref[1].toLowerCase();
+    const place = places.find(({ properties: p }) => String(p.osm_id) === ref[2] && osmTypeOf(p) === type);
+    if (!place) return [];
+    const [lon, lat] = place.geometry.coordinates;
+    matches = [{ place, km: distanceKm(center, [lat, lon]) }];
+  } else {
+    matches = searchPlaces(places, query, center);
+  }
+  return matches.map(({ place, km }) => {
     const { name, name_en, addr_city, region_code } = place.properties;
     const region = REGIONS.find(r => r.code === region_code);
     const dist = km < 10 ? km.toFixed(1) : String(Math.round(km));
     // Each part is isolated, so Arabic and English names do not reorder the line.
     const sub = (...parts) => parts.filter(Boolean).map(p => `\u2068${p}\u2069`).join(' · ');
-    const ar = name || name_en, en = name_en || name;
+    const ar = name || name_en || `${osmTypeOf(place.properties)}/${place.properties.osm_id}`;
+    const en = name_en || name || ar;
     return {
       type: 'place',
       place,

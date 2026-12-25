@@ -1,5 +1,22 @@
 import { describe, it, expect } from 'vitest';
-import { filterPaletteItems, REGIONS, QA_RULES, ACTIONS } from '../src/palette.js';
+import { filterPaletteItems, placePaletteItems, REGIONS, QA_RULES, ACTIONS } from '../src/palette.js';
+
+it('prioritizes the exact missing-name rule and ignores tatweel alone', () => {
+  expect(filterPaletteItems('missing_name')[0].id).toBe('missing_name');
+  expect(filterPaletteItems('ـ')).toEqual([]);
+});
+
+it('opens the right unnamed object by OSM link even when IDs overlap', () => {
+  const places = ['node', 'way'].map(osm_type => ({
+    properties: { osm_type, osm_id: 42 }, geometry: { coordinates: [46, 24] },
+  }));
+  for (const query of ['way/42', ' https://www.openstreetmap.org/way/42#map=18/24/46 ']) {
+    const rows = placePaletteItems(places, query, [24, 46]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ place: places[1], name_ar: 'way/42', name_en: 'way/42' });
+  }
+  expect(placePaletteItems(places, 'relation/42', [24, 46])).toEqual([]);
+});
 
 describe('Command Palette Item Filtering', () => {
   it('returns default actions, rules, and regions on empty query', () => {
