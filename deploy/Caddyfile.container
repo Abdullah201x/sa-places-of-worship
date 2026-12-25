@@ -63,6 +63,9 @@
 		reverse_proxy {$MANARA_API_URL:http://manara-api:8010} {
 			header_up Host {host}
 			header_up X-Real-IP {client_ip}
+			# The API container is replaced on deploy, which takes a few seconds.
+			# Hold requests that cannot connect instead of failing them.
+			lb_try_duration 10s
 		}
 	}
 
