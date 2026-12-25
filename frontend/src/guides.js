@@ -1,7 +1,6 @@
 // Documentation Guides Page (/guides)
 import './styles/fonts.css';
 import './styles/page.css';
-import './styles/guides.css';
 import { currentLang, setLanguage, addTranslations } from './i18n.js';
 import { initAnalytics } from './analytics.js';
 

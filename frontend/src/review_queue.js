@@ -1,14 +1,10 @@
 // Queue policy lives here, independently of the map, storage and network.
-// The tiers are review priorities, never probabilities that an edit is correct.
+// The scores are review priorities, never probabilities that an edit is correct.
 const severity = {
   duplicate_poi: 89, missing_amenity: 86, ml_geometry_anomaly: 84,
   size_too_small: 80, size_too_large: 80, qibla_deviation: 77,
   building_yes: 43, mapped_as_node: 39, missing_name: 62, outdated_tags: 55, stale_data: 36, missing_name_en: 32, missing_denom: 25,
 };
-
-export function tier(score) {
-  return score >= 95 ? 'critical' : score >= 75 ? 'high' : score >= 50 ? 'medium' : 'low';
-}
 
 function point(coords) {
   if (!Array.isArray(coords)) return null;
@@ -111,18 +107,4 @@ export function rankTasks({
     tasks.set(id, { id, kind: 'gap', ref, score: 58 + Math.min(g.urgency_score, 100) / 5, gap: g, ...coords });
   }
   return [...tasks.values()].sort((a, b) => b.score - a.score || a.id.localeCompare(b.id, 'en'));
-}
-
-export function selectTasks(tasks, { kind, priority, skipped, query, area }) {
-  const term = query.trim().toLowerCase();
-  return tasks.filter(task => {
-    if (skipped.has(task.id)) return false;
-    if (area && !area.contains([task.lat, task.lon])) return false;
-    if (kind !== 'all' && kind !== task.kind) return false;
-    if (priority !== 'all' && tier(task.score) !== priority) return false;
-    if (!term) return true;
-    const p = task.props || {};
-    return [task.ref, p.name, p.name_en, p.name_ar, p.region_code, p.region_name, task.match?.ref, task.match?.props.name_ar, task.match?.props.name_en,
-      ...task.issues?.map(i => i.id) || []].some(value => String(value ?? '').toLowerCase().includes(term));
-  });
 }

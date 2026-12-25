@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rankTasks, selectTasks, tier } from '../src/review_queue.js';
+import { rankTasks } from '../src/review_queue.js';
 
 const point = (properties, lon = 46.6779, lat = 24.7121) => ({ properties, geometry: { coordinates: [lon, lat] } });
 const gap = { gx: 11669, gy: 6178, lat: 24.714, lon: 46.678, urgency_score: 81 };
@@ -17,7 +17,7 @@ describe('priority queue', () => {
       point({ ...qa, osm_type: 'node', issues: [{ id: 'missing_name_en' }] })] });
     expect(tasks.map(x => x.id)).toEqual(['way/1@4', 'node/1@4']);
     expect(tasks[0].issues.map(i => i.id)).toEqual(['duplicate_poi', 'missing_name_en']);
-    expect(tasks.map(x => tier(x.score))).toEqual(['high', 'low']);
+    expect(tasks.map(x => x.score)).toEqual([90, 32]);
   });
 
   it('links adjacent buckets by metres, not just grid membership, and avoids double prompts', () => {
@@ -26,7 +26,7 @@ describe('priority queue', () => {
     expect(result.map(x => x.id)).toEqual(['ai/sat1', 'way/1@4', 'wiki/Q2']);
     expect(result[0].match.ref).toBe('Q1');
     expect(result[0].gap).toBe(gap);
-    expect(tier(result[0].score)).toBe('critical');
+    expect(result[0].score).toBeGreaterThan(95);
   });
 
   it('ignores reviewed AI, mapped QIDs, low urgency gaps and invalid coordinates', () => {
@@ -37,14 +37,11 @@ describe('priority queue', () => {
     expect(result.map(x => x.kind)).toEqual(['gap']);
   });
 
-  it('prioritizes pending deletions and flagged changes, and matches Arabic or IDs', () => {
+  it('prioritizes pending deletions and flagged changes', () => {
     const change = { id: 44, kind: 'deleted', coordinates: [46, 24], osm_type: 'way', osm_id: 79 };
     const result = build({ places: [point(qa)], changes: [change, { ...change, id: 45, triage_status: 'reviewed' },
       { ...change, id: 48, kind: 'modified', flags: ['issue-fixed'] },
       { ...change, id: 46, kind: 'modified' }, { ...change, id: 47, kind: 'modified', flags: ['name-lost'] }] });
     expect(result.map(x => x.id)).toEqual(['change/44', 'way/1@4', 'change/47']);
-    const filters = { priority: 'high', kind: 'all', query: 'النور', skipped: new Set(['change/47']) };
-    expect(selectTasks(result, filters).map(x => x.id)).toEqual(['way/1@4']);
-    expect(selectTasks(result, { ...filters, query: 'WAY/79', kind: 'change' }).map(x => x.id)).toEqual(['change/44']);
   });
 });

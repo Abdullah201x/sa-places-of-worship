@@ -2,6 +2,7 @@
 // Toggleable with 'L' or the 'QA' topbar tab.
 import { escapeHtml } from './escape.js';
 import { onLanguageChange, currentLang, fmtNum } from './i18n.js';
+import { QA_RULES, REGIONS } from './palette.js';
 import { shortcutKey } from './keys.js';
 
 export const SEVERITY_ORDER = { high: 3, medium: 2, low: 1 };
@@ -25,7 +26,7 @@ export function formatStatusBadge(status, lang = 'ar') {
     return { glyph: '✓', label: isAr ? 'تم الإصلاح' : 'Fixed', className: 'status-fixed' };
   }
   if (s === 'skipped') {
-    return { glyph: '⏭', label: isAr ? 'تم التخطي' : 'Skipped', className: 'status-skipped' };
+    return { glyph: '»', label: isAr ? 'تم التخطي' : 'Skipped', className: 'status-skipped' };
   }
   return { glyph: '○', label: isAr ? 'مفتوحة' : 'Open', className: 'status-open' };
 }
@@ -270,7 +271,7 @@ function renderQATable() {
     emptyTr.className = 'qa-empty-row';
     emptyTr.innerHTML = `
       <td colspan="7" class="qa-empty-cell">
-        ${currentLang === 'ar' ? '🎉 لا توجد مشاكل مطابقة للتصفية المحددة' : '🎉 No issues match current filters'}
+        ${currentLang === 'ar' ? 'لا توجد مشاكل مطابقة للتصفية المحددة' : 'No issues match current filters'}
       </td>
     `;
     tbody.appendChild(emptyTr);
@@ -284,6 +285,12 @@ function buildStatusCell(issue) {
   const stat = formatStatusBadge(issue.review_status, currentLang);
   return `<span class="badge ${stat.className}">${stat.glyph} ${stat.label}</span>`;
 }
+
+// A row names the rule and the region; the codes stay in the tooltip.
+const nameIn = (list, key, code) => {
+  const item = list.find(x => x[key] === code);
+  return item ? (currentLang === 'ar' ? item.name_ar : item.name_en) : code;
+};
 
 // The full issue list can be tens of thousands of rows, so only a window of
 // it is in the DOM; "show more" (or moving the selection past the end) grows it.
@@ -319,8 +326,8 @@ function appendQARows(count) {
       <td class="qa-cell-sev"><span class="badge ${sev.className}">${sev.glyph} ${sev.label}</span></td>
       <td class="qa-cell-name" dir="auto"><strong>${escapeHtml(pName)}</strong></td>
       <td class="qa-cell-obj"><code>${objRef}</code></td>
-      <td class="qa-cell-rule"><span class="qa-rule-tag">${issue.rule_id}</span></td>
-      <td class="qa-cell-region">${issue.region_code || '–'}</td>
+      <td class="qa-cell-rule"><span class="qa-rule-tag" title="${issue.rule_id}">${nameIn(QA_RULES, 'id', issue.rule_id)}</span></td>
+      <td class="qa-cell-region" title="${issue.region_code || ''}">${issue.region_code ? nameIn(REGIONS, 'code', issue.region_code) : '–'}</td>
       <td class="qa-cell-dist">${distText}</td>
       <td class="qa-cell-status">${buildStatusCell(issue)}</td>
     `;

@@ -1,0 +1,76 @@
+/* Dialogs: sign in, add a mosque, notes, edits, the batch, settings, field survey. */
+.auth-overlay { position: fixed; inset: 0; z-index: 2500; display: grid; padding: 16px; background: rgb(23 32 42 / .55); overflow-y: auto; overscroll-behavior: contain; }
+.auth-overlay.hidden { display: none; }
+.auth-card { position: relative; width: min(520px, 100%); margin: auto; padding: 24px 26px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; }
+.auth-close-btn { position: absolute; inset-block-start: 14px; inset-inline-end: 14px; width: 40px; padding: 0; border-color: var(--steel); font-size: 22px; }
+.auth-header { margin-bottom: 18px; }
+.auth-card:has(> .auth-close-btn) .auth-header { padding-inline-end: 48px; }
+.auth-header h2 { font-size: 21px; }
+.auth-header p { margin-top: 4px; color: var(--muted); }
+.auth-body { display: grid; gap: 14px; }
+.auth-body > * { min-width: 0; }
+.auth-features { display: grid; gap: 10px; }
+.auth-feature-item { padding-top: 10px; border-top: 1px solid var(--line); }
+.auth-feature-text { display: grid; font-size: 14px; }
+.auth-feature-text strong { font-size: 15px; }
+.auth-submit-btn { width: 100%; min-height: 48px; font-size: 16px; }
+.auth-skip-btn, .carto-clear-btn { width: 100%; border-color: var(--steel); }
+:is(.auth-submit-btn, .auth-skip-btn) svg { display: none; }
+.auth-divider { color: var(--muted); font-size: 14px; text-align: center; }
+.auth-footer { margin-top: 16px; color: var(--muted); font-size: 13px; }
+.auth-card details { border-top: 1px solid var(--line); padding-top: 10px; }
+.auth-card summary { font-weight: 500; font-size: 14px; cursor: pointer; }
+.auth-card details[open] > :not(summary) { margin-top: 12px; }
+
+.client-id-config { display: grid; gap: 5px; }
+.client-id-config.hidden { display: none; }
+.client-id-config label, .box-label, .edit-changes-label { font-weight: 500; font-size: 14px; }
+.client-id-config .chips-container { margin-top: 4px; }
+.preset-fields { display: grid; gap: 14px; }
+.preset-check { display: flex; align-items: center; gap: 10px; }
+.row-between, .setting-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; }
+.setting-row { flex-wrap: nowrap; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.setting-name { display: block; font-weight: 500; }
+.coords-box, #osm-redirect-uri-display { padding: 10px 14px; border-radius: 6px; background: var(--ground); }
+.coords-value, #osm-redirect-uri-display { font: 14px/1.6 var(--font-mono); direction: ltr; text-align: start; overflow-wrap: anywhere; }
+.coords-hint { font-size: 13px; }
+.danger-zone { display: grid; gap: 9px; padding-top: 4px; }
+.danger-zone-title { font-weight: 500; }
+.carto-status-box { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 6px; background: var(--ground); font-size: 14px; }
+.status-dot { flex: none; width: 11px; height: 11px; border: 2px solid var(--steel); border-radius: 50%; }
+.status-dot.green { border-color: var(--manara); background: var(--manara); }
+
+.shortcuts-table { width: 100%; border-collapse: collapse; }
+.shortcuts-table td { padding: 7px 0; border-bottom: 1px solid var(--line); }
+.shortcuts-table td:first-child { width: 110px; white-space: nowrap; }
+.shortcuts-note { color: var(--muted); font-size: 14px; }
+
+.edit-diff { margin: 0; padding: 12px 14px; border-radius: 6px; background: var(--ground); font: 14px/1.7 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.batch-list { display: grid; padding: 0; list-style: none; }
+.batch-list li { display: grid; gap: 4px; padding-block: 10px; border-top: 1px solid var(--line); font-size: 14px; overflow-wrap: anywhere; }
+.batch-list .review-actions { margin: 0; }
+.changeset-size-guide { padding: 12px 14px; border-radius: 6px; background: var(--ground); font-size: 14px; }
+.meter-track, .batch-progress { position: relative; height: 20px; margin-block: 9px 4px; border-radius: 3px; background: linear-gradient(90deg, #fff 14px, transparent 0) 0 50% / 26px 2px repeat-x var(--road); overflow: hidden; }
+.meter-fill, .batch-progress-bar { height: 100%; background: var(--manara); }
+.meter-fill.warn { background: var(--orange); }
+.meter-fill.alert { background: var(--stop); }
+.batch-progress { overflow: visible; margin-bottom: 26px; }
+.batch-progress span { position: absolute; inset-block-start: 100%; font-size: 13px; }
+.size-guide-alert { margin-top: 8px; font-weight: 500; }
+
+/* Field survey, used while standing at the place. */
+.field-surveyor-header { margin-bottom: 14px; padding-inline-end: 48px; }
+.field-place-card { padding-block: 14px; border-top: 2px solid var(--ink); }
+.field-place-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.field-place-head h3 { font-size: 18px; }
+.field-question-row { margin-top: 14px; }
+.field-question-row p, .field-surveyor-header p { color: var(--muted); font-size: 14px; }
+.field-options { display: flex; gap: 8px; margin-top: 7px; }
+.field-opt-btn { flex: 1; min-height: 48px; border-color: var(--steel); }
+.field-empty { padding: 26px 30px 10px; }
+
+@media (max-width: 520px) {
+  .auth-overlay { padding: 8px; }
+  .auth-card { padding: 20px 16px; }
+  .auth-input { font-size: 16px; }
+}

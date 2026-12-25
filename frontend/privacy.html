@@ -15,20 +15,23 @@
     <button type="button" id="btn-toggle-lang" lang="en">English</button>
   </header>
 
-  <main class="privacy-container">
+  <main>
+    <div class="reading">
+    <div class="page-head">
+      <h1 class="sign"><span class="sign-names"><span lang="ar">الخصوصية</span><span lang="en">Privacy</span></span></h1>
+    </div>
     <article data-lang="ar">
-      <div class="reading-hero"><h1>الخصوصية</h1></div>
       <p>باختصار: لا نستخدم ملفات تعريف الارتباط (الكوكيز) للتتبع، ولا نعرض إعلانات، ولا نبيع أي بيانات أو نشاركها.</p>
 
       <h2>إحصاءات الزيارات</h2>
       <p>نستخدم <a href="https://umami.is">Umami</a>، وهي أداة إحصاءات مفتوحة المصدر نشغّلها على خادمنا الخاص. تسجّل إحصاءات مجمّعة فقط: الصفحة التي زرتها، والموقع الذي أتيت منه، ونوع المتصفح ونظام التشغيل والجهاز، والدولة. يُستخدم عنوان IP لتحديد الدولة ولا يُحفظ. كما نسجّل بعض الأحداث العامة مثل تبديل وضع الخارطة أو نوع التصدير أو قرارات المراجعة أو عدد الإصلاحات المرفوعة، إضافة إلى سرعة تحميل الصفحة وأخطاء المتصفح التقنية، دون اسم المستخدم أو أي نص تكتبه أو موضعك على الخارطة. إذا فعّلت خيار «عدم التتبع» (Do Not Track) في متصفحك فلن يُسجَّل شيء.</p>
 
       <h2>ما يُحفظ في متصفحك</h2>
-      <p>يحفظ الموقع في التخزين المحلي لمتصفحك (localStorage) إعداداتك فقط: اللغة، وحالة القائمة الجانبية، وعلامات المراجعة، وقائمة التعديلات المؤجلة، وسجل تعديلاتك، ومفتاح CARTO إن أدخلته، ورمز تسجيل الدخول إلى OpenStreetMap واسم حسابك فيه. تبقى هذه البيانات على جهازك، ويمكنك حذفها بتسجيل الخروج أو بمسح بيانات الموقع من المتصفح.</p>
+      <p>يحفظ الموقع في التخزين المحلي لمتصفحك (localStorage) إعداداتك فقط: اللغة، وحالة القائمة الجانبية، وعلامات المراجعة وإجاباتك فيها، وقائمة التعديلات المؤجلة، وسجل تعديلاتك، ومفتاح CARTO إن أدخلته، ورمز تسجيل الدخول إلى OpenStreetMap واسم حسابك فيه. تبقى هذه البيانات على جهازك، ويمكنك حذفها بتسجيل الخروج أو بمسح بيانات الموقع من المتصفح.</p>
 
       <h2>ملف الجلسة والحسابات المسجلة</h2>
-      <p>عند تسجيل الدخول بحساب OpenStreetMap، يُنشأ ملف تعريف ارتباط آمن للجلسة (<code>__Host-manara_session</code>) محمي وخاص بالنطاق (HttpOnly ومشفّر عبر HTTPS). يُستخدم هذا الملف فقط لربط جلسة التعديل ومزامنة علامات المراجعة، ولا يُستخدم للتتبع أو الإعلانات.</p>
-      <p>نحفظ للمستخدمين المسجلين فقط: معرّف OpenStreetMap واسم العرض ورابط الصورة وعدد مجموعات التعديل وعلامات المراجعة التي تضعها وتعديلاتك الموثقة. المشاركة في لوحة شرف المساهمين اختيارية تماماً (Opt-In)، ويمكنك إلغاؤها أو حذف حسابك وكافة علاماتك نهائياً في أي وقت.</p>
+      <p>عند تسجيل الدخول بحساب OpenStreetMap، يُنشأ ملف تعريف ارتباط آمن للجلسة (<code>__Host-manara_session</code>) محمي وخاص بالنطاق (HttpOnly ومشفّر عبر HTTPS). يُستخدم هذا الملف فقط لربط جلسة التعديل ومزامنة علامات المراجعة وإجاباتها، ولا يُستخدم للتتبع أو الإعلانات.</p>
+      <p>نحفظ للمستخدمين المسجلين فقط: معرّف OpenStreetMap واسم العرض ورابط الصورة وعدد مجموعات التعديل وعلامات المراجعة التي تضعها وإجاباتك فيها وتعديلاتك الموثقة. المشاركة في لوحة شرف المساهمين اختيارية تماماً (Opt-In)، ويمكنك إلغاؤها أو حذف حسابك وكافة علاماتك نهائياً في أي وقت.</p>
 
       <h2>OpenStreetMap</h2>
       <p>يتم تسجيل الدخول على موقع openstreetmap.org مباشرة، ولا نطّلع على كلمة مرورك. التعديلات والملاحظات التي ترسلها تُنشر علناً على OpenStreetMap باسمك (أو دون اسم في حالة الملاحظات المجهولة)، وفق <a href="https://osmfoundation.org/wiki/Privacy_Policy">سياسة الخصوصية لمؤسسة OpenStreetMap</a>.</p>
@@ -37,25 +40,24 @@
       <p>لتتبع التعديلات ومراجعتها ميدانياً، نسجّل أرقام مجموعات التعديل (Changeset IDs) للأماكن المعدلة فقط لتمكين الفحص المباشر عبر OSMCha وروابط OpenStreetMap الرسمية. لا نقوم بتسجيل أو تخزين أسماء المحررين أو معرفات حساباتهم من ملفات التغييرات التزاماً بأعلى معايير الخصوصية.</p>
 
       <h2>خدمات خارجية</h2>
-      <p>يتصل متصفحك بالخدمات التالية أثناء الاستخدام، فتطّلع على عنوان IP الخاص بك: مزودو صور الخرائط (Esri، وCARTO إن اخترته)، وواجهة OpenStreetMap عند تسجيل الدخول أو عرض تفاصيل مكان أو التعديل أو الملاحظات. أما روابط iD وJOSM وOverpass Turbo وويكي بيانات فلا تُفتح إلا عند النقر عليها. الخطوط ومكتبات الخارطة مستضافة على خادمنا.</p>
+      <p>يتصل متصفحك بالخدمات التالية أثناء الاستخدام، فتطّلع على عنوان IP الخاص بك: مزودو صور الخرائط (Esri، وCARTO إن اخترته)، وواجهة OpenStreetMap عند تسجيل الدخول أو عرض تفاصيل مكان أو المراجعة أو التعديل أو الملاحظات. أما روابط iD وJOSM وOverpass Turbo وويكي بيانات فلا تُفتح إلا عند النقر عليها. الخطوط ومكتبات الخارطة مستضافة على خادمنا.</p>
 
       <h2>التواصل</h2>
       <p>لأي استفسار، افتح بلاغاً على <a href="https://github.com/Abdullah201x/sa-places-of-worship/issues">GitHub</a>.</p>
     </article>
 
     <article data-lang="en" lang="en" dir="ltr">
-      <div class="reading-hero"><h1>Privacy</h1></div>
       <p>In short: no tracking cookies, no ads, and we never sell or share data.</p>
 
       <h2>Visit statistics</h2>
       <p>We use <a href="https://umami.is">Umami</a>, an open-source analytics tool that we run on our own server. It records aggregate statistics only: the page visited, the referring site, browser, operating system, device type and country. Your IP address is used to work out the country and is not stored. We also record a few general events, such as switching map mode, the type of an export, review decisions or the number of fixes uploaded, plus page speed and technical browser errors, never your user name, anything you type or where you look on the map. If your browser sends Do Not Track, nothing is recorded.</p>
 
       <h2>What is stored in your browser</h2>
-      <p>The site keeps only your own settings in your browser's local storage: language, sidebar state, review marks, the pending-edits queue, your edit history, a CARTO key if you entered one, and your OpenStreetMap login token and display name. This stays on your device; logging out or clearing the site's data in your browser removes it.</p>
+      <p>The site keeps only your own settings in your browser's local storage: language, sidebar state, your review marks and answers, the pending-edits queue, your edit history, a CARTO key if you entered one, and your OpenStreetMap login token and display name. This stays on your device; logging out or clearing the site's data in your browser removes it.</p>
 
       <h2>Session cookie and registered accounts</h2>
-      <p>When you log in with your OpenStreetMap account, an essential, host-only secure session cookie (<code>__Host-manara_session</code>) is created (HttpOnly and HTTPS-encrypted). It is used solely to maintain your editing session and synchronize review marks, never for tracking or advertising.</p>
-      <p>For logged-in mappers, we store only your OpenStreetMap user ID, display name, avatar URL, changeset count, review marks you create, and verified changesets. Participation in the community leaderboard is strictly opt-in, and you can opt out or permanently delete your account and all associated marks at any time.</p>
+      <p>When you log in with your OpenStreetMap account, an essential, host-only secure session cookie (<code>__Host-manara_session</code>) is created (HttpOnly and HTTPS-encrypted). It is used solely to maintain your editing session and synchronize your review marks and answers, never for tracking or advertising.</p>
+      <p>For logged-in mappers, we store only your OpenStreetMap user ID, display name, avatar URL, changeset count, your review marks and answers, and verified changesets. Participation in the community leaderboard is strictly opt-in, and you can opt out or permanently delete your account and all associated marks at any time.</p>
 
       <h2>OpenStreetMap</h2>
       <p>You log in on openstreetmap.org itself, so we never see your password. Edits and notes you submit are published openly on OpenStreetMap under your name (or without one for anonymous notes), under the <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap Foundation privacy policy</a>.</p>
@@ -64,11 +66,12 @@
       <p>To monitor edits and facilitate quality triage, we store only the changeset IDs of edits affecting places of worship in Saudi Arabia to allow direct OSMCha review and official OpenStreetMap links. Usernames and OSM user IDs from change streams are never recorded or stored on our servers.</p>
 
       <h2>Third-party services</h2>
-      <p>While you use the map your browser contacts these services, which therefore see your IP address: the basemap providers (Esri, and CARTO if you choose it), and the OpenStreetMap API when you log in, open a place's details, edit or add notes. Links to iD, JOSM, Overpass Turbo and Wikidata only open when you click them. Fonts and map libraries are served from our own server.</p>
+      <p>While you use the map your browser contacts these services, which therefore see your IP address: the basemap providers (Esri, and CARTO if you choose it), and the OpenStreetMap API when you log in, open a place's details, review, edit or add notes. Links to iD, JOSM, Overpass Turbo and Wikidata only open when you click them. Fonts and map libraries are served from our own server.</p>
 
       <h2>Contact</h2>
       <p>For any question, open an issue on <a href="https://github.com/Abdullah201x/sa-places-of-worship/issues">GitHub</a>.</p>
     </article>
+    </div>
     <nav class="page-next">
       <a href="/"><span data-lang="ar">استكشف الخريطة</span><span data-lang="en">Explore the map</span></a>
       <a href="/review"><span data-lang="ar">ابدأ المراجعة</span><span data-lang="en">Start reviewing</span> ↗</a>

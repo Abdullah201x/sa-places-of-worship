@@ -289,7 +289,7 @@ function renderChangesTable() {
     const emptyTr = document.createElement('tr');
     emptyTr.className = 'changes-empty-row';
     emptyTr.innerHTML = `
-      <td colspan="8" class="changes-empty-cell">
+      <td colspan="8" class="qa-empty-cell">
         ${currentLang === 'ar' ? 'لا توجد تغييرات مطابقة للتصفية الحالية' : 'No changes match current filters'}
       </td>
     `;
@@ -351,8 +351,8 @@ function renderChangesTable() {
     const remaining = changesFiltered.length - changesLimit;
     const isAr = currentLang === 'ar';
     moreTr.innerHTML = `
-      <td colspan="8" style="text-align: center; padding: 12px;">
-        <button type="button" id="changes-btn-load-more" class="carto-clear-btn" style="padding: 6px 16px; cursor: pointer;">
+      <td colspan="8" class="qa-more-cell">
+        <button type="button" id="changes-btn-load-more" class="carto-clear-btn">
           ${isAr ? `عرض المزيد (متبقي ${fmtNum(remaining)})` : `Load more (${fmtNum(remaining)} remaining)`}
         </button>
       </td>

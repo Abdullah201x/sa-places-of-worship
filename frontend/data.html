@@ -8,7 +8,6 @@
   <link rel="canonical" href="https://manara.saudiosm.org/data">
   <meta name="description" content="مركز تحميل البيانات الجغرافية المفتوحة لمساجد ومصليات المملكة العربية السعودية بصيغ GeoJSON و CSV مع بصمات التحقق SHA-256 واستعلامات Overpass Turbo.">
   <link rel="stylesheet" href="./src/styles/page.css">
-  <link rel="stylesheet" href="./src/styles/data.css">
 </head>
 <body data-title-key="dataTitle">
   <header class="page-header">
@@ -17,23 +16,23 @@
   </header>
 
   <main class="data-container">
-    <section class="data-hero">
-      <h1 data-lang="ar">مركز البيانات الجغرافية المفتوحة</h1>
-      <h1 data-lang="en">Open map data</h1>
-      <p data-lang="ar">
+    <div class="page-head">
+      <h1 class="sign"><span class="sign-names"><span lang="ar">مركز البيانات الجغرافية المفتوحة</span><span lang="en">Open map data</span></span></h1>
+      <div>
+        <p data-lang="ar">
         حمّل بيانات بيوت العبادة وفجوات التغطية واقتراحات ويكي بيانات في المملكة العربية السعودية بصيغ متعددة مع قيم التحقق SHA-256، أو استعلم عنها مباشرة عبر Overpass Turbo.
       </p>
-      <p data-lang="en">
+        <p data-lang="en">
         Download places of worship, coverage gaps, and Wikidata suggestions in Saudi Arabia across multiple formats with SHA-256 checksums, or query them directly with Overpass Turbo.
       </p>
-
-    </section>
+      </div>
+    </div>
     <section class="atlas-tools">
       <div class="data-license-banner">
         <span class="data-license-badge">ODbL 1.0</span>
         <span data-lang="ar">جميع البيانات منشورة بموجب ترخيص قواعد البيانات المفتوحة وتنسب لمساهمي OpenStreetMap.</span>
         <span data-lang="en">Published under the Open Database License, attributed to © OpenStreetMap contributors.</span>
-        <div style="margin-inline-start: auto; display: flex; gap: 16px; font-size: 0.85rem;">
+        <div class="data-versions">
           <span><span data-lang="ar">الإصدار:</span><span data-lang="en">Version:</span> <strong id="meta-dataset-version">–</strong></span>
           <span><span data-lang="ar">تاريخ OSM:</span><span data-lang="en">PBF Date:</span> <strong id="meta-pbf-date">–</strong></span>
         </div>
@@ -95,7 +94,7 @@
         </thead>
         <tbody id="data-table-body">
           <tr>
-            <td colspan="8" style="text-align: center; color: var(--color-text-muted); padding: 32px;">
+            <td colspan="8" class="table-note">
               جارٍ تحميل فهرس البيانات...
             </td>
           </tr>

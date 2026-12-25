@@ -1,7 +1,8 @@
 import os
+import re
 from typing import Literal
-from fastapi import APIRouter, Depends, Path, Request
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, Path, Request, Response
+from pydantic import BaseModel, Field, model_validator
 
 from app.auth import get_current_user, get_optional_user, require_admin, verify_csrf
 from app.database import get_db
@@ -22,6 +23,62 @@ def get_min_changesets() -> int:
 class ReviewMarkRequest(BaseModel):
     status: Literal["fixed", "skipped"]
     version: int = Field(..., ge=1, description="OSM element version being reviewed")
+
+
+# What each kind of question is about. Coverage gaps are named by their grid cell.
+ANSWER_REFS = {
+    "issue": re.compile(r"(node|way|relation)/[1-9]\d{0,18}@\d{1,9}/[a-z_]{1,40}", re.ASCII),
+    "gap": re.compile(r"-?\d{1,6},-?\d{1,6}", re.ASCII),
+    "wiki": re.compile(r"Q[1-9]\d{0,14}", re.ASCII),
+    "change": re.compile(r"[1-9]\d{0,18}", re.ASCII),
+}
+
+
+class ReviewAnswerRequest(BaseModel):
+    kind: Literal["issue", "gap", "wiki", "change"]
+    ref: str = Field(..., max_length=96)
+    # confirmed: the problem is real and still open; dismissed: nothing to fix.
+    answer: Literal["confirmed", "dismissed", "unsure", "fixed"]
+
+    @model_validator(mode="after")
+    def ref_matches_kind(self):
+        if not ANSWER_REFS[self.kind].fullmatch(self.ref):
+            raise ValueError(f"ref does not name a {self.kind}")
+        return self
+
+
+@router.get("/reviews/answers")
+def get_review_answers(
+    response: Response,
+    user: dict = Depends(get_current_user),
+    conn=Depends(get_db),
+):
+    """The caller's own answers from the review tab."""
+    response.headers["Cache-Control"] = "private, no-store"
+    with conn.cursor() as cur:
+        cur.execute("SELECT kind, ref, answer FROM review_answers WHERE osm_uid = %s;", (user["osm_uid"],))
+        return {"answers": {f"{r['kind']}/{r['ref']}": r["answer"] for r in cur.fetchall()}}
+
+
+@router.put("/reviews/answers")
+@limiter.limit("60/minute")
+def set_review_answer(
+    request: Request,
+    payload: ReviewAnswerRequest,
+    _csrf: None = Depends(verify_csrf),
+    user: dict = Depends(get_current_user),
+    conn=Depends(get_db),
+):
+    """Record (or change) the caller's answer to one question."""
+    with conn.transaction():
+        with conn.cursor() as cur:
+            cur.execute("""
+                INSERT INTO review_answers (kind, ref, osm_uid, answer)
+                VALUES (%s, %s, %s, %s)
+                ON CONFLICT (kind, ref, osm_uid)
+                DO UPDATE SET answer = EXCLUDED.answer, updated_at = NOW();
+            """, (payload.kind, payload.ref, user["osm_uid"], payload.answer))
+    return {"status": "ok", "answer": payload.answer}
 
 
 @router.get("/reviews")

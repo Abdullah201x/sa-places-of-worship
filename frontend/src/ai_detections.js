@@ -18,16 +18,16 @@ addTranslations({
   aiArea: ['المساحة التقديرية', 'Estimated area'],
   aiVotes: ['المراجعات', 'Reviews'],
   aiQuestion: ['هل المبنى المحدد مسجد؟ تحقق من صور الأقمار الصناعية.', 'Is the outlined building a mosque? Check the satellite imagery.'],
-  aiYes: ['✅ مسجد', '✅ Mosque'],
-  aiNo: ['❌ ليس مسجداً', '❌ Not a mosque'],
-  aiUnsure: ['❓ غير متأكد', '❓ Unsure'],
-  aiSatellite: ['🛰️ صور الأقمار الصناعية', '🛰️ Satellite view'],
+  aiYes: ['مسجد', 'Mosque'],
+  aiNo: ['ليس مسجداً', 'Not a mosque'],
+  aiUnsure: ['غير متأكد', 'Unsure'],
+  aiSatellite: ['صور الأقمار الصناعية', 'Satellite view'],
   aiNext: ['التالي', 'Next'],
   aiEditId: ['أضفه في iD ↗', 'Add in iD ↗'],
   aiSaved: ['تم حفظ مراجعتك', 'Review saved'],
   aiSaveFailed: ['تعذر حفظ المراجعة', 'Could not save the review'],
   aiSignIn: ['انتهت الجلسة. سجّل الدخول عبر OpenStreetMap مرة أخرى.', 'Session expired. Sign in with OpenStreetMap again.'],
-  aiAllDone: ['راجعت جميع المرشحين 🎉', 'You have reviewed every candidate 🎉'],
+  aiAllDone: ['راجعت جميع المرشحين', 'You have reviewed every candidate'],
   aiLoaded: ['تم تحميل {n} مرشحاً من الذكاء الاصطناعي', 'Loaded {n} AI candidates'],
   aiLoadFailed: ['تعذر تحميل مرشحي الذكاء الاصطناعي', 'Could not load the AI candidates'],
 });
@@ -193,7 +193,7 @@ function buildPopup(entry) {
 function renderPopup(root, entry) {
   const p = entry.props;
   const idUrl = `https://www.openstreetmap.org/edit?editor=id#map=19/${entry.lat.toFixed(6)}/${entry.lon.toFixed(6)}`;
-  const votes = `✅ ${fmtNum(p.n_positive || 0)} · ❌ ${fmtNum(p.n_negative || 0)} · ❓ ${fmtNum(p.n_unsure || 0)}`;
+  const votes = [['aiYes', p.n_positive], ['aiNo', p.n_negative], ['aiUnsure', p.n_unsure]].map(([key, n]) => `${t(key)} ${fmtNum(n || 0)}`).join(' · ');
 
   const verdictButtons = VERDICTS.map(([verdict, key]) => {
     const b = el('button', { type: 'button', class: `btn-sug-action btn-ai-verdict btn-ai-${verdict}`, text: t(key) });
@@ -212,7 +212,7 @@ function renderPopup(root, entry) {
 
   root.replaceChildren(
     el('div', { class: 'suggestion-popup-header' },
-      el('h3', { class: 'suggestion-title', text: `🛰️ ${t('aiTitle')}` }),
+      el('h3', { class: 'suggestion-title', text: `${t('aiTitle')}` }),
       el('div', { class: 'suggestion-subtitle', dir: 'ltr', text: p.id })),
     el('div', {}, el('span', { class: p.dual ? 'badge-sug-verified' : 'badge-sug-generic', text: p.dual ? t('aiDual') : t('aiSingle') })),
     el('div', { class: 'suggestion-meta-list' },

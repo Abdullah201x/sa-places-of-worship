@@ -13,13 +13,13 @@ import { openModal, closeModal, downloadFile } from './ui.js';
 import { FocusMode, CHANGESET_LIMITS, getChangesetSizeReminder } from './focus_mode.js';
 
 addTranslations({
-  quickFixesTitle: ['⚡ إصلاح سريع (OSM API)', '⚡ Quick fix (OSM API)'],
+  quickFixesTitle: ['إصلاح سريع (OSM API)', 'Quick fix (OSM API)'],
   quickFixesLogin: ['سجّل الدخول بحساب OSM لإصلاح هذه الوسوم مباشرة من هنا.', 'Log in with OSM to fix these tags right here.'],
   quickFixesRelogin: ['تسجيل دخولك الحالي لا يتضمن صلاحية التعديل (write_api). سجّل الخروج ثم الدخول مجدداً.', 'Your current login lacks edit permission (write_api). Log out and in again.'],
   fix_missing_amenity: ['إضافة amenity=place_of_worship', 'Add amenity=place_of_worship'],
   fix_building_yes: ['تعديل building=yes إلى building=mosque', 'Change building=yes to building=mosque'],
   fix_missing_name_en: ['إضافة الاسم بالإنجليزية (name:en)', 'Add the English name (name:en)'],
-  suggestNameEnBtn: ['✨ اقتراح الاسم الذكي (GASGI)', '✨ Smart Suggest (GASGI)'],
+  suggestNameEnBtn: ['اقتراح الاسم الذكي (GASGI)', 'Smart Suggest (GASGI)'],
   fix_missing_denom: ['تحديد المذهب (denomination)', 'Set the denomination'],
   fix_outdated_tags: ['تحديث الوسوم القديمة', 'Upgrade outdated tags'],
   fieldUnset: ['-- غير محدد --', '-- Not specified --'],
@@ -50,7 +50,7 @@ addTranslations({
   editAuthExpired: ['انتهت صلاحية تسجيل الدخول. سجّل الدخول مجدداً.', 'Your login has expired. Please log in again.'],
   batchAdded: ['أضيف إلى الدفعة ({n} تعديل).', 'Added to the batch ({n} edits).'],
   batchAlready: ['هذا التعديل موجود في الدفعة بالفعل.', 'This edit is already in the batch.'],
-  batchDock: ['🧺 الدفعة ({n})', '🧺 Batch ({n})'],
+  batchDock: ['الدفعة ({n})', 'Batch ({n})'],
   batchTitle: ['دفعة التعديلات', 'Edit batch'],
   batchIntro: ['تُرفع جميع التعديلات أدناه في مجموعة تغييرات واحدة. كل تعديل راجعته بنفسك.', 'All edits below are uploaded in a single changeset. Each one was reviewed by you.'],
   batchEmpty: ['الدفعة فارغة.', 'The batch is empty.'],
@@ -257,6 +257,7 @@ export function renderQuickFixes(props) {
 export function sourceSelect(selected) {
   const select = document.createElement('select');
   select.className = 'auth-input edit-source';
+  select.setAttribute('aria-label', t('editSource'));
   [['local knowledge', 'sourceLocal'], ['survey', 'sourceSurvey'], ['translating', 'sourceTranslating'], ['Esri World Imagery', 'sourceImagery']].forEach(([value, key]) => {
     const opt = document.createElement('option');
     opt.value = value;
@@ -274,6 +275,7 @@ export function commentField(value) {
   label.textContent = t('editComment');
   const area = document.createElement('textarea');
   area.className = 'auth-input edit-comment';
+  area.setAttribute('aria-label', t('editComment'));
   area.rows = 2;
   area.maxLength = 255;
   area.dir = 'ltr';
@@ -411,10 +413,12 @@ export function openOverlay(id, build) {
   const card = overlay.querySelector('.auth-card');
   card.innerHTML = '';
   build(card, () => closeModal(overlay));
+  overlay.setAttribute('aria-label', card.querySelector('h2')?.textContent || '');
   openModal(overlay);
   return overlay;
 }
 
+// onSaved(uploaded) runs once the edit is uploaded (true) or waits in the batch (false).
 export function openEditDialog(props, fixId, onSaved) {
   const fix = QUICK_FIXES[fixId];
   const target = fixTarget(props, fix);
@@ -449,10 +453,6 @@ export function openEditDialog(props, fixId, onSaved) {
           const suggestBtn = document.createElement('button');
           suggestBtn.type = 'button';
           suggestBtn.className = 'quick-fix-btn';
-          suggestBtn.style.marginTop = '6px';
-          suggestBtn.style.fontSize = '0.82rem';
-          suggestBtn.style.padding = '4px 8px';
-          suggestBtn.style.cursor = 'pointer';
           suggestBtn.textContent = `${t('suggestNameEnBtn')}: "${suggested}"`;
           suggestBtn.addEventListener('click', () => {
             input.value = suggested;
@@ -515,7 +515,7 @@ export function openEditDialog(props, fixId, onSaved) {
       const ok = await uploadSingle(item, comment.area.value, source.value);
       if (ok) {
         close();
-        onSaved?.();
+        onSaved?.(true);
         if (FocusMode.isActive()) {
           FocusMode.goToNearestSimilarIssue();
         }
@@ -534,6 +534,7 @@ export function openEditDialog(props, fixId, onSaved) {
       if (EditBatch.add(item)) {
         showToast(t('batchAdded', { n: fmtNum(EditBatch.items().length) }));
         close();
+        onSaved?.(false);
         if (FocusMode.isActive()) {
           FocusMode.goToNearestSimilarIssue();
         }
@@ -889,7 +890,6 @@ export function openBatchDialog() {
       guideBox.className = `changeset-size-guide ${items.length >= CHANGESET_LIMITS.MAX_RECOMMENDED ? 'alert' : items.length >= CHANGESET_LIMITS.WARN_THRESHOLD ? 'warn' : 'ok'}`;
       guideBox.innerHTML = `
         <div class="size-guide-header">
-          <span class="size-guide-icon">${items.length >= CHANGESET_LIMITS.MAX_RECOMMENDED ? '🛑' : items.length >= CHANGESET_LIMITS.WARN_THRESHOLD ? '⚠️' : '💡'}</span>
           <strong class="size-guide-title">${t('changesetGuideTitle')}</strong>
         </div>
         <p class="size-guide-body">${t('changesetGuideBody')}</p>
@@ -910,14 +910,13 @@ export function openBatchDialog() {
       const li = document.createElement('li');
       const text = document.createElement('span');
       const statusBadge = item.lastStatus === 'conflict'
-        ? ` <span class="batch-conflict-tag" style="color: var(--color-warning, #f59e0b); font-weight: 600;">[${t('batchConflictBadge')}]</span>`
+        ? ` <span class="batch-conflict-tag">[${t('batchConflictBadge')}]</span>`
         : '';
       // item.label is an OSM name tag: anyone can edit it, so it must be escaped.
       text.innerHTML = `${escapeHtml(item.label)} — ${escapeHtml(item.summary)} (${escapeHtml(item.type)}/${escapeHtml(item.id)})${statusBadge}`;
 
       const btnGroup = document.createElement('div');
-      btnGroup.style.display = 'flex';
-      btnGroup.style.gap = '6px';
+      btnGroup.className = 'review-actions';
 
       const retryBtn = document.createElement('button');
       retryBtn.type = 'button';
@@ -1037,8 +1036,7 @@ export function openBatchDialog() {
       });
 
       const undoRedoWrap = document.createElement('div');
-      undoRedoWrap.style.display = 'flex';
-      undoRedoWrap.style.gap = '8px';
+      undoRedoWrap.className = 'review-actions';
 
       const undoBtn = document.createElement('button');
       undoBtn.type = 'button';

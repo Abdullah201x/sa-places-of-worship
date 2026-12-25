@@ -11,8 +11,8 @@ const resources = [
   ['privacy', 'الخصوصية', 'Privacy'],
 ];
 const bilingual = (ar, en) => `<span data-lang="ar">${ar}</span><span data-lang="en">${en}</span>`;
-const brand = `<a href="/" class="topbar-brand"><img src="/icon.svg" alt="" width="34" height="34">
-  <span class="brand-title">${bilingual('منارة', 'Manara')}</span></a>`;
+const brand = `<a href="/" class="topbar-brand sign"><span class="sign-names"><span lang="ar">منارة</span><span lang="en">Manara</span></span></a>`;
+const community = `<a class="topbar-tab community-link" href="https://saudiosm.org">${bilingual('مجتمع أوبن ستريت ماب السعودية', 'OpenStreetMap Saudi Arabia')}</a>`;
 
 function navigation(page) {
   const item = ([key, ar, en]) => {
@@ -25,9 +25,9 @@ function navigation(page) {
   };
   const more = resources.some(([key]) => key === page) ? ' active' : '';
   return `<div class="topbar-start">${brand}
-    <nav class="topbar-tabs">${routes.map(item).join('')}</nav>
-    <button class="topbar-tab more-link${more}" popovertarget="resources-menu">${bilingual('المزيد', 'More')} ⌄</button>
-    <nav id="resources-menu" popover><div class="small-routes">${routes.slice(4).map(item).join('')}</div>${resources.map(item).join('')}</nav>
+    <nav class="topbar-tabs" aria-label="الأقسام الرئيسية">${routes.map(item).join('')}</nav>
+    <button class="topbar-tab more-link${more}" popovertarget="resources-menu">${bilingual('المزيد', 'More')}&nbsp;<svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></button>
+    <nav id="resources-menu" aria-label="المزيد" popover><div class="small-routes">${routes.slice(4).map(item).join('')}</div>${resources.map(item).join('')}${community}</nav>
   </div>`;
 }
 

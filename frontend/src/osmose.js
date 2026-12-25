@@ -68,7 +68,7 @@ export function renderOsmoseResults(containerEl, result, lat, lon) {
     const mapUrl = buildOsmoseMapUrl(lat, lon);
     containerEl.innerHTML = `
       <div class="osmose-card error">
-        <p style="margin-bottom: 6px; font-size: 12px; color: var(--color-warn);">
+        <p class="warn-text">
           ${isAr ? 'تعذّر الاتصال بخادم Osmose.' : 'Could not connect to Osmose server.'}
         </p>
         <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="osmose-link-btn">
@@ -83,9 +83,9 @@ export function renderOsmoseResults(containerEl, result, lat, lon) {
   if (issues.length === 0) {
     const mapUrl = buildOsmoseMapUrl(lat, lon);
     containerEl.innerHTML = `
-      <div class="osmose-card success" style="padding: 10px 12px; background: rgba(0, 255, 135, 0.08); border: 1px solid rgba(0, 255, 135, 0.25); border-radius: 8px; font-size: 12px; color: #a8ffcc; display: flex; align-items: center; justify-content: space-between;">
+      <div class="osmose-card success">
         <span>✓ ${isAr ? 'لا توجد تنبيهات Osmose ضمن نطاق 2 كم' : 'No Osmose QA alerts within 2 km'}</span>
-        <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" style="color: var(--color-primary); font-size: 11px; text-decoration: underline;">
+        <a href="${mapUrl}" target="_blank" rel="noopener noreferrer">
           ${isAr ? 'موقع Osmose ↗' : 'Osmose map ↗'}
         </a>
       </div>
@@ -97,11 +97,10 @@ export function renderOsmoseResults(containerEl, result, lat, lon) {
   const itemsHtml = issues.slice(0, 5).map(issue => {
     const title = issue.title ? (issue.title.auto || issue.title[isAr ? 'ar' : 'en'] || issue.title.en || Object.values(issue.title)[0] || 'Alert') : 'QA Alert';
     const issueUrl = `https://osmose.openstreetmap.fr/en/issue/${issue.id}`;
-    const badgeColor = issue.severity === 1 ? 'var(--color-danger, #ff453a)' : 'var(--color-warn, #ffb03a)';
     return `
-      <li style="margin-bottom: 6px; font-size: 11px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px;">
-        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: ${badgeColor};">⚠️ ${escapeHtml(title)}</span>
-        <a href="${issueUrl}" target="_blank" rel="noopener noreferrer" style="color: var(--color-primary); flex-shrink: 0; text-decoration: underline;">
+      <li>
+        <span class="${issue.severity === 1 ? 'problem-text' : ''}">${escapeHtml(title)}</span>
+        <a href="${issueUrl}" target="_blank" rel="noopener noreferrer">
           #${issue.id} ↗
         </a>
       </li>
@@ -109,14 +108,14 @@ export function renderOsmoseResults(containerEl, result, lat, lon) {
   }).join('');
 
   containerEl.innerHTML = `
-    <div class="osmose-card alerts" style="padding: 10px 12px; background: rgba(255, 176, 58, 0.08); border: 1px solid rgba(255, 176, 58, 0.3); border-radius: 8px;">
-      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 12px; font-weight: 600; color: #ffb03a;">
+    <div class="osmose-card alerts">
+      <div class="osmose-head">
         <span>${isAr ? `تنبيهات Osmose القريبة (${issues.length})` : `Nearby Osmose Alerts (${issues.length})`}</span>
-        <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" style="font-size: 11px; color: var(--color-primary); font-weight: normal; text-decoration: underline;">
+        <a href="${mapUrl}" target="_blank" rel="noopener noreferrer">
           ${isAr ? 'عرض الكل ↗' : 'View all ↗'}
         </a>
       </div>
-      <ul style="list-style: none; padding: 0; margin: 0;">
+      <ul>
         ${itemsHtml}
       </ul>
     </div>

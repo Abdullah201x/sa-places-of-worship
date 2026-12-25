@@ -7,9 +7,9 @@ import { map, allPlaces, filteredPlaces, currentMode, currentReligionFilter, cur
 
 addTranslations({
   reviewFixed: ['✓ تم الإصلاح', '✓ Fixed'],
-  reviewSkipped: ['⏭ تم التخطي', '⏭ Skipped'],
+  reviewSkipped: ['تم التخطي', 'Skipped'],
   reviewMarkFixed: ['✓ تم الإصلاح (F)', '✓ Mark fixed (F)'],
-  reviewMarkSkip: ['⏭ تخطي (S)', '⏭ Skip (S)'],
+  reviewMarkSkip: ['تخطي (S)', 'Skip (S)'],
   reviewUnmark: ['↺ إلغاء العلامة', '↺ Clear mark'],
   reviewMarkedFixedToast: ['تم وضع علامة "تم الإصلاح". ستختفي العلامة تلقائياً عند وصول بيانات أحدث من OSM.', 'Marked as fixed. The mark clears itself once newer OSM data arrives.'],
   reviewMarkedSkippedToast: ['تم تخطي هذا المكان.', 'Place skipped.'],
@@ -19,7 +19,7 @@ addTranslations({
   reviewLabelNearest: ['الأقرب للخريطة', 'Nearest first'],
   reviewEmpty: ['لا توجد أماكن للمراجعة', 'Nothing left to review'],
   reviewedToday: ['راجعت اليوم: {n}', 'Reviewed today: {n}'],
-  reviewDone: ['انتهت قائمة المراجعة الحالية 🎉', 'You reached the end of this review list 🎉'],
+  reviewDone: ['انتهت قائمة المراجعة الحالية', 'You reached the end of this review list'],
 });
 
 // ---------------------------------------------------------------------------
