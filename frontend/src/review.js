@@ -258,8 +258,9 @@ export function navigateReview(direction) {
   reviewIndex = next;
   const target = reviewQueue[reviewIndex];
   const [lon, lat] = target.geometry.coordinates;
-  map.flyTo([lat, lon], Math.max(map.getZoom(), 18), { duration: 0.8 });
+  // Opening the panel resizes the map on phones, so it comes before the flight.
   showDetails(target.properties, lat, lon);
+  map.flyTo([lat, lon], Math.max(map.getZoom(), 18), { duration: 0.8 });
   updateReviewNavUI();
 }
 

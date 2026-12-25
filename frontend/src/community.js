@@ -27,7 +27,7 @@ addTranslations({
   kpiPolygonShare: ['مرسوم كمضلع مبنى (Way)', 'Traced as Building Polygons'],
   kpiPolygonShareSub: ['{ways} مضلع مقابل {nodes} نقطة مفردة', '{ways} polygons vs {nodes} single points'],
   kpiTotalGaps: ['فجوات التغطية السكانية', 'Populated Coverage Gaps'],
-  kpiTotalGapsSub: ['خلايا طرق تبعد > 750م عن أي مسجد', 'Road-network grid cells > 750 m from a mosque'],
+  kpiTotalGapsSub: ['خلايا طرق تبعد > 750م عن أقرب مسجد مسجّل في الخارطة', 'Road-network grid cells > 750 m from any mapped mosque'],
   kpiTotalSuggestions: ['اقتراحات ويكي بيانات', 'Wikidata Suggestions'],
   kpiTotalSuggestionsSub: ['{named} مسماة · {unnamed} بدون اسم', '{named} named · {unnamed} unnamed'],
   kpiSuggestionsFallbackSub: ['مساجد موثقة في ويكي بيانات غير مرصودة في OSM', 'Mosques in Wikidata missing from OSM'],

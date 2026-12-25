@@ -27,6 +27,37 @@ test('a permalinked place is selected and shown in the details panel', async ({ 
   await expect(page.locator('#details-name-ar')).toHaveText('مسجد السلولي');
 });
 
+test('the top bar search finds a mosque by name and selects it, from any mode', async ({ page }) => {
+  await open(page, url('#map=12/24.7136/46.6753&mode=gap'));
+  await page.locator('#btn-command-palette').click();
+  await page.locator('#command-palette-input').fill('السلولي');
+  const first = page.locator('#command-palette-results .palette-item').first();
+  await expect(first).toContainText('السلولي');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#command-palette-dialog')).not.toBeVisible();
+  await expect(page.locator('#details-name-ar')).toContainText('السلولي');
+  await expect(page.locator('#mode-poi')).toHaveClass(/active/);
+  await expect.poll(() => zoomInUrl(page), { timeout: 15_000 }).toBeGreaterThanOrEqual(17);
+});
+
+test('on a phone, a searched mosque ends up on the map above the open panel', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, url('#map=8/21.4/39.8'));
+  await page.locator('#btn-command-palette').click();
+  await page.locator('#command-palette-input').fill('السلولي');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => zoomInUrl(page), { timeout: 15_000 }).toBeGreaterThanOrEqual(17);
+  await expect.poll(() => viewCount(page)).toBeGreaterThan(0);
+});
+
+test('on a phone, the next button brings the place into view', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, url('#map=12/24.7136/46.6753'));
+  await page.keyboard.press('n');
+  await expect.poll(() => zoomInUrl(page), { timeout: 15_000 }).toBeGreaterThanOrEqual(17);
+  await expect.poll(() => viewCount(page)).toBeGreaterThan(0);
+});
+
 test('clicking a place opens its popup and selects it', async ({ page }) => {
   await open(page, url('#map=16/24.72435/46.67189'));
   const c = await mapCentre(page);

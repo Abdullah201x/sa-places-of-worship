@@ -1090,8 +1090,8 @@ export function setupAppShell() {
   FocusMode.setup({
     getPlaces: () => allPlaces,
     onNavigateToPlace: (place, lat, lon) => {
-      if (map) map.flyTo([lat, lon], 18, { duration: 0.8 });
       showDetails(place.properties, lat, lon);
+      if (map) map.flyTo([lat, lon], 18, { duration: 0.8 });
     },
     onOpenEditDialog: (props, fixId) => {
       openEditDialog(props, fixId);
@@ -1112,6 +1112,20 @@ export function setupAppShell() {
   window.addEventListener('focus', () => updateFreshnessLabels());
 
   setupCommandPalette({
+    getPlaces: () => allPlaces,
+    getMapCenter: () => {
+      const c = map.getCenter();
+      return [c.lat, c.lng];
+    },
+    onSelectPlace: (place) => {
+      reviewDesk.close();
+      // Gap and improvement modes do not draw every mosque.
+      if (currentMode !== 'poi') document.getElementById('mode-poi')?.click();
+      const [lon, lat] = place.geometry.coordinates;
+      // Opening the panel resizes the map on phones, so it comes before the flight.
+      showDetails(place.properties, lat, lon);
+      map.flyTo([lat, lon], 18, { duration: 0.8 });
+    },
     onSelectRegion: (reg) => {
       reviewDesk.close();
       if (map) map.flyTo(reg.center, reg.zoom);

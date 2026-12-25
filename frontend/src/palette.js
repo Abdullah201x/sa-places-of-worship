@@ -3,6 +3,7 @@
 import { escapeHtml } from './escape.js';
 import { ArabicText } from './arabic.js';
 import { currentLang } from './i18n.js';
+import { searchPlaces } from './place_search.js';
 
 export const REGIONS = [
   { code: 'SA-01', name_ar: 'منطقة الرياض', name_en: 'Riyadh Region', center: [24.7136, 46.6753], zoom: 11 },
@@ -118,6 +119,27 @@ export function filterPaletteItems(query, lang = 'ar') {
   return results.slice(0, 12);
 }
 
+// Mosques found by name, as palette rows. The distance tells apart the many
+// mosques that share a name.
+export function placePaletteItems(places, query, center) {
+  return searchPlaces(places, query, center).map(({ place, km }) => {
+    const { name, name_en, addr_city, region_code } = place.properties;
+    const region = REGIONS.find(r => r.code === region_code);
+    const dist = km < 10 ? km.toFixed(1) : String(Math.round(km));
+    // Each part is isolated, so Arabic and English names do not reorder the line.
+    const sub = (...parts) => parts.filter(Boolean).map(p => `\u2068${p}\u2069`).join(' · ');
+    const ar = name || name_en, en = name_en || name;
+    return {
+      type: 'place',
+      place,
+      name_ar: ar,
+      name_en: en,
+      sub_ar: sub(en !== ar && en, addr_city || region?.name_ar, `${dist} كم من وسط الخارطة`),
+      sub_en: sub(en !== ar && ar, addr_city || region?.name_en, `${dist} km from map centre`),
+    };
+  });
+}
+
 let activeHandlers = {};
 let selectedIdx = 0;
 let currentResults = [];
@@ -153,16 +175,17 @@ export function setupCommandPalette(handlers = {}) {
 
       const isAr = currentLang === 'ar';
       const title = isAr ? item.name_ar : item.name_en;
-      const subtitle = isAr ? item.name_en : item.name_ar;
+      const subtitle = item.type === 'place' ? (isAr ? item.sub_ar : item.sub_en) : (isAr ? item.name_en : item.name_ar);
 
       let badgeText = '';
       if (item.type === 'region') badgeText = isAr ? 'منطقة' : 'Region';
       else if (item.type === 'rule') badgeText = 'QA';
+      else if (item.type === 'place') badgeText = isAr ? 'مكان' : 'Place';
       else badgeText = isAr ? 'أمر' : 'Action';
 
       row.innerHTML = `
         <div class="palette-item-text">
-          <span class="palette-item-title">${escapeHtml(title)}</span>
+          <span class="palette-item-title"><bdi>${escapeHtml(title)}</bdi></span>
           <span class="palette-item-sub">${escapeHtml(subtitle || '')}</span>
         </div>
         <span class="palette-item-badge">${badgeText}</span>
@@ -202,6 +225,8 @@ export function setupCommandPalette(handlers = {}) {
       activeHandlers.onSelectRegion(item);
     } else if (item.type === 'rule' && activeHandlers.onSelectRule) {
       activeHandlers.onSelectRule(item.id);
+    } else if (item.type === 'place' && activeHandlers.onSelectPlace) {
+      activeHandlers.onSelectPlace(item.place);
     } else if (item.type === 'action' && activeHandlers.onExecuteAction) {
       activeHandlers.onExecuteAction(item.id);
     }
@@ -209,7 +234,12 @@ export function setupCommandPalette(handlers = {}) {
 
   input.addEventListener('input', (e) => {
     selectedIdx = 0;
-    render(filterPaletteItems(e.target.value, currentLang));
+    const query = e.target.value;
+    const places = activeHandlers.getPlaces?.() || [];
+    render([
+      ...filterPaletteItems(query, currentLang),
+      ...(places.length ? placePaletteItems(places, query, activeHandlers.getMapCenter()) : []),
+    ]);
   });
 
   input.addEventListener('keydown', (e) => {
