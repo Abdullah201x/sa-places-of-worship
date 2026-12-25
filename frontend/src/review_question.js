@@ -59,10 +59,6 @@ const ISSUES = {
     ask: ['هل تعرف اسمه بالإنجليزية؟', 'Do you know its English name?'],
     answers: [wrong('نعم، أكتبه', 'Yes, I’ll write it', 'edit-other'), { ...UNSURE, text: ['لا أعرف', 'I don’t know'] }],
   },
-  missing_denom: {
-    ask: ['هل تعرف مذهب هذا المسجد؟', 'Do you know this mosque’s denomination?'],
-    answers: [wrong('نعم، أختاره', 'Yes, I’ll choose it', 'edit'), { ...UNSURE, text: ['لا أعرف', 'I don’t know'] }],
-  },
   building_yes: {
     ask: ['هل بُني هذا المبنى مسجداً؟', 'Was this building built as a mosque?'],
     hint: ['نوع المبنى المسجّل عام: building=yes.', 'Its building type is only the general building=yes.'],

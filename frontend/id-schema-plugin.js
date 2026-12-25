@@ -11,7 +11,7 @@ const VIRTUAL_ID = 'virtual:id-tagging-schema';
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
 
 export const PRESET_IDS = ['amenity/place_of_worship/muslim'];
-export const FIELD_IDS = ['name', 'denomination', 'wheelchair', 'capacity', 'opening_hours', 'wikidata', 'building_area_yes'];
+export const FIELD_IDS = ['name', 'wheelchair', 'capacity', 'opening_hours', 'wikidata', 'building_area_yes'];
 export const LANGS = ['ar', 'en'];
 
 // deprecated.json covers every feature type. Keep the rules that only look at

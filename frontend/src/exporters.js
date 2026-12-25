@@ -137,7 +137,6 @@ export const Exporters = {
     missing_amenity: 'nwr["building"="mosque"][!"amenity"]({{bbox}});',
     missing_name: 'nwr["amenity"="place_of_worship"][!"name"][!"name:ar"]({{bbox}});',
     missing_name_en: 'nwr["amenity"="place_of_worship"][~"^(name|name:ar)$"~"."][!"name:en"]({{bbox}});',
-    missing_denom: 'nwr["amenity"="place_of_worship"]["religion"="muslim"][!"denomination"]({{bbox}});',
     building_yes: 'nwr["building"="yes"]["amenity"="place_of_worship"]["religion"="muslim"]({{bbox}});',
     mapped_as_node: 'node["amenity"="place_of_worship"]({{bbox}});',
   },

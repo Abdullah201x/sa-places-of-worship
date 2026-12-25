@@ -160,9 +160,7 @@ def compute_qa_mask(p, area_m2, qibla_dev, anomaly_score, is_anomaly, generic_na
         name_en = (p.get("name_en_original") or p.get("name_en") or "").strip()
         if not name_en or name_en.lower() == name.lower() or name_en.lower() == "mosque":
             mask |= (1 << 2)
-    # bit 3: missing_denom
-    if p.get("religion") == "muslim" and p.get("denomination", "") in ("", "unknown"):
-        mask |= (1 << 3)
+    # bit 3: retired (was missing_denom); left unused so later bits keep their positions
     # bit 4: building_yes
     if p.get("building") == "yes" and p.get("amenity") == "place_of_worship":
         mask |= (1 << 4)

@@ -987,7 +987,6 @@ export function setupAppShell() {
           missing_amenity: 'high',
           missing_name: 'medium',
           missing_name_en: 'medium',
-          missing_denom: 'medium',
           size_too_small: 'low',
           size_too_large: 'low',
           stale_data: 'low',
@@ -3522,18 +3521,14 @@ export function removeMosqueMarker() {
 
 // name:ar and name:en stay in index.html for their prefix chips and
 // suggestion button; the mosque preset's other fields render from presets.js.
-export const STATIC_MOSQUE_FIELDS = ['name:ar', 'name:en'];
-
 export function renderAddMosqueFields(values = {}) {
   // The composer creates a point (<node>): offer only fields valid on points.
   const pointFields = new Set(presetFieldIds(MOSQUE_PRESET, 'point'));
-  [['add-mosque-fields', MOSQUE_PRESET.fields], ['add-mosque-more-fields', MOSQUE_PRESET.moreFields]].forEach(([id, fieldIds]) => {
-    const box = document.getElementById(id);
-    if (!box) return;
-    box.replaceChildren(...fieldIds
-      .filter(fieldId => pointFields.has(fieldId) && !STATIC_MOSQUE_FIELDS.includes(fieldId))
-      .map(fieldId => createFieldRow(fieldId, values[fieldId], 'add-mosque-field')));
-  });
+  const box = document.getElementById('add-mosque-more-fields');
+  if (!box) return;
+  box.replaceChildren(...MOSQUE_PRESET.moreFields
+    .filter(fieldId => pointFields.has(fieldId))
+    .map(fieldId => createFieldRow(fieldId, values[fieldId], 'add-mosque-field')));
 }
 
 export function openAddMosqueComposer(lat, lon, prefill = {}) {
@@ -3564,7 +3559,6 @@ export function openAddMosqueComposer(lat, lon, prefill = {}) {
   nameArInput.removeAttribute('aria-invalid');
   nameEnInput.removeAttribute('aria-invalid');
   renderAddMosqueFields({
-    denomination: prefill.denomination,
     'female:prayer_room': Boolean(prefill.female),
     building: Boolean(prefill.building),
     wheelchair: prefill.wheelchair,

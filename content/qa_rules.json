@@ -64,15 +64,6 @@
       "description_en": "The mosque has a valid Arabic name but lacks an English translation (name:en) or repeats the Arabic script."
     },
     {
-      "id": "missing_denom",
-      "severity": "medium",
-      "weight": 0.6,
-      "title_ar": "المذهب غير محدد (سني/شيعي)",
-      "title_en": "Denomination is unknown or unspecified",
-      "description_ar": "المسجد موسوم بالإسلام ولكن حقل المذهب (denomination) مفقود أو غير معروف.",
-      "description_en": "The mosque is tagged with religion=muslim but denomination is unknown or missing."
-    },
-    {
       "id": "building_yes",
       "severity": "medium",
       "weight": 0.7,

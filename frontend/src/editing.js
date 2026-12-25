@@ -8,7 +8,7 @@ import { escapeHtml } from './escape.js';
 import { ReviewMarks, refreshAfterReviewChange } from './review.js';
 import { OsmApi, EditHistory } from './osm_api.js';
 import { FIELDS, MOSQUE_PRESET, BUILDING_YES_RULE, fieldLabel, fieldPlaceholder, fieldOptions, optionLabel, normalizeValue, validateValue, outdatedRules, upgradeChanges, tagsFromProps } from './presets.js';
-import { allPlaces, selectedPlace, denomLabel, osmTypeOf, getIssues, invalidateIssues, updateImprovementIssueCounts, showToast, placeName, showDetails } from './app.js';
+import { allPlaces, selectedPlace, osmTypeOf, getIssues, invalidateIssues, updateImprovementIssueCounts, showToast, placeName, showDetails } from './app.js';
 import { openModal, closeModal, downloadFile } from './ui.js';
 import { FocusMode, CHANGESET_LIMITS, getChangesetSizeReminder } from './focus_mode.js';
 
@@ -20,7 +20,6 @@ addTranslations({
   fix_building_yes: ['تعديل building=yes إلى building=mosque', 'Change building=yes to building=mosque'],
   fix_missing_name_en: ['إضافة الاسم بالإنجليزية (name:en)', 'Add the English name (name:en)'],
   suggestNameEnBtn: ['اقتراح الاسم الذكي (GASGI)', 'Smart Suggest (GASGI)'],
-  fix_missing_denom: ['تحديد المذهب (denomination)', 'Set the denomination'],
   fix_outdated_tags: ['تحديث الوسوم القديمة', 'Upgrade outdated tags'],
   fieldUnset: ['-- غير محدد --', '-- Not specified --'],
   fieldErr_tooLong: ['{field}: القيمة أطول من 255 حرفاً.', '{field}: the value is longer than 255 characters.'],
@@ -78,7 +77,6 @@ export const FIX_COMMENT_SUMMARY = {
   missing_amenity: 'add amenity=place_of_worship',
   building_yes: 'building=yes -> building=mosque',
   missing_name_en: 'add name:en',
-  missing_denom: 'add denomination',
   outdated_tags: 'upgrade outdated tags',
   female_prayer_room: 'survey women prayer facilities',
   wheelchair_access: 'survey wheelchair accessibility',
@@ -110,12 +108,6 @@ export const QUICK_FIXES = {
     source: 'translating',
     field: 'name:en',
     edits: v => ({ set: { [FIELDS['name:en'].key]: v } })
-  },
-  missing_denom: {
-    target: 'poi',
-    source: 'local knowledge',
-    field: 'denomination',
-    edits: v => ({ set: { [FIELDS.denomination.key]: v } })
   },
   outdated_tags: {
     // If a merged POI node is present, target the node if any outdated tag came from the node
@@ -308,8 +300,7 @@ export function describeEdits(edits, props) {
 // and the add-mosque form. Each control carries data-field="<field id>".
 // ---------------------------------------------------------------------------
 function optionText(fieldId, value) {
-  const label = optionLabel(fieldId, value, currentLang)
-    || (FIELDS[fieldId].key === 'denomination' ? denomLabel(value) : value);
+  const label = optionLabel(fieldId, value, currentLang) || value;
   return label === value ? value : `${label} (${value})`;
 }
 

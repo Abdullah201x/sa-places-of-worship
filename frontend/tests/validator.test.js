@@ -24,7 +24,7 @@ const ids = (props, ctx = CTX) => evaluateRules({ ...GOOD, ...props }, ctx).map(
 describe('validator rules', () => {
   it('keeps the rule ids that filters, permalinks and exports rely on', () => {
     expect(RULE_IDS).toEqual([
-      'missing_amenity', 'missing_name', 'missing_name_en', 'missing_denom',
+      'missing_amenity', 'missing_name', 'missing_name_en',
       'size_too_small', 'size_too_large', 'stale_data', 'building_yes', 'mapped_as_node',
       'ml_geometry_anomaly', 'duplicate_poi', 'outdated_tags', 'qibla_deviation',
     ]);
@@ -47,9 +47,8 @@ describe('validator rules', () => {
     expect(ids({ 'name:en': 'جامع الملك فهد' })).toEqual(['missing_name_en']);
   });
 
-  it('flags a missing denomination only for Muslim places', () => {
-    expect(ids({ denomination: 'unknown' })).toEqual(['missing_denom']);
-    expect(ids({ religion: 'christian', denomination: undefined, building: 'church' })).toEqual([]);
+  it('does not flag a missing denomination', () => {
+    expect(ids({ denomination: 'unknown' })).toEqual([]);
   });
 
   it('judges size against the thresholds in ctx', () => {

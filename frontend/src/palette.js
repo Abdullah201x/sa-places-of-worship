@@ -22,7 +22,6 @@ export const REGIONS = [
 
 export const QA_RULES = [
   { id: 'missing_name_en', name_ar: 'الاسم بالإنجليزي مفقود أو مطابق للعربي', name_en: 'Missing English Name (name:en)', badge: 'QA' },
-  { id: 'missing_denom', name_ar: 'المذهب غير محدد (سني/شيعي)', name_en: 'Missing Denomination', badge: 'QA' },
   { id: 'qibla_deviation', name_ar: 'انحراف حاد عن القبلة (≥ 20°)', name_en: 'Severe Qibla Deviation', badge: 'QA' },
   { id: 'ml_geometry_anomaly', name_ar: 'شذوذ هندسي (ذكاء اصطناعي)', name_en: 'ML Geometry Anomaly', badge: 'QA' },
   { id: 'building_yes', name_ar: 'مسجد مصنف building=yes', name_en: 'Mosque tagged building=yes', badge: 'QA' },

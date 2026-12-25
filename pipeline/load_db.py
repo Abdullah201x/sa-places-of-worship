@@ -390,49 +390,43 @@ def load_staging_data(conn, data_dir=BASE_DIR):
         )
         ON CONFLICT DO NOTHING;
 
-        -- 4. missing_denom
-        INSERT INTO issues_staging (rule_id, osm_type, osm_id, severity, region_code, suggested_fix)
-        SELECT 'missing_denom', osm_type, osm_id, 'medium', region_code, NULL
-        FROM places_staging WHERE religion = 'muslim' AND (denomination IS NULL OR denomination = '' OR denomination = 'unknown')
-        ON CONFLICT DO NOTHING;
-
-        -- 5. building_yes
+        -- 4. building_yes
         INSERT INTO issues_staging (rule_id, osm_type, osm_id, severity, region_code, suggested_fix)
         SELECT 'building_yes', osm_type, osm_id, 'medium', region_code, '{"building": "mosque"}'::jsonb
         FROM places_staging WHERE amenity = 'place_of_worship' AND building = 'yes'
         ON CONFLICT DO NOTHING;
 
-        -- 6. size_too_small
+        -- 5. size_too_small
         INSERT INTO issues_staging (rule_id, osm_type, osm_id, severity, region_code, suggested_fix)
         SELECT 'size_too_small', osm_type, osm_id, 'low', region_code, NULL
         FROM places_staging WHERE area_m2 IS NOT NULL AND area_m2 < 50.0
         ON CONFLICT DO NOTHING;
 
-        -- 7. size_too_large
+        -- 6. size_too_large
         INSERT INTO issues_staging (rule_id, osm_type, osm_id, severity, region_code, suggested_fix)
         SELECT 'size_too_large', osm_type, osm_id, 'low', region_code, NULL
         FROM places_staging WHERE area_m2 IS NOT NULL AND area_m2 > 10000.0
         ON CONFLICT DO NOTHING;
 
-        -- 8. mapped_as_node
+        -- 7. mapped_as_node
         INSERT INTO issues_staging (rule_id, osm_type, osm_id, severity, region_code, suggested_fix)
         SELECT 'mapped_as_node', osm_type, osm_id, 'low', region_code, NULL
         FROM places_staging WHERE geom_type = 'Point' AND osm_type = 'node'
         ON CONFLICT DO NOTHING;
 
-        -- 9. duplicate_poi
+        -- 8. duplicate_poi
         INSERT INTO issues_staging (rule_id, osm_type, osm_id, severity, region_code, suggested_fix)
         SELECT 'duplicate_poi', osm_type, osm_id, 'high', region_code, NULL
         FROM places_staging WHERE poi_node_id IS NOT NULL
         ON CONFLICT DO NOTHING;
 
-        -- 10. stale_data
+        -- 9. stale_data
         INSERT INTO issues_staging (rule_id, osm_type, osm_id, severity, region_code, suggested_fix)
         SELECT 'stale_data', osm_type, osm_id, 'low', region_code, NULL
         FROM places_staging WHERE version = 1 AND edited_at IS NOT NULL AND edited_at < NOW() - INTERVAL '5 years'
         ON CONFLICT DO NOTHING;
 
-        -- 11. outdated_tags
+        -- 10. outdated_tags
         INSERT INTO issues_staging (rule_id, osm_type, osm_id, severity, region_code, suggested_fix)
         SELECT 'outdated_tags', osm_type, osm_id, 'low', region_code, NULL
         FROM places_staging
@@ -443,19 +437,19 @@ def load_staging_data(conn, data_dir=BASE_DIR):
            OR name_original ~ '(رضي\\s+الله|رحمه\\s+الله|رحمها\\s+الله|صلى\\s+الله|كرم\\s+الله|غفر\\s+الله|عفا\\s+الله)'
         ON CONFLICT DO NOTHING;
 
-        -- 12. ml_geometry_anomaly
+        -- 11. ml_geometry_anomaly
         INSERT INTO issues_staging (rule_id, osm_type, osm_id, severity, region_code, suggested_fix)
         SELECT 'ml_geometry_anomaly', osm_type, osm_id, 'high', region_code, NULL
         FROM places_staging WHERE anomaly_score IS NOT NULL AND anomaly_score < -0.1
         ON CONFLICT DO NOTHING;
 
-        -- 13. qibla_deviation
+        -- 12. qibla_deviation
         INSERT INTO issues_staging (rule_id, osm_type, osm_id, severity, region_code, suggested_fix)
         SELECT 'qibla_deviation', osm_type, osm_id, 'high', region_code, NULL
         FROM places_staging WHERE qibla_dev IS NOT NULL AND qibla_dev >= 20.0
         ON CONFLICT DO NOTHING;
         """)
-    print("  [OK] QA issues populated into issues_staging (all 13 rules).")
+    print("  [OK] QA issues populated into issues_staging (all 12 rules).")
 
     # 7. Record History Stats and Dataset Version
     now_ts = summary.get("updated_at") or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
