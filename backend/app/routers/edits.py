@@ -3,6 +3,7 @@ import logging
 import defusedxml.ElementTree as ET
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from app.auth import get_current_user, verify_csrf
@@ -234,13 +235,76 @@ def bind_sprint_tiles(cur, objects: list[dict]) -> int:
         return 0
 
 
+# Database steps of POST /edits. Each borrows a pooled connection only while it
+# runs, and runs in the thread pool: a connection held across the OSM requests,
+# or a wait for one on the event loop, stalls every other request.
+
+def _session_user(request: Request) -> dict:
+    """get_current_user, but the connection is returned before the endpoint starts."""
+    with get_db_context() as conn:
+        return get_current_user(request, conn)
+
+
+def _rebind_recorded_edit(cid: int, osm_uid: int) -> dict | None:
+    """The response for an already recorded changeset, or None if it is new."""
+    with get_db_context() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT changeset_id, osm_uid, comment, verified_at, objects FROM edits WHERE changeset_id = %s;", (cid,))
+            existing = cur.fetchone()
+        if not existing:
+            return None
+        # A repeated report still (re)binds marks: the first report may have
+        # arrived before the mapper's 'fixed' mark existed.
+        rebound = 0
+        if existing["osm_uid"] == osm_uid:
+            with conn.transaction():
+                with conn.cursor() as bind_cur:
+                    rebound = bind_verified_marks(bind_cur, cid, osm_uid, existing["objects"] or [])
+                    bind_sprint_tiles(bind_cur, existing["objects"] or [])
+        return {
+            "status": "ok",
+            "changeset_id": existing["changeset_id"],
+            "already_verified": True,
+            "objects_count": len(existing["objects"] or []),
+            "verified_marks_updated": rebound,
+        }
+
+
+def _known_way_ids(way_ids: list[int]) -> set[int]:
+    with get_db_context() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT osm_id FROM places WHERE osm_type = 'way' AND osm_id = ANY(%s::bigint[]);",
+            (way_ids,),
+        )
+        return {r["osm_id"] for r in cur.fetchall()}
+
+
+def _store_verified_edit(cid: int, osm_uid: int, comment: str, objects: list[dict], live_changes: list[dict]) -> int:
+    """Store the edit and bind marks in one transaction. Returns the number of marks bound."""
+    with get_db_context() as conn, conn.transaction(), conn.cursor() as cur:
+        cur.execute("""
+            INSERT INTO edits (changeset_id, osm_uid, objects, comment, verified_at, created_at)
+            VALUES (%s, %s, %s::jsonb, %s, NOW(), NOW())
+            ON CONFLICT (changeset_id) DO NOTHING;
+        """, (cid, osm_uid, json.dumps(objects), comment))
+
+        # Batch bind verified_changeset to user's 'fixed' marks for touched objects
+        updated_marks_count = bind_verified_marks(cur, cid, osm_uid, objects)
+        # Flag matching sprint tiles as pending_refresh
+        bind_sprint_tiles(cur, objects)
+
+        # Make new/changed/deleted mosques visible to everyone at once
+        write_live_changes(conn, cur, cid, live_changes)
+    return updated_marks_count
+
+
 @router.post("/edits")
 @limiter.limit("30/minute")
 async def report_and_verify_edit(
     request: Request,
     payload: EditReportRequest,
     _csrf: None = Depends(verify_csrf),
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(_session_user),
 ):
     """
     Verify and record an OSM changeset uploaded with #sa-worship-map.
@@ -250,26 +314,9 @@ async def report_and_verify_edit(
     cid = payload.changeset_id
 
     # 1. Check if already recorded
-    with get_db_context() as conn:
-        with conn.cursor() as cur:
-            cur.execute("SELECT changeset_id, osm_uid, comment, verified_at, objects FROM edits WHERE changeset_id = %s;", (cid,))
-            existing = cur.fetchone()
-            if existing:
-                # A repeated report still (re)binds marks: the first report may have
-                # arrived before the mapper's 'fixed' mark existed.
-                rebound = 0
-                if existing["osm_uid"] == user["osm_uid"]:
-                    with conn.transaction():
-                        with conn.cursor() as bind_cur:
-                            rebound = bind_verified_marks(bind_cur, cid, user["osm_uid"], existing["objects"] or [])
-                            bind_sprint_tiles(bind_cur, existing["objects"] or [])
-                return {
-                    "status": "ok",
-                    "changeset_id": existing["changeset_id"],
-                    "already_verified": True,
-                    "objects_count": len(existing["objects"] or []),
-                    "verified_marks_updated": rebound,
-                }
+    recorded = await run_in_threadpool(_rebind_recorded_edit, cid, user["osm_uid"])
+    if recorded:
+        return recorded
 
     # 2. Fetch changeset metadata from OSM API once
     changeset_url = f"{OSM_CHANGESET_BASE}/{cid}.json"
@@ -348,13 +395,7 @@ async def report_and_verify_edit(
             known_ways: set[int] = set()
             if way_candidates:
                 try:
-                    with get_db_context() as lookup_conn:
-                        with lookup_conn.cursor() as lookup_cur:
-                            lookup_cur.execute(
-                                "SELECT osm_id FROM places WHERE osm_type = 'way' AND osm_id = ANY(%s::bigint[]);",
-                                ([w["osm_id"] for w in way_candidates],),
-                            )
-                            known_ways = {r["osm_id"] for r in lookup_cur.fetchall()}
+                    known_ways = await run_in_threadpool(_known_way_ids, [w["osm_id"] for w in way_candidates])
                 except Exception:
                     logger.exception("Way lookup against places failed; skipping live placement of ways")
                     way_candidates = []
@@ -387,22 +428,9 @@ async def report_and_verify_edit(
         )
 
     # 3. Store verified edit and bind marks inside an atomic transaction
-    with get_db_context() as conn:
-        with conn.transaction():
-            with conn.cursor() as cur:
-                cur.execute("""
-                    INSERT INTO edits (changeset_id, osm_uid, objects, comment, verified_at, created_at)
-                    VALUES (%s, %s, %s::jsonb, %s, NOW(), NOW())
-                    ON CONFLICT (changeset_id) DO NOTHING;
-                """, (cid, user["osm_uid"], json.dumps(objects), comment))
-
-                # 4. Batch bind verified_changeset to user's 'fixed' marks for touched objects
-                updated_marks_count = bind_verified_marks(cur, cid, user["osm_uid"], objects)
-                # 5. Flag matching sprint tiles as pending_refresh
-                bind_sprint_tiles(cur, objects)
-
-                # 6. Make new/changed/deleted mosques visible to everyone at once
-                write_live_changes(conn, cur, cid, live_changes)
+    updated_marks_count = await run_in_threadpool(
+        _store_verified_edit, cid, user["osm_uid"], comment, objects, live_changes,
+    )
 
     return {
         "status": "ok",
