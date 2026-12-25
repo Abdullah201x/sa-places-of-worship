@@ -189,6 +189,24 @@ def test_get_issues_endpoint():
 
 
 @pytest.mark.parametrize("has_issues_table", [True, False])
+def test_issues_can_be_sampled_at_random(has_issues_table):
+    mock_conn = MagicMock()
+    mock_cur = mock_conn.cursor.return_value.__enter__.return_value
+    mock_cur.fetchone.return_value = {"?column?": 1} if has_issues_table else None
+    mock_cur.fetchall.return_value = []
+    app.dependency_overrides[get_db] = lambda: mock_conn
+    try:
+        with TestClient(app, raise_server_exceptions=False) as c:
+            assert c.get("/api/v1/issues?rule_id=missing_name_en&order=random").status_code == 200
+            assert "ORDER BY random()" in mock_cur.execute.call_args.args[0]
+            assert c.get("/api/v1/issues?rule_id=missing_name_en").status_code == 200
+            assert "osm_id ASC" in mock_cur.execute.call_args.args[0]
+            assert c.get("/api/v1/issues?order=name").status_code == 422
+    finally:
+        app.dependency_overrides.clear()
+
+
+@pytest.mark.parametrize("has_issues_table", [True, False])
 def test_issues_return_the_edit_target_and_its_version(has_issues_table):
     mock_conn = MagicMock()
     mock_cur = mock_conn.cursor.return_value.__enter__.return_value

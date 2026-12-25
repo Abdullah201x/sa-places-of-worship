@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- Source of public/social-card.png, the picture shown when a Manara link is shared.
+     To redraw it, open this file in a 1200x630 browser window and take a screenshot.
+     The words stay near the middle: WhatsApp may crop the card to a square. -->
+<html lang="ar" dir="rtl">
+<meta charset="UTF-8">
+<title>Manara link card</title>
+<style>
+  @font-face { font-family: 'Overpass'; font-weight: 700; src: url('public/fonts/overpass-700.woff2'); }
+  @font-face { font-family: 'Noto Kufi Arabic'; font-weight: 700; src: url('public/fonts/noto-kufi-arabic-700.woff2'); }
+  body { margin: 0; width: 1200px; height: 630px; display: grid; place-items: center; background: #eceeef; font: 700 36px/1.5 'Overpass', 'Noto Kufi Arabic'; color: #fff; }
+  main { box-sizing: border-box; width: 1128px; height: 558px; padding: 14px; border-radius: 40px; background: #006b4f; }
+  main > div { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 8px solid #fff; border-radius: 28px; text-align: center; }
+  .names { display: flex; align-items: center; gap: 26px; direction: ltr; }
+  .names span { font-size: 80px; line-height: 1.45; }
+  svg { height: 156px; }
+  p { margin: 14px 0 0; }
+  .en { font-size: 25px; margin-top: 4px; }
+  .url { margin-top: 26px; padding: 4px 30px 0; border-radius: 12px; background: #fff; color: #17202a; font-size: 30px; }
+</style>
+<main><div>
+  <div class="names">
+    <span lang="en">Manara</span>
+    <svg viewBox="17 7 14 29" fill="#fff"><path d="m24 8 4.5 7h-9zM20.5 16.5h7V20H30v3h-1.5l1.5 12H18l1.5-12H18v-3h2.5z"/></svg>
+    <span lang="ar">منارة</span>
+  </div>
+  <p>خارطة أماكن العبادة في السعودية</p>
+  <p class="en" dir="ltr">The open map of places of worship in Saudi Arabia</p>
+  <p class="url" dir="ltr">manara.saudiosm.org</p>
+</div></main>
+</html>

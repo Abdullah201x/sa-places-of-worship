@@ -5,7 +5,7 @@ import './styles/page.css';
 import practiceSign from './styles/signs/updating.svg';
 import { currentLang, setLanguage, addTranslations, t } from './i18n.js';
 import { ArabicText } from './arabic.js';
-import { OsmApi } from './osm_api.js';
+import { OsmApi, EditHistory } from './osm_api.js';
 import { initAnalytics } from './analytics.js';
 import { showToast } from './ui.js';
 import { fixTarget } from './fix_target.js';
@@ -36,6 +36,7 @@ addTranslations({
   exploreQaLinkText: ['انتقل إلى قائمة الجودة الكاملة (/qa) ←', 'Explore full QA Queue (/qa) ←'],
   nameAlreadyAdded: ['أضاف شخص آخر اسماً إنجليزياً لهذا المسجد بالفعل، فلم نرفع شيئاً. ننتقل إلى المسجد التالي.', 'Someone already added an English name for this mosque, so nothing was uploaded. Moving on to the next one.'],
   placeChanged: ['تغيّر هذا المسجد على OpenStreetMap منذ إعداد القائمة، فلم نرفع شيئاً. ننتقل إلى المسجد التالي.', 'This mosque changed on OpenStreetMap since the list was prepared, so nothing was uploaded. Moving on to the next one.'],
+  savedNext: ['حُفظ «{name}» في OpenStreetMap. عدد المساجد التي سمّيتها الآن: {n}', 'Saved “{name}” to OpenStreetMap. Mosques you have named now: {n}'],
   sandboxBadge: ['وضع تدريب تجريبي (وضع قراءة فقط - الحفظ الفعلي معطل)', 'Practice Sandbox Mode (Read-only demo - live saving disabled)'],
 });
 
@@ -125,25 +126,60 @@ function checkAuthStatus() {
   }
 }
 
+const PAGE_SIZE = 100;
+const REFILL_AT = 5; // fetch more when this few are left
+const seen = new Set(); // "type/id" of every object already offered or edited
+let loadingMore = null;
+let savedCount = 0;
+
+// Queue items not offered yet; records them in `offered`.
+export function newItems(issues, offered) {
+  return buildQueue(issues).filter(({ target }) => {
+    const ref = `${target.type}/${target.id}`;
+    return !offered.has(ref) && offered.add(ref);
+  });
+}
+
+// Adds a random sample to the queue, so people who start together are not all
+// sent to the same mosque. Concurrent callers share one request.
+function loadMore() {
+  loadingMore ??= (async () => {
+    try {
+      // The published data is a day old: leave out what this browser has edited since.
+      EditHistory.list().forEach(edit => (edit.items || []).forEach(({ ref }) => seen.add(ref)));
+      const res = await fetch(`/api/v1/issues?rule_id=missing_name_en&limit=${PAGE_SIZE}&order=random`, { cache: 'no-store' });
+      if (res.ok) easyQueue.push(...newItems((await res.json()).issues, seen));
+    } catch (err) {
+      console.warn('Failed to load places for start queue from API:', err);
+    } finally {
+      loadingMore = null;
+    }
+  })();
+  return loadingMore;
+}
+
+async function nextItem() {
+  currentIndex++;
+  if (!easyQueue[0].isSandbox && easyQueue.length - currentIndex <= REFILL_AT) {
+    const more = loadMore();
+    if (currentIndex >= easyQueue.length) {
+      document.getElementById('queue-container').innerHTML = `<p>${escapeHtml(t('loadingQueue'))}</p>`;
+      await more;
+    }
+  }
+  renderCurrentQueueItem();
+}
+
 async function loadBeginnerQueue() {
   const container = document.getElementById('queue-container');
   if (!container) return;
 
   container.innerHTML = `<p>${escapeHtml(currentLang === 'ar' ? 'جاري تجهيز قائمة المساجد المقترحة للتصحيح...' : 'Loading curated beginner queue...')}</p>`;
 
-  try {
-    // Fetch issues endpoint (lightweight ~15 KB) instead of downloading entire 6.7 MB GeoJSON
-    const res = await fetch('/api/v1/issues?rule_id=missing_name_en&limit=50');
-    if (res.ok) {
-      const data = await res.json();
-      easyQueue = buildQueue(data.issues);
-    }
-  } catch (err) {
-    console.warn('Failed to load places for start queue from API:', err);
-  }
+  await loadMore();
 
   // Fallback demo queue strictly as an explicit practice sandbox (no fake OSM IDs saved to OSM)
-  if (!easyQueue || easyQueue.length === 0) {
+  if (easyQueue.length === 0) {
     easyQueue = [
       {
         osm_type: 'way',
@@ -250,10 +286,7 @@ function renderCurrentQueueItem() {
     });
   }
 
-  document.getElementById('btn-skip-item')?.addEventListener('click', () => {
-    currentIndex++;
-    renderCurrentQueueItem();
-  });
+  document.getElementById('btn-skip-item')?.addEventListener('click', nextItem);
 
   document.getElementById('btn-accept-save')?.addEventListener('click', async () => {
     const finalNameEn = input ? input.value.trim() : suggestedEn;
@@ -284,15 +317,16 @@ function renderCurrentQueueItem() {
     try {
       const outcome = await saveEnglishName(item, finalNameEn);
       if (outcome === 'success') {
-        showSuccessState(finalNameEn, arName);
+        savedCount++;
+        if (savedCount === 1) showSuccessState(finalNameEn, arName);
+        else showToast(t('savedNext', { name: finalNameEn, n: savedCount }));
+        // The user may have skipped ahead while the upload was running.
+        if (easyQueue[currentIndex] === item) nextItem();
         return;
       }
       showToast(t(outcome === 'exists' ? 'nameAlreadyAdded' : 'placeChanged'), 'warning');
       // The user may have skipped ahead while the check was running.
-      if (easyQueue[currentIndex] === item) {
-        currentIndex++;
-        renderCurrentQueueItem();
-      }
+      if (easyQueue[currentIndex] === item) nextItem();
     } catch (err) {
       console.error('OSM upload error:', err);
       showToast(
@@ -319,7 +353,7 @@ function showSuccessState(enName, arName, isPractice = false) {
   if (container) {
     document.getElementById('step-3-published').hidden = isPractice;
     document.getElementById('step-3-practice').hidden = !isPractice;
-    document.getElementById(isPractice ? 'practice-place-name' : 'success-place-name').textContent = `${arName} (${enName})`;
+    document.getElementById(isPractice ? 'practice-place-name' : 'success-place-name').textContent = `${arName} (\u2068${enName}\u2069)`;
     container.style.display = 'block';
     container.scrollIntoView({ behavior: 'smooth' });
   }
@@ -330,6 +364,10 @@ if (typeof document !== 'undefined') {
     setLanguage(currentLang === 'ar' ? 'en' : 'ar');
     checkAuthStatus();
     renderCurrentQueueItem();
+  });
+
+  document.getElementById('btn-fix-another')?.addEventListener('click', () => {
+    document.getElementById('queue-container')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
   // Complete OAuth callback if redirected from OSM
