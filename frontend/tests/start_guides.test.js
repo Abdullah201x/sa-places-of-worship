@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ArabicText } from '../src/arabic.js';
-import { buildQueue, filterEasyQueue, saveEnglishName } from '../src/start.js';
+import { buildQueue, filterEasyQueue, newItems, saveEnglishName } from '../src/start.js';
 import { OsmApi } from '../src/osm_api.js';
 
 describe('Beginner Onboarding (/start) Easy Queue Filter', () => {
@@ -72,6 +72,13 @@ describe('Beginner queue from /api/v1/issues', () => {
     const [plain, merged] = buildQueue([issue, { ...issue, poi_node_id: 99, poi_node_version: 7 }]);
     expect(plain.target).toEqual({ type: 'way', id: 10, expectedVersion: 3 });
     expect(merged.target).toEqual({ type: 'node', id: 99, expectedVersion: 7 });
+  });
+
+  it('never offers a place twice, or one this browser already edited', () => {
+    const offered = new Set(['way/11']);
+    const page = [10, 11, 12, 10].map(osm_id => ({ ...issue, osm_id }));
+    expect(newItems(page, offered).map(i => i.osm_id)).toEqual([10, 12]);
+    expect(newItems(page, offered)).toEqual([]);
   });
 
   it('drops places whose target version is unknown', () => {

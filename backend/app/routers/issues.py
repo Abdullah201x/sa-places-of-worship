@@ -47,6 +47,7 @@ def get_issues(
     status: Literal["all", "unreviewed", "fixed", "skipped"] = Query("all", description="Review status"),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
+    order: Literal["id", "random"] = Query("id", description="random gives each caller a different sample"),
     user: dict | None = Depends(get_optional_user),
     conn=Depends(get_db),
 ):
@@ -55,6 +56,7 @@ def get_issues(
     Supports filtering by rule ID, region code, severity, and review status.
     """
     caller_uid = user["osm_uid"] if user else None
+    by_random = order == "random"
 
     # Check if pre-populated issues table has data
     has_issues_table = False
@@ -67,7 +69,7 @@ def get_issues(
             pass
 
     if has_issues_table:
-        query = """
+        query = f"""
         SELECT
             i.rule_id,
             i.severity,
@@ -103,7 +105,7 @@ def get_issues(
               OR (%s::text = 'fixed' AND rm.status = 'fixed')
               OR (%s::text = 'skipped' AND rm.status = 'skipped')
           )
-        ORDER BY i.osm_id ASC
+        ORDER BY {"random()" if by_random else "i.osm_id ASC"}
         LIMIT %s OFFSET %s;
         """
         params = (
@@ -169,7 +171,7 @@ def get_issues(
               OR (%s::text = 'fixed' AND rm.status = 'fixed')
               OR (%s::text = 'skipped' AND rm.status = 'skipped')
           )
-        ORDER BY p.osm_id ASC
+        ORDER BY {"random()" if by_random else "p.osm_id ASC"}
         LIMIT %s OFFSET %s;
         """
         params = (

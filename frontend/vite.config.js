@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { siteNavigation } from './navigation.js';
+import { linkPreviews } from './link_previews.js';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import idSchemaPlugin from './id-schema-plugin.js';
 
@@ -129,7 +130,7 @@ const dataPlugin = {
 // https://localhost:8000/ (the redirect URI registered for local testing).
 export default defineConfig({
   appType: 'mpa',
-  plugins: [basicSsl(), siteNavigation, dataPlugin, idSchemaPlugin()],
+  plugins: [basicSsl(), siteNavigation, linkPreviews, dataPlugin, idSchemaPlugin()],
   server: {
     port: 8000,
     strictPort: true,
