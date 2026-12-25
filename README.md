@@ -172,15 +172,14 @@ the login dialog under "advanced settings".
   1. **Missing amenity tag:** `building=mosque` without `amenity=place_of_worship`.
   2. **Generic name:** empty, or only generic words ("مسجد", "الجامع", "مصلى", "Mosque", numbers).
   3. **Missing English name:** no `name:en`, or identical to the Arabic name.
-  4. **Missing denomination** for Muslim places of worship.
-  5. **Unusual building size** (adjustable limits).
-  6. **Stale data:** still `version=1` after 5+ years.
-  7. **`building=yes`** on a mosque instead of `building=mosque`.
-  8. **Mapped as a node** instead of a building outline.
-  9. **ML geometry anomaly** (Isolation Forest).
-  10. **Qibla misalignment:** building axis deviating from the great-circle
+  4. **Unusual building size** (adjustable limits).
+  5. **Stale data:** still `version=1` after 5+ years.
+  6. **`building=yes`** on a mosque instead of `building=mosque`.
+  7. **Mapped as a node** instead of a building outline.
+  8. **ML geometry anomaly** (Isolation Forest).
+  9. **Qibla misalignment:** building axis deviating from the great-circle
       bearing to the Kaaba by at least an adjustable threshold (default 20°).
-  11. **Mapped twice:** building and a point inside it both tagged as the place of worship.
+  10. **Mapped twice:** building and a point inside it both tagged as the place of worship.
 - **Priority review queue** at `/review`
   - Review one OSM object at a time with all its current QA findings, inspect recent deletions and flagged edits from the latest 200 unreviewed events, and check gap cells with an urgency score of 50 or higher.
   - Approved reviewers also see satellite AI candidates and Wikidata suggestions. An AI candidate in a gap cell or within 60 m of a suggestion receives critical priority. The queue shows linked evidence together. A verdict does not create an OSM feature or resolve the underlying mapping request.
@@ -200,7 +199,7 @@ the login dialog under "advanced settings".
   MapRoulette challenge GeoJSON with per-task instructions, loading the
   visible places into JOSM, and an Overpass Turbo query for tag-based checks.
 - **In-app fixes (OSM API 0.6):** after logging in, tag-based issues (missing
-  amenity, `building=yes`, missing `name:en`, missing denomination) can be
+  amenity, `building=yes`, missing `name:en`) can be
   fixed from the details panel. Every edit shows the tag diff and an editable
   changeset comment and source, checks that the object hasn't changed since
   the data was published, and uploads in a changeset that is always closed.

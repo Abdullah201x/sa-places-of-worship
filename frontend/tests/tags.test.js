@@ -61,7 +61,7 @@ describe('Tag Directory Search & Filter Logic', () => {
         ar: 'المذهب الأكثر انتشاراً لمساجد المملكة.',
         en: 'The predominant denomination for mosques in Saudi Arabia.'
       },
-      rules: ['missing_denom'],
+      rules: ['outdated_tags'],
     }
   ];
 

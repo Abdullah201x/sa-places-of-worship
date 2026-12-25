@@ -9,7 +9,6 @@ RULE_SEVERITIES = {
     "missing_amenity": "high",
     "missing_name": "medium",
     "missing_name_en": "medium",
-    "missing_denom": "medium",
     "size_too_small": "low",
     "size_too_large": "low",
     "stale_data": "low",
@@ -26,7 +25,6 @@ RuleId = Literal[
     "missing_amenity",
     "missing_name",
     "missing_name_en",
-    "missing_denom",
     "size_too_small",
     "size_too_large",
     "stale_data",
@@ -117,7 +115,6 @@ def get_issues(
             "missing_amenity": "(p.building = 'mosque' AND p.amenity != 'place_of_worship')",
             "missing_name": "(COALESCE(p.name_original, '') = '' OR LOWER(TRIM(COALESCE(p.name_original, ''))) IN ('مسجد', 'جامع', 'مصلى', 'مصلي', 'الجامع', 'المسجد', 'المصلى', 'محراب', 'جمعه', 'بدون اسم', 'بلا اسم', 'mosque', 'masjid', 'unnamed', 'place of worship') OR LOWER(TRIM(p.name)) IN ('mosque', 'masjid', 'place of worship'))",
             "missing_name_en": "((COALESCE(p.name_original, '') != '' AND LOWER(TRIM(p.name_original)) NOT IN ('مسجد', 'جامع', 'مصلى', 'مصلي', 'الجامع', 'المسجد', 'المصلى', 'محراب', 'جمعه', 'بدون اسم', 'بلا اسم', 'mosque', 'masjid', 'unnamed', 'place of worship') AND LOWER(TRIM(p.name)) NOT IN ('mosque', 'masjid', 'place of worship')) AND (COALESCE(p.name_en_original, '') = '' OR LOWER(TRIM(COALESCE(p.name_en_original, ''))) = LOWER(TRIM(p.name_original)) OR p.name_en = '' OR p.name = p.name_en))",
-            "missing_denom": "(p.religion = 'muslim' AND (p.denomination IS NULL OR p.denomination IN ('unknown', '')))",
             "building_yes": "(p.religion = 'muslim' AND p.building = 'yes')",
             "mapped_as_node": "(p.geom_type = 'Point' AND p.osm_type = 'node')",
             "size_too_small": "(p.area_m2 IS NOT NULL AND p.area_m2 < 50)",
@@ -129,8 +126,8 @@ def get_issues(
             "ml_geometry_anomaly": "(p.anomaly_score IS NOT NULL AND p.anomaly_score < -0.1)",
         }
 
-        active_cond = rule_conditions.get(rule_id, "true") if rule_id else "true"
-        assigned_rule = rule_id or "missing_denom"
+        assigned_rule = rule_id or "missing_name"
+        active_cond = rule_conditions.get(assigned_rule, "true")
         assigned_sev = severity or RULE_SEVERITIES.get(assigned_rule, "medium")
 
         query = f"""

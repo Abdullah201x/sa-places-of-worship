@@ -31,6 +31,5 @@ examples:
       ar: يجب استخدام القيمة الإنجليزية sunni
       en: Use English value sunni
 rules:
-- missing_denom
 - outdated_tags
 wiki: https://wiki.openstreetmap.org/wiki/Key:denomination

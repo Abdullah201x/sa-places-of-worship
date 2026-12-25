@@ -3,7 +3,7 @@
 const severity = {
   duplicate_poi: 89, missing_amenity: 86, ml_geometry_anomaly: 84,
   size_too_small: 80, size_too_large: 80, qibla_deviation: 77,
-  building_yes: 43, mapped_as_node: 39, missing_name: 62, outdated_tags: 55, stale_data: 36, missing_name_en: 32, missing_denom: 25,
+  building_yes: 43, mapped_as_node: 39, missing_name: 62, outdated_tags: 55, stale_data: 36, missing_name_en: 32,
 };
 
 function point(coords) {

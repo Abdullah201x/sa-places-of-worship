@@ -474,7 +474,6 @@ export const FocusMode = {
       building_yes: isAr ? 'building=yes (تصنيف مبنى عام)' : 'building=yes (Generic Building)',
       missing_amenity: isAr ? 'مبنى بدون وسم' : 'Untagged Outline',
       missing_name_en: isAr ? 'الاسم بالإنجليزي' : 'English Name',
-      missing_denom: isAr ? 'المذهب' : 'Denomination',
       qibla_deviation: isAr ? 'انحراف القبلة' : 'Qibla Deviation',
       ml_geometry_anomaly: isAr ? 'شذوذ هندسي' : 'ML Anomaly',
       duplicate_poi: isAr ? 'مكرر' : 'Duplicate POI',

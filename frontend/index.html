@@ -377,18 +377,6 @@
             </div>
           </button>
 
-          <button type="button" class="improve-item chip" data-improve="missing_denom" data-category="metadata" aria-label="تصفية حسب المذهب غير محدد">
-            <div class="improve-item-right">
-              <div class="improve-item-info">
-                <div class="improve-item-title">المذهب غير محدد</div>
-                <div class="improve-item-meta">تحديد المذهب (سني / شيعي / أخرى)</div>
-              </div>
-            </div>
-            <div class="improve-item-left">
-              <span class="improve-count-pill" id="count-improve-missing_denom">-</span>
-            </div>
-          </button>
-
           <button type="button" class="improve-item chip" data-improve="outdated_tags" data-category="metadata" aria-label="تصفية حسب وسوم قديمة">
             <div class="improve-item-right">
               <div class="improve-item-info">
@@ -809,11 +797,8 @@
             <input type="text" id="add-mosque-name-en" data-field="name:en" class="auth-input" dir="ltr" placeholder="e.g. Al-Iman Mosque">
           </div>
 
-          <!-- Mosque preset fields (src/presets.js): denomination here, the
-               preset's moreFields in the accordion. Rendered by renderAddMosqueFields(). -->
-          <div id="add-mosque-fields" class="preset-fields"></div>
-
-          <!-- Additional Options Accordion -->
+          <!-- Additional Options Accordion: the mosque preset's moreFields
+               (src/presets.js), rendered by renderAddMosqueFields(). -->
           <details class="advanced-tags-details">
             <summary>
               وسوم إضافية اختيارية (مصلى نساء، مبنى، ويكي بيانات، السعة، أوقات الفتح)...
@@ -889,7 +874,7 @@
           <div id="note-preset-worship" class="client-id-config note-preset-group hidden">
             <label for="note-worship-name">اسم المكان (اختياري):</label>
             <input type="text" id="note-worship-name" class="auth-input field-start" placeholder="مثال: مسجد الرحمة">
-            <label for="note-worship-religion" class="mt-8">الديانة / المذهب (اختياري):</label>
+            <label for="note-worship-religion" class="mt-8">الديانة (اختياري):</label>
             <select id="note-worship-religion" class="auth-input field-start">
               <option value="">-- غير محدد --</option>
               <option value="مسلم">مسلم (مسجد)</option>
@@ -1078,7 +1063,6 @@
                 <option value="all" data-ar="الكل" data-en="All Rules">الكل</option>
                 <option value="missing_name" data-ar="الاسم العربي" data-en="Arabic name">الاسم العربي</option>
                 <option value="missing_name_en" data-ar="الاسم بالإنجليزي" data-en="Missing English name">الاسم بالإنجليزي</option>
-                <option value="missing_denom" data-ar="المذهب" data-en="Missing denomination">المذهب</option>
                 <option value="qibla_deviation" data-ar="انحراف القبلة" data-en="Qibla deviation">انحراف القبلة</option>
                 <option value="ml_geometry_anomaly" data-ar="شذوذ هندسي" data-en="Unusual geometry">شذوذ هندسي</option>
                 <option value="building_yes" data-ar="تصنيف مبنى عام" data-en="Generic building tag">تصنيف مبنى عام</option>

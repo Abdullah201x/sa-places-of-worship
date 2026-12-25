@@ -29,12 +29,11 @@ describe('mosque preset', () => {
 
   it('takes labels and options from iD, with Manara overrides', () => {
     expect(fieldOptions('wheelchair')).toEqual(['designated', 'yes', 'limited', 'no']);
-    expect(fieldOptions('denomination')).toEqual(['sunni', 'shia', 'ibadi']);
     expect(fieldLabel('capacity', 'en')).toBe('Capacity');
     expect(fieldLabel('capacity', 'ar')).toBe('السعة');
     expect(fieldLabel('name:en', 'en')).toBe('English name');
     expect(optionLabel('wheelchair', 'limited', 'en')).toBe('Limited');
-    expect(optionLabel('denomination', 'sunni', 'en')).toBeNull();
+    expect(FIELDS.denomination).toBeUndefined();
   });
 });
 
@@ -43,7 +42,6 @@ describe('tagsFromValues', () => {
     expect(tagsFromValues(MOSQUE_PRESET, {
       'name:ar': '  جامع   النور ',
       'name:en': 'Al-Noor Mosque',
-      denomination: 'sunni',
       'female:prayer_room': true,
       building: false,
       wheelchair: '',
@@ -56,7 +54,6 @@ describe('tagsFromValues', () => {
       name: 'جامع النور',
       'name:ar': 'جامع النور',
       'name:en': 'Al-Noor Mosque',
-      denomination: 'sunni',
       'female:prayer_room': 'yes',
       wikidata: 'Q123',
       capacity: '300',
@@ -83,7 +80,7 @@ describe('validateValue', () => {
     expect(validateValue('capacity', 'about 300')).toBe('notNumber');
     expect(validateValue('capacity', '-5')).toBe('notNumber');
     expect(validateValue('capacity', '300')).toBeNull();
-    expect(validateValue('denomination', 'sunnite')).toBe('badOption');
+    expect(validateValue('wheelchair', 'maybe')).toBe('badOption');
     expect(validateValue('wikidata', 'X12')).toBe('badFormat');
     expect(validateValue('name:ar', 'م'.repeat(256))).toBe('tooLong');
     expect(validateValue('name:ar', 'م'.repeat(255))).toBeNull();

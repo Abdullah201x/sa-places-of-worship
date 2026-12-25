@@ -4,7 +4,7 @@ import os
 from common import is_generic_mosque_name
 
 
-def test_qa_rules_json_exists_and_has_13_rules():
+def test_qa_rules_json_exists_and_has_12_rules():
     qa_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "content", "qa_rules.json")
     assert os.path.exists(qa_path), "content/qa_rules.json must exist"
 
@@ -12,14 +12,13 @@ def test_qa_rules_json_exists_and_has_13_rules():
         data = json.load(f)
 
     rules = data.get("rules", [])
-    assert len(rules) == 13, f"Expected 13 rules, got {len(rules)}"
+    assert len(rules) == 12, f"Expected 12 rules, got {len(rules)}"
 
     rule_ids = {r["id"] for r in rules}
     expected_ids = {
         "missing_amenity",
         "missing_name",
         "missing_name_en",
-        "missing_denom",
         "building_yes",
         "size_too_small",
         "size_too_large",

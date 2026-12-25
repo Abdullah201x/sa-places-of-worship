@@ -33,9 +33,6 @@ export const FIELDS = {
     label: ['الاسم بالإنجليزية', 'English name'],
     placeholder: ['e.g. Al-Iman Mosque', 'e.g. Al-Iman Mosque'],
   },
-  // iD's denomination field takes its options from taginfo; these are the
-  // values used for mosques in the region.
-  denomination: { key: 'denomination', type: 'combo', idField: 'denomination', options: ['sunni', 'shia', 'ibadi'] },
   'female:prayer_room': {
     key: 'female:prayer_room', type: 'check', checkValue: 'yes',
     label: ['مصلى نساء', "Women's prayer room"],
@@ -59,7 +56,7 @@ export const MOSQUE_PRESET = {
   id: ID_PRESET_ID,
   tags: { ...idPreset.tags },
   addTags: { ...(idPreset.addTags || idPreset.tags) },
-  fields: ['name:ar', 'name:en', 'denomination'],
+  fields: ['name:ar', 'name:en'],
   moreFields: ['female:prayer_room', 'building', 'wheelchair', 'wikidata', 'capacity', 'opening_hours'],
 };
 

@@ -61,13 +61,6 @@ export const RULES = [
     },
   },
   {
-    id: 'missing_denom',
-    check: props => (props.religion === 'muslim' && (!props.denomination || props.denomination === 'unknown') ? {
-      title_ar: 'المذهب غير محدد (سني/شيعي)',
-      title_en: 'Denomination is unknown or unspecified',
-    } : null),
-  },
-  {
     id: 'size_too_small',
     check: (props, ctx) => (typeof props.size_area_m2 === 'number' && props.size_area_m2 < ctx.sizeMinM2 ? {
       title_ar: 'مبنى المسجد أصغر من المعتاد بشكل ملحوظ — تحقق من حدود المبنى',
