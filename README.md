@@ -2,7 +2,7 @@
 
 An interactive, offline-processed map of places of worship across Saudi Arabia,
 plus a "coverage gaps" analysis highlighting inhabited grid cells (by road
-density) that contain **zero** places of worship, and a data-improvement mode
+density) with **no mapped** place of worship nearby, and a data-improvement mode
 for finding and fixing OpenStreetMap tagging problems.
 
 The front-end is a Leaflet dashboard (Arabic RTL by default, with an English
@@ -166,7 +166,7 @@ the login dialog under "advanced settings".
 - **كثافة الأماكن (POI density):** heatmap + clustered markers, filterable by
   religion and last-edit date. Search ignores diacritics and spelling variants
   (أ/ا, ة/ه, ى/ي) and treats جامع and مسجد as the same word.
-- **فجوات التغطية (Coverage gaps):** continuous gradient of underserved cells,
+- **فجوات التغطية (Coverage gaps):** continuous gradient of inhabited cells with no mapped mosque nearby,
   with buttons to open the current view in iD or JOSM to add a mosque.
 - **تحسين البيانات (Data improvement):** flags mapping issues:
   1. **Missing amenity tag:** `building=mosque` without `amenity=place_of_worship`.

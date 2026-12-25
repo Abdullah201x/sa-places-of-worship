@@ -20,8 +20,8 @@
       <div class="topbar-center">
         <button type="button" id="btn-command-palette" class="topbar-search-trigger" title="لوحة الأوامر (Ctrl+K)">
           <span class="search-trigger-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></span>
-          <span class="search-trigger-text" data-lang="ar">ابحث أو نفّذ أمراً...</span>
-          <span class="search-trigger-text" data-lang="en">Search or command...</span>
+          <span class="search-trigger-text" data-lang="ar">ابحث عن مسجد أو أمر...</span>
+          <span class="search-trigger-text" data-lang="en">Find a mosque or command...</span>
           <kbd class="search-trigger-kbd">K</kbd>
         </button>
       </div>
@@ -199,14 +199,14 @@
       </div>
 
       <div id="gap-info-box" class="info-alert" style="display: none;">
-        <span>توضح فجوات التغطية الخلايا الجغرافية المأهولة بالسكان (بناءً على شبكة الطرق المكتشفة) والتي تحتوي على <strong>صفر</strong> من المساجد أو أماكن العبادة. تمثل البؤر الحمراء والبرتقالية عجزاً كبيراً في التغطية.</span>
+        <span>توضح فجوات التغطية مناطق مأهولة (بحسب شبكة الطرق) لا يوجد ضمن نحو 750 متراً منها مسجد أو مكان عبادة <strong>مسجّل في OpenStreetMap</strong>. قد يكون المسجد موجوداً على أرض الواقع ولم يُضف إلى الخارطة بعد. وكلما اقترب اللون من الأحمر زادت أولوية التحقق من المنطقة.</span>
       </div>
 
       <div id="gap-filter-box" class="control-group" style="display: none;">
         <h2 class="section-title">أولوية الفجوة السكنية (AI)</h2>
         <div class="chips-container" id="gap-urgency-filters" role="group" aria-label="تصفية فجوات التغطية حسب الأولوية">
           <button type="button" class="chip active" data-gap-urgency="all">جميع الفجوات</button>
-          <button type="button" class="chip" data-gap-urgency="high_urgency">الفجوات السكنية الحرجة فقط (أولوية ≥ 50)</button>
+          <button type="button" class="chip" data-gap-urgency="high_urgency">الفجوات السكنية ذات الأولوية العالية فقط (≥ 50)</button>
         </div>
       </div>
 
@@ -1300,7 +1300,7 @@
       <div class="palette-box">
         <div class="palette-input-wrap">
           <svg class="palette-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 5 5"/></svg>
-          <input type="search" id="command-palette-input" class="palette-input" role="combobox" aria-expanded="true" aria-controls="command-palette-results" aria-label="لوحة الأوامر والبحث السريع" placeholder="ابحث عن منطقة، أو قاعدة فحص، أو أمر..." autocomplete="off" spellcheck="false" />
+          <input type="search" id="command-palette-input" class="palette-input" role="combobox" aria-expanded="true" aria-controls="command-palette-results" aria-label="لوحة الأوامر والبحث السريع" placeholder="ابحث عن مسجد، أو منطقة، أو أمر..." autocomplete="off" spellcheck="false" />
           <kbd class="palette-esc-badge">ESC</kbd>
         </div>
         <div id="command-palette-results" class="palette-results" role="listbox" tabindex="-1" aria-label="النتائج"></div>

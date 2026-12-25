@@ -17,7 +17,7 @@
 
   <dl class="sign board">
     <div><dt>أماكن العبادة المرصودة</dt><dd>{{ stats.places_count | default(0) }}</dd></div>
-    <div><dt>فجوات التغطية السكانية</dt><dd>{{ stats.gaps_count | default(0) }}</dd></div>
+    <div><dt>فجوات التغطية (مناطق مأهولة بلا مسجد مسجّل)</dt><dd>{{ stats.gaps_count | default(0) }}</dd></div>
     <div><dt>اقتراحات ويكي بيانات</dt><dd>{{ stats.suggestions_count | default(0) }}</dd></div>
     <div><dt>نسبة التغطية (OSM / الإجمالي)</dt><dd>{{ "%.1f"|format(stats.coverage_pct|default(0)) }}%</dd></div>
   </dl>

@@ -37,7 +37,7 @@ const tr = (ar, en) => currentLang === 'ar' ? ar : en;
 const say = pair => esc(tr(...pair));
 const KINDS = {
   all: ['كل شيء', 'Everything'], qa: ['أماكن مسجلة', 'Mapped places'], change: ['تعديلات حديثة', 'Recent edits'],
-  gap: ['مناطق بلا مسجد', 'Blocks with no mosque'], ai: ['صور الأقمار', 'Satellite finds'], wiki: ['ويكي بيانات', 'Wikidata'],
+  gap: ['مناطق بلا مسجد مسجّل', 'Blocks with no mapped mosque'], ai: ['صور الأقمار', 'Satellite finds'], wiki: ['ويكي بيانات', 'Wikidata'],
 };
 
 let active = false, loading = false, saving = false, generation = 0;
