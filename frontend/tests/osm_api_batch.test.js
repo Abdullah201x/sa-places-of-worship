@@ -11,6 +11,7 @@ vi.stubGlobal('window', { location: { origin: 'https://manara.saudiosm.org', pat
 vi.stubGlobal('document', { title: '', querySelector: () => null, getElementById: () => null, dispatchEvent() {} });
 
 const { OsmApi } = await import('../src/osm_api.js');
+const { BUILDING_YES_RULE, outdatedRules } = await import('../src/presets.js');
 
 describe('OsmApi.redirectUri', () => {
   it('is always the site root, whichever page starts the login', () => {
@@ -27,6 +28,29 @@ describe('OsmApi.mergeEdits', () => {
     ]);
     expect(merged.set).toEqual({ 'name:en': 'A', denomination: 'sunni' });
     expect(merged.del.sort()).toEqual(['x', 'y']);
+  });
+
+  it('keeps every upgrade in queue order without changing the queued edits', () => {
+    const religion = { old: { religion: 'islam' }, replace: { religion: 'muslim' } };
+    const queued = [{ upgrade: [religion] }, { set: { 'name:en': 'A' } }, { upgrade: [BUILDING_YES_RULE] }];
+    const before = JSON.stringify(queued);
+    expect(OsmApi.mergeEdits(queued)).toEqual({ upgrade: [religion, BUILDING_YES_RULE], set: { 'name:en': 'A' } });
+    expect(JSON.stringify(queued)).toBe(before);
+  });
+
+  it('runs a later upgrade on the result of an earlier one', () => {
+    const merged = OsmApi.mergeEdits([{ upgrade: outdatedRules({ building: 'y' }) }, { upgrade: [BUILDING_YES_RULE] }]);
+    expect(OsmApi.applyEditsToTags({ building: 'y' }, merged)).toEqual({ building: 'mosque' });
+  });
+
+  it('applies set, setIfMissing and del after all the upgrades', () => {
+    const merged = OsmApi.mergeEdits([
+      { set: { denomination: 'shia' }, setIfMissing: { religion: 'christian', source: 's' } },
+      { upgrade: outdatedRules({ religion: 'islam', denomination: 'Sunni' }) },
+      { upgrade: [BUILDING_YES_RULE], del: ['note'] },
+    ]);
+    expect(OsmApi.applyEditsToTags({ religion: 'islam', denomination: 'Sunni', building: 'yes', note: 'n' }, merged))
+      .toEqual({ religion: 'muslim', denomination: 'shia', building: 'mosque', source: 's' });
   });
 });
 
@@ -53,6 +77,27 @@ describe('OsmApi.applyEdits', () => {
     expect(results.map(r => r.status)).toEqual(['success', 'success']);
     expect(close).toHaveBeenCalledWith(77);
     expect(report).not.toHaveBeenCalled(); // deferred to the caller
+  });
+
+  it('uploads both tag upgrades queued for one way, as restored from localStorage', async () => {
+    vi.spyOn(OsmApi, 'canEdit').mockReturnValue(true);
+    const tags = { amenity: 'place_of_worship', religion: 'islam', building: 'yes', name: 'م' };
+    vi.spyOn(OsmApi, 'fetchElement').mockResolvedValue({ tags, version: 3 });
+    vi.spyOn(OsmApi, 'openChangeset').mockResolvedValue(78);
+    const upload = vi.spyOn(OsmApi, '_uploadElement').mockResolvedValue(4);
+    vi.spyOn(OsmApi, 'closeChangeset').mockResolvedValue();
+
+    const items = JSON.parse(JSON.stringify([
+      { type: 'way', id: 2, expectedVersion: 3, edits: { upgrade: [BUILDING_YES_RULE] }, summary: 'building' },
+      { type: 'way', id: 2, expectedVersion: 3, edits: { upgrade: outdatedRules(tags) }, summary: 'outdated' },
+    ]));
+    const before = JSON.stringify(items);
+    const { results } = await OsmApi.applyEdits(items, { comment: 'c', source: 's', deferReport: true });
+
+    expect(upload).toHaveBeenCalledTimes(1);
+    expect(upload.mock.calls[0][4]).toEqual({ amenity: 'place_of_worship', religion: 'muslim', building: 'mosque', name: 'م' });
+    expect(results.map(r => r.status)).toEqual(['success', 'success']);
+    expect(JSON.stringify(items)).toBe(before);
   });
 
   it('classifies a mid-flight version mismatch as a conflict, not an error', async () => {
