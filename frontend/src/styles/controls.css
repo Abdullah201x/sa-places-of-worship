@@ -80,24 +80,3 @@ input[type='range'] { width: 100%; height: 28px; margin: 0; cursor: pointer; }
 .warn-text { display: block; }
 .problem-text { color: var(--red-text); font-weight: 500; }
 .warn-box { display: grid; gap: 8px; justify-items: start; }
-
-.toast-notification {
-  position: fixed;
-  inset-block-end: calc(var(--foot) + 18px);
-  inset-inline-start: 50%;
-  z-index: 3000;
-  width: max-content;
-  max-width: min(520px, 100vw - 32px);
-  padding: 11px 20px;
-  border-radius: 8px;
-  background: var(--ink);
-  color: #fff;
-  transform: translateX(-50%);
-  animation: toast-in .2s ease-out;
-}
-[dir='rtl'] .toast-notification { transform: translateX(50%); }
-.toast-notification.error { background: var(--stop); }
-.toast-notification.leaving { animation: toast-out .25s ease-in forwards; }
-.toast-link { font-weight: 500; }
-@keyframes toast-in { from { opacity: 0; } }
-@keyframes toast-out { to { opacity: 0; } }

@@ -58,6 +58,40 @@ describe('review answers', () => {
     expect(JSON.parse(stored.manara_review_answers)['wiki/Q1']).toEqual({ answer: 'unsure', sent: true });
   });
 
+  it('keeps what another tab stored since this one read the answers', async () => {
+    const first = await load();
+    const second = await load();
+    await first.save('wiki', 'Q1', 'confirmed');
+    second.get('wiki', 'Q1');
+    await first.save('wiki', 'Q2', 'dismissed');
+    await first.save('wiki', 'Q1', 'unsure');
+    await second.save('wiki', 'Q3', 'confirmed');
+    expect(read()).toEqual({ 'wiki/Q1': { answer: 'unsure' }, 'wiki/Q2': { answer: 'dismissed' }, 'wiki/Q3': { answer: 'confirmed' } });
+  });
+
+  it('does not put an answer back that another tab changed while it was being sent', async () => {
+    stored.osm_access_token = 'x';
+    const answers = await load();
+    let done;
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(resolve => { done = resolve; })));
+    const saving = answers.save('wiki', 'Q1', 'confirmed');
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
+    stored.manara_review_answers = JSON.stringify({ 'wiki/Q1': { answer: 'dismissed' } });
+    done({ ok: true });
+    await saving;
+    expect(read()['wiki/Q1']).toEqual({ answer: 'dismissed' });
+  });
+
+  it('keeps every answer of this page when the browser store is full', async () => {
+    const answers = await load();
+    await answers.save('wiki', 'Q1', 'confirmed');
+    localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+    await answers.save('wiki', 'Q1', 'unsure');
+    await answers.save('wiki', 'Q2', 'dismissed');
+    expect(answers.get('wiki', 'Q1')).toBe('unsure');
+    expect(answers.get('wiki', 'Q2')).toBe('dismissed');
+  });
+
   it('takes answers from other devices but never over one that is not sent yet', async () => {
     const answers = await load();
     await answers.save('wiki', 'Q1', 'confirmed');

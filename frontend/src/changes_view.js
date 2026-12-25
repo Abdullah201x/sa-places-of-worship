@@ -103,6 +103,7 @@ let changesSelectedIdx = 0;
 let changesCallbacks = {};
 let latestSeenId = 0;
 let pendingIncomingChanges = [];
+let loadFailed = false; // the last full load did not arrive
 
 export function isChangesWorkspaceOpen() {
   return changesActive;
@@ -183,7 +184,8 @@ export function setupChangesWorkspace(callbacks = {}) {
 
   // Global keyboard shortcuts for Changes workspace
   document.addEventListener('keydown', (e) => {
-    if (!changesActive) return;
+    // Ctrl+R, Ctrl+A and Ctrl+C belong to the browser, not to the triage keys.
+    if (!changesActive || e.ctrlKey || e.metaKey || e.altKey) return;
 
     const tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
@@ -198,7 +200,7 @@ export function setupChangesWorkspace(callbacks = {}) {
     } else if (key === 'k' || e.key === 'ArrowUp') {
       e.preventDefault();
       moveChangesSelection(-1);
-    } else if (e.key === 'Enter') {
+    } else if (e.key === 'Enter' && tag !== 'button' && tag !== 'a') {
       e.preventDefault();
       inspectSelectedChange();
     } else if (key === 'a') {
@@ -290,7 +292,9 @@ function renderChangesTable() {
     emptyTr.className = 'changes-empty-row';
     emptyTr.innerHTML = `
       <td colspan="8" class="qa-empty-cell">
-        ${currentLang === 'ar' ? 'لا توجد تغييرات مطابقة للتصفية الحالية' : 'No changes match current filters'}
+        ${loadFailed && !changesList.length
+    ? (currentLang === 'ar' ? 'تعذر تحميل التغييرات. ستُعاد المحاولة خلال دقيقة.' : 'Could not load the changes. Trying again within a minute.')
+    : (currentLang === 'ar' ? 'لا توجد تغييرات مطابقة للتصفية الحالية' : 'No changes match current filters')}
       </td>
     `;
     tbody.appendChild(emptyTr);
@@ -430,18 +434,30 @@ function openSelectedOsmose() {
 function loadChanges() {
   if (changesCallbacks.fetchChanges) {
     changesCallbacks.fetchChanges().then(changes => {
+      loadFailed = !changes;
       if (changes) {
+        clearIncomingChanges(); // the full list already holds them
         setChanges(changes);
+      } else if (!changesList.length) {
+        renderChangesTable();
       }
     });
   }
 }
 
 function pollNewChanges() {
-  if (!changesCallbacks.fetchChanges || !latestSeenId) return;
-  changesCallbacks.fetchChanges(latestSeenId).then(newItems => {
-    if (newItems && newItems.length) {
-      pendingIncomingChanges.push(...newItems);
+  if (!changesCallbacks.fetchChanges) return;
+  if (!latestSeenId) {
+    loadChanges();
+    return;
+  }
+  changesCallbacks.fetchChanges(latestSeenId).then(items => {
+    // Changes already waiting behind the bar must not be added again by the next poll.
+    const known = new Set([...pendingIncomingChanges, ...changesList].map(c => c.id));
+    const newItems = (items || []).filter(c => !known.has(c.id));
+    if (newItems.length) {
+      pendingIncomingChanges.unshift(...newItems);
+      latestSeenId = Math.max(latestSeenId, ...newItems.map(c => c.id));
       const newBar = document.getElementById('changes-new-bar');
       if (newBar) {
         newBar.classList.remove('hidden');
@@ -453,12 +469,15 @@ function pollNewChanges() {
   });
 }
 
+function clearIncomingChanges() {
+  pendingIncomingChanges = [];
+  document.getElementById('changes-new-bar')?.classList.add('hidden');
+}
+
 function flushIncomingChanges() {
   if (!pendingIncomingChanges.length) return;
   const combined = [...pendingIncomingChanges, ...changesList];
-  pendingIncomingChanges = [];
-  const newBar = document.getElementById('changes-new-bar');
-  if (newBar) newBar.classList.add('hidden');
+  clearIncomingChanges();
   setChanges(combined);
 }
 

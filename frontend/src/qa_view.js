@@ -183,8 +183,9 @@ export function setupQAWorkspace(callbacks = {}) {
     inspectSelectedQAIssue();
   });
 
-  // Global keyboard shortcuts for QA workspace
-  document.addEventListener('keydown', (e) => {
+  // Global keyboard shortcuts for QA workspace. On the window and before every other
+  // handler: focus mode and the map use the same keys for the place behind the list.
+  window.addEventListener('keydown', (e) => {
     if (!qaActive) {
       // 'L' key toggles into QA workspace from map
       const tag = (e.target.tagName || '').toLowerCase();
@@ -199,7 +200,10 @@ export function setupQAWorkspace(callbacks = {}) {
     const tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
 
+    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.auth-overlay:not(.hidden)')) return;
+
     const key = shortcutKey(e);
+    if (['l', 'Escape', 'j', 'k', 'ArrowDown', 'ArrowUp', 'Enter', 'f', 's'].includes(key)) e.stopImmediatePropagation();
     if (key === 'l' || key === 'Escape') {
       e.preventDefault();
       closeQAWorkspace();
@@ -219,7 +223,7 @@ export function setupQAWorkspace(callbacks = {}) {
       e.preventDefault();
       markSelectedQAIssue('skipped');
     }
-  });
+  }, true);
 }
 
 export function setQAIssues(issues) {

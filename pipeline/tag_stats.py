@@ -75,6 +75,10 @@ _RAW_PROP_TO_TAG = {
 }
 
 
+# The only OSM keys props_to_tags() can recover.
+SNAPSHOT_TAG_KEYS = frozenset(_RAW_PROP_TO_TAG.values())
+
+
 def props_to_tags(props):
     """Rebuild the place's real OSM tags from its GeoJSON properties.
 

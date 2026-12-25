@@ -11,7 +11,7 @@
 import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { interpolateGapScore, gapPixel, invertedMask } from './gap_field.js';
+import { gapSampler, gapPixel, invertedMask } from './gap_field.js';
 
 // The default worker URL is derived from the bundle's own location, which does
 // not hold the worker file after bundling; point at the emitted asset instead.
@@ -692,9 +692,8 @@ const GAP_PAD = 0.2;
 
 class GlGapLayer {
   constructor(scoreByCell, maxScore, { gridSize }) {
-    this.scoreByCell = scoreByCell;
+    this.scoreAt = gapSampler(scoreByCell, gridSize);
     this.maxScore = maxScore || 1;
-    this.gridSize = gridSize;
     this._map = null;
   }
 
@@ -763,7 +762,7 @@ class GlGapLayer {
       const lat = latOf(yTop + (yBottom - yTop) * (j + 0.5) / ch);
       for (let i = 0; i < cw; i++) {
         const lon = tl.lng + (br.lng - tl.lng) * (i + 0.5) / cw;
-        const px = gapPixel(interpolateGapScore(this.scoreByCell, this.gridSize, lon, lat), this.maxScore);
+        const px = gapPixel(this.scoreAt(lon, lat), this.maxScore);
         if (!px) continue;
         const o = (j * cw + i) * 4;
         img.data[o] = px[0]; img.data[o + 1] = px[1]; img.data[o + 2] = px[2]; img.data[o + 3] = Math.round(px[3] * 255);

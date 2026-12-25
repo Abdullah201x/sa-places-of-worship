@@ -48,6 +48,99 @@ const queued = (id, version) => ({ type: 'node', id, expectedVersion: version, f
 const node = (id, version, tags = '') => `<osm version="0.6"><node id="${id}" version="${version}" lat="24.7" lon="46.7">${tags}</node></osm>`;
 const queue = page => page.evaluate(() => JSON.parse(localStorage.getItem('manara_pending_edits_v1')).map(i => i.id));
 
+const mosques = [
+  { osm_type: 'way', osm_id: 20, geom_type: 'Polygon', name: 'مسجد', building: 'mosque', version: 2, edited_at: '2026-01-01' },
+  { osm_type: 'node', osm_id: 30, geom_type: 'Point', name: 'مسجد الحي', version: 1, edited_at: '2026-01-04' },
+].map((properties, i) => ({ type: 'Feature', properties, geometry: { type: 'Point', coordinates: [46.6779 + i / 100, 24.7121] } }));
+const showMosques = page => page.route('**/data/**', route => route.fulfill({
+  json: route.request().url().includes('places_of_worship_sa.geojson') ? { type: 'FeatureCollection', features: mosques } : {} }));
+const stored = (page, key) => page.evaluate(k => JSON.parse(localStorage.getItem(k)) || {}, key);
+
+test('an upload that ends late answers its own question, not the one in hand', async ({ page }) => {
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await fakeOsm(page, async (path, request) => {
+    if (path !== 'way/20') return undefined;
+    if (request.method() === 'GET') return '<osm version="0.6"><way id="20" version="2"><tag k="building" v="mosque"/></way></osm>';
+    await held;
+    return '3';
+  });
+  await showMosques(page);
+  await open(page, '/review#lang=en');
+  await page.locator('[data-kind=qa]').click();
+  await page.locator('.desk-areas [data-area=""]').click();
+  const answer = text => page.locator('.desk-answers button', { hasText: text }).click();
+  await answer('Yes, it’s a mosque');
+  const uploading = page.waitForRequest(r => r.method() === 'PUT' && r.url().endsWith('/way/20'));
+  await page.locator('#edit-overlay .auth-submit-btn').click();
+  await uploading;
+  await page.keyboard.press('Escape');
+  await answer('Leave it for someone else');
+  await expect(page.locator('.desk-ask')).toContainText('know this mosque’s name');
+  await answer('Yes, I know it');
+  release();
+  const answers = async () => Object.fromEntries(Object.entries(await stored(page, 'manara_review_answers')).map(([k, v]) => [k, v.answer]));
+  await expect.poll(async () => (await answers())['issue/way/20@2/missing_amenity']).toBe('fixed');
+  expect((await answers())['issue/way/20@2/missing_name']).toBe('confirmed');
+  await expect(page.locator('.desk-ask')).toHaveText('Fix it now');
+});
+
+test('keys in the QA list act on its row, not on the place behind it', async ({ page }) => {
+  await showMosques(page);
+  let josm = 0;
+  await page.route('http://127.0.0.1:8111/**', route => { josm++; return route.fulfill({ body: 'OK' }); });
+  await open(page, '/#mode=improve&place=way/20&lang=en');
+  await expect(page.locator('#sb-selection')).toContainText('way/20');
+  await page.keyboard.press('l');
+  const row = page.locator('.qa-row.selected .qa-cell-obj');
+  await expect(row).toHaveText('way/20');
+  while (await row.textContent() !== 'node/30') await page.keyboard.press('j');
+  await page.keyboard.press('f');
+  await expect(page.locator('.qa-row.selected .qa-cell-status')).toContainText('Fixed');
+  expect(Object.keys(await stored(page, 'gcc_review_marks'))).toEqual(['node/30']);
+  expect(josm).toBe(0);
+
+  // Looking at a row starts focus mode; back in the list, its keys must not act either.
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#qa-workspace')).toBeHidden();
+  await page.keyboard.press('l');
+  await expect(row).toHaveText('way/20');
+  await page.keyboard.press('s');
+  await expect.poll(async () => (await stored(page, 'gcc_review_marks'))['way/20']?.status).toBe('skipped');
+  expect((await stored(page, 'gcc_review_marks'))['node/30'].status).toBe('fixed');
+});
+
+test('rejecting a sprint tile never rejects one the dialog was closed for', async ({ page }) => {
+  await fakeOsm(page, () => undefined);
+  const tile = (id, lon) => ({ tile_id: id, bbox: [lon, 24.7, lon + 0.02, 24.72], state: 'mapped', rev: 3, workload: 1, mapped_by: 1, lock: null });
+  const tiles = [tile('1:1', 46.7), tile('2:1', 46.72)];
+  const rejected = [];
+  // Match nested tile routes too. A wildcard attached to "test" stops at "/".
+  await page.route(url => /^\/api\/v1\/sprints\/test(?:\/tiles(?:\/[^/]+)?)?$/.test(url.pathname), route => {
+    const { pathname } = new URL(route.request().url());
+    if (route.request().method() === 'PUT') {
+      const id = decodeURIComponent(pathname.split('/').pop());
+      rejected.push(id);
+      return route.fulfill({ json: { ...tiles.find(x => x.tile_id === id), state: 'invalidated', rev: 4 } });
+    }
+    return route.fulfill({ json: pathname.endsWith('/tiles') ? { rev_max: 3, tiles } : { id: 1, slug: 'test', title: { en: 'Test' }, hashtag: '#t', status: 'active' } });
+  });
+  await page.goto('/tasks?sprint=test', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.tile-cell')).toHaveCount(2);
+  await page.locator('#btn-view-grid').click();
+  await page.locator('[data-tile-id="1:1"]').click();
+  await page.keyboard.press('x');
+  await page.locator('#btn-cancel-invalidate').focus();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#invalidate-modal')).toBeHidden();
+  await page.locator('[data-tile-id="2:1"]').click();
+  await page.locator('#btn-action-invalidate').click();
+  await page.locator('#invalidate-reason-input').fill('Missing outline');
+  await page.locator('#btn-confirm-invalidate').click();
+  await expect(page.locator('.inspector-state-pill')).toHaveClass(/invalidated/);
+  expect(rejected).toEqual(['2:1']);
+});
+
 test('a fix queued while a batch uploads is kept', async ({ page }) => {
   let release;
   const held = new Promise(resolve => { release = resolve; });

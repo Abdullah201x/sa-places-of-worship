@@ -34,7 +34,7 @@
         </tr>
         <tr>
           <th scope="row">الديانة / المذهب</th>
-          <td>{{ place.religion or 'مسلم' }} {% if place.denomination %}({{ place.denomination }}){% endif %}</td>
+          <td>{{ 'غير محددة' if place.religion == 'unknown' else place.religion or 'مسلم' }} {% if place.denomination and place.denomination != 'unknown' %}({{ place.denomination }}){% endif %}</td>
         </tr>
         <tr>
           <th scope="row">الإحداثيات الجغرافية</th>

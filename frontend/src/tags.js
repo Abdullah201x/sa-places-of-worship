@@ -2,7 +2,7 @@
 import './styles/fonts.css';
 import './styles/page.css';
 import './translations_static.js';
-import { currentLang, setLanguage, addTranslations } from './i18n.js';
+import { currentLang, setLanguage, addTranslations, fmtNum } from './i18n.js';
 import { ArabicText } from './arabic.js';
 import { escapeHtml } from './escape.js';
 import { initAnalytics } from './analytics.js';
@@ -85,7 +85,7 @@ function updateStatsRibbon() {
   const totalAnalyzed = allTagDocs.find(d => d.usage_sa)?.usage_sa?.count || 14022;
   const ribbonCount = document.getElementById('ribbon-total-places');
   const ribbonTags = document.getElementById('ribbon-cataloged-tags');
-  if (ribbonCount) ribbonCount.textContent = totalAnalyzed.toLocaleString();
+  if (ribbonCount) ribbonCount.textContent = fmtNum(totalAnalyzed);
   if (ribbonTags) ribbonTags.textContent = allTagDocs.length.toString();
 }
 
@@ -152,11 +152,11 @@ export function createTagCard(doc, lang) {
   // Live usage box
   let usageHtml = '';
   if (doc.usage_sa) {
-    const count = doc.usage_sa.count?.toLocaleString() || '0';
+    const count = fmtNum(doc.usage_sa.count || 0);
     const pct = doc.usage_sa.percentage ? `${doc.usage_sa.percentage}%` : '';
     const withKeys = Object.entries(doc.usage_sa.with_key || {})
       .slice(0, 5)
-      .map(([k, c]) => `<span class="cooccur-pill">${escapeHtml(k)} (${c.toLocaleString()})</span>`)
+      .map(([k, c]) => `<span class="cooccur-pill">${escapeHtml(k)} (${fmtNum(c)})</span>`)
       .join('');
 
     usageHtml = `
@@ -370,7 +370,8 @@ function setupSearchAndFilters() {
 
   // Global Keyboard Shortcuts (/ to search, Esc to clear)
   window.addEventListener('keydown', (e) => {
-    if (e.key === '/' && document.activeElement !== searchInput) {
+    const typing = e.target.closest?.('input, textarea, select');
+    if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       searchInput?.focus();
       searchInput?.select();

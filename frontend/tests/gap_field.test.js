@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { gapScoreToColor, interpolateGapScore, gapPixel, worldPixel, invertedMask, GAP_GRADIENT_STOPS, filterCoveredGaps, parseGapCell } from '../src/gap_field.js';
+import { gapScoreToColor, gapSampler, gapPixel, worldPixel, invertedMask, GAP_GRADIENT_STOPS, filterCoveredGaps, parseGapCell } from '../src/gap_field.js';
 import golden from './gap_coverage_golden.json';
 import { wantsGl } from '../src/map_kit.js';
 
@@ -13,7 +13,7 @@ describe('gapScoreToColor', () => {
   });
 });
 
-describe('interpolateGapScore', () => {
+describe('gapSampler', () => {
   const g = 0.004;
   const cells = new Map([['10,20', 10], ['11,20', 20], ['10,21', 30], ['11,21', 40]]);
   // Cell (gx, gy) has its value at its centre: ((gx + 0.5) * g, (gy + 0.5) * g).
@@ -21,16 +21,38 @@ describe('interpolateGapScore', () => {
 
   it('returns the cell value at a cell centre', () => {
     const [lon, lat] = at(10, 20);
-    expect(interpolateGapScore(cells, g, lon, lat)).toBeCloseTo(10);
+    expect(gapSampler(cells, g)(lon, lat)).toBeCloseTo(10);
   });
 
   it('blends the four surrounding cells in the middle', () => {
     const lon = (11 * g), lat = (21 * g); // corner shared by the four cells
-    expect(interpolateGapScore(cells, g, lon, lat)).toBeCloseTo(25);
+    expect(gapSampler(cells, g)(lon, lat)).toBeCloseTo(25);
   });
 
   it('is zero away from any cell', () => {
-    expect(interpolateGapScore(cells, g, 40, 20)).toBe(0);
+    expect(gapSampler(cells, g)(40, 20)).toBe(0);
+  });
+
+  it('gives the same field in any order of samples', () => {
+    const cell = (gx, gy) => cells.get(`${gx},${gy}`) || 0;
+    const plain = (lon, lat) => {
+      const fx = lon / g - 0.5, fy = lat / g - 0.5;
+      const x = Math.floor(fx), y = Math.floor(fy), tx = fx - x, ty = fy - y;
+      return (cell(x, y) * (1 - tx) + cell(x + 1, y) * tx) * (1 - ty) + (cell(x, y + 1) * (1 - tx) + cell(x + 1, y + 1) * tx) * ty;
+    };
+    const points = [];
+    for (let y = 18; y < 24; y += 0.3) for (let x = 8; x < 14; x += 0.3) points.push([x * g, y * g]);
+    const score = gapSampler(cells, g);
+    for (const [lon, lat] of [...points, ...points.toReversed()]) expect(score(lon, lat)).toBeCloseTo(plain(lon, lat), 9);
+  });
+
+  it('builds no key per sample: a redraw asks for about 250,000 of them on every map move', () => {
+    const counted = new Map(cells);
+    let lookups = 0;
+    counted.get = key => { lookups++; return Map.prototype.get.call(counted, key); };
+    const score = gapSampler(counted, g);
+    for (let i = 0; i < 1000; i++) score(10.5 * g + i * 1e-6, 20.5 * g);
+    expect(lookups).toBe(0);
   });
 });
 

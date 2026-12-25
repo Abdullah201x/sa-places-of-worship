@@ -140,40 +140,54 @@
           <table class="community-table" id="regions-table">
             <thead>
               <tr>
-                <th data-sort="name" class="sortable-th">
-                  <span data-lang="ar">المنطقة الإدارية</span>
-                  <span data-lang="en">Province</span>
-                  <span class="sort-indicator"></span>
+                <th data-sort="name" class="sortable-th" aria-sort="none">
+                  <button type="button">
+                    <span data-lang="ar">المنطقة الإدارية</span>
+                    <span data-lang="en">Province</span>
+                    <span class="sort-indicator" aria-hidden="true"></span>
+                  </button>
                 </th>
-                <th data-sort="places_count" class="sortable-th num-col active-sort">
-                  <span data-lang="ar">الأماكن المرصودة</span>
-                  <span data-lang="en">Mapped Places</span>
-                  <span class="sort-indicator">↓</span>
+                <th data-sort="places_count" class="sortable-th num-col active-sort" aria-sort="descending">
+                  <button type="button">
+                    <span data-lang="ar">الأماكن المرصودة</span>
+                    <span data-lang="en">Mapped Places</span>
+                    <span class="sort-indicator" aria-hidden="true">↓</span>
+                  </button>
                 </th>
-                <th data-sort="coverage_pct" class="sortable-th num-col">
-                  <span data-lang="ar">نسبة التغطية</span>
-                  <span data-lang="en">Coverage Ratio</span>
-                  <span class="sort-indicator"></span>
+                <th data-sort="coverage_pct" class="sortable-th num-col" aria-sort="none">
+                  <button type="button">
+                    <span data-lang="ar">نسبة التغطية</span>
+                    <span data-lang="en">Coverage Ratio</span>
+                    <span class="sort-indicator" aria-hidden="true"></span>
+                  </button>
                 </th>
-                <th data-sort="gaps_count" class="sortable-th num-col">
-                  <span data-lang="ar">فجوات التغطية</span>
-                  <span data-lang="en">Coverage Gaps</span>
-                  <span class="sort-indicator"></span>
+                <th data-sort="gaps_count" class="sortable-th num-col" aria-sort="none">
+                  <button type="button">
+                    <span data-lang="ar">فجوات التغطية</span>
+                    <span data-lang="en">Coverage Gaps</span>
+                    <span class="sort-indicator" aria-hidden="true"></span>
+                  </button>
                 </th>
-                <th data-sort="suggestions_count" class="sortable-th num-col">
-                  <span data-lang="ar">اقتراحات ويكي بيانات</span>
-                  <span data-lang="en">Wikidata Suggestions</span>
-                  <span class="sort-indicator"></span>
+                <th data-sort="suggestions_count" class="sortable-th num-col" aria-sort="none">
+                  <button type="button">
+                    <span data-lang="ar">اقتراحات ويكي بيانات</span>
+                    <span data-lang="en">Wikidata Suggestions</span>
+                    <span class="sort-indicator" aria-hidden="true"></span>
+                  </button>
                 </th>
-                <th data-sort="qibla_deviated_count" class="sortable-th num-col">
-                  <span data-lang="ar">انحراف القبلة</span>
-                  <span data-lang="en">Qibla Deviation</span>
-                  <span class="sort-indicator"></span>
+                <th data-sort="qibla_deviated_count" class="sortable-th num-col" aria-sort="none">
+                  <button type="button">
+                    <span data-lang="ar">انحراف القبلة</span>
+                    <span data-lang="en">Qibla Deviation</span>
+                    <span class="sort-indicator" aria-hidden="true"></span>
+                  </button>
                 </th>
-                <th data-sort="anomalies_count" class="sortable-th num-col">
-                  <span data-lang="ar">شذوذ هندسي</span>
-                  <span data-lang="en">ML Anomalies</span>
-                  <span class="sort-indicator"></span>
+                <th data-sort="anomalies_count" class="sortable-th num-col" aria-sort="none">
+                  <button type="button">
+                    <span data-lang="ar">شذوذ هندسي</span>
+                    <span data-lang="en">ML Anomalies</span>
+                    <span class="sort-indicator" aria-hidden="true"></span>
+                  </button>
                 </th>
               </tr>
             </thead>

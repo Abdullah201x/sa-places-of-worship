@@ -497,10 +497,12 @@ export function openEditDialog(props, fixId, onSaved) {
       uploadBtn.disabled = true;
       uploadBtn.textContent = t('editUploading');
       const ok = await uploadSingle(item, comment.area.value, source.value);
+      // The form can be closed while it uploads and opened again for another place.
+      const current = uploadBtn.isConnected;
       if (ok) {
-        close();
+        if (current) close();
         onSaved?.(true);
-        if (FocusMode.isActive()) {
+        if (current && FocusMode.isActive()) {
           FocusMode.goToNearestSimilarIssue();
         }
       }

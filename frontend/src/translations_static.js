@@ -370,6 +370,7 @@ addStaticTranslations({
   "عسير (SA-14)": "Asir (SA-14)",
   "إعدادات الحساب والخصوصية": "Account and privacy settings",
   "الأقسام الرئيسية": "Main sections",
+  "جارٍ تحميل فهرس البيانات...": "Loading the file index...",
   "المزيد": "More",
   "النتائج": "Results",
   "محتويات الصفحة": "On this page",

@@ -5,6 +5,7 @@
 const KEY = 'manara_review_answers';
 const URL = '/api/v1/reviews/answers';
 let answers = null;
+let unsaved = false; // the last write failed, so this page knows more than the browser store
 const sending = new Map(); // key -> the request on its way
 let resending = null;
 
@@ -18,12 +19,36 @@ function all() {
   return answers;
 }
 
+// Another tab may have stored answers since this one read them. Take those in before
+// changing anything, or the next write would erase them.
+function refresh() {
+  const mine = all();
+  if (unsaved) return mine;
+  try {
+    for (const [key, entry] of Object.entries(JSON.parse(localStorage.getItem(KEY)) || {})) {
+      if (mine[key]?.answer !== entry.answer) mine[key] = entry;
+      else if (entry.sent) mine[key].sent = true;
+    }
+  } catch {
+    // Nothing readable in the store: carry on with what this page has.
+  }
+  return mine;
+}
+
 function store() {
   try {
     localStorage.setItem(KEY, JSON.stringify(answers));
+    unsaved = false;
   } catch {
     // Private browsing or a full store: the answer still counts until the page closes.
+    unsaved = true;
   }
+}
+
+function markSent(key, entry) {
+  if (refresh()[key] !== entry) return; // answered again since
+  entry.sent = true;
+  store();
 }
 
 async function send(body) {
@@ -54,7 +79,7 @@ export const ReviewAnswers = {
   async save(kind, ref, answer) {
     const key = `${kind}/${ref}`;
     const entry = { answer };
-    all()[key] = entry;
+    refresh()[key] = entry;
     store();
     if (!signedIn()) return true;
     // A changed answer waits for the one before it, so the older can never arrive last.
@@ -67,8 +92,7 @@ export const ReviewAnswers = {
     const result = await mine;
     if (sending.get(key) === mine) sending.delete(key);
     if (result !== 'ok') return false;
-    entry.sent = true;
-    store();
+    markSent(key, entry);
     return true;
   },
 
@@ -88,9 +112,9 @@ export const ReviewAnswers = {
       const waiting = () => Object.keys(all()).filter(key => !all()[key]?.sent).length;
       if (!signedIn()) return waiting();
       let requests = 0;
-      for (const key of Object.keys(all())) {
+      for (const key of Object.keys(refresh())) {
         if (requests >= 50 || !signedIn()) break;
-        let entry = all()[key];
+        let entry = refresh()[key];
         if (!entry || entry.sent) continue;
         while (sending.has(key)) {
           await sending.get(key);
@@ -115,10 +139,7 @@ export const ReviewAnswers = {
         }
         requests++;
         if (result === 'ok') {
-          if (all()[key] === entry) {
-            entry.sent = true;
-            store();
-          }
+          markSent(key, entry);
         } else if (result === 'stop') {
           break;
         }
@@ -134,7 +155,7 @@ export const ReviewAnswers = {
     try {
       const res = await fetch(URL, { signal: AbortSignal.timeout(10000) });
       if (!res.ok) return;
-      const mine = all();
+      const mine = refresh();
       for (const [key, answer] of Object.entries((await res.json()).answers || {})) {
         if (!mine[key] || mine[key].sent) mine[key] = { answer, sent: true };
       }

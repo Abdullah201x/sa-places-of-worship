@@ -509,7 +509,7 @@ function openForm(item) {
     return openAddMosqueComposer(task.lat, task.lon, { qid: p.qid, name_ar: p.name_ar, name_en: p.name_en, wikidata: p.qid });
   }
   if (!availableFixes(task.props).includes(issue)) return advance();
-  openEditDialog(task.props, issue, uploaded => uploaded ? finish('fixed') : advance());
+  openEditDialog(task.props, issue, uploaded => finish(uploaded ? 'fixed' : null, item));
   const field = document.querySelector('#edit-overlay [data-field]');
   if (next === 'edit-other' && field) {
     field.value = '';
@@ -518,12 +518,18 @@ function openForm(item) {
   }
 }
 
-function finish(result) {
-  if (screen !== 'fix' || !now) return;
-  now.answer = result;
-  save(now, result);
-  forgetOutline(now.task.ref);
-  advance();
+// An upload can end after the mapper has moved on: its answer belongs to the
+// question it was opened for, and the one in hand stays.
+function finish(result, item = now) {
+  if (!item) return;
+  const inHand = screen === 'fix' && item === now;
+  if (!inHand && result !== 'fixed') return;
+  if (result) {
+    item.answer = result;
+    save(item, result);
+    forgetOutline(item.task.ref);
+  }
+  if (inHand) advance();
 }
 
 function forward() {
@@ -570,7 +576,7 @@ function act(action) {
   }
   if (action === 'fix') return openForm(now);
   if (action === 'josm') return editInJOSM(task.lat, task.lon, task.props);
-  if (action === 'fixed') return finish('fixed');
+  if (action === 'fixed') return screen === 'fix' && finish('fixed');
   if (action === 'leave') return advance();
 }
 

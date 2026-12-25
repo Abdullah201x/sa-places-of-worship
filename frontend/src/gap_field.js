@@ -31,21 +31,45 @@ export function gapScoreToColor(t) {
 // spans [gx*G, (gx+1)*G) (calculate_gaps.py uses int(lon/G)), so its value sits
 // at the cell centre: shift by half a cell before interpolating, otherwise the
 // whole field is offset ~220 m south-west.
-export function interpolateGapScore(scoreByCell, gridSize, lon, lat) {
-  const cell = (gx, gy) => scoreByCell.get(gx + ',' + gy) || 0;
-  const fx = lon / gridSize - 0.5;
-  const fy = lat / gridSize - 0.5;
-  const x0 = Math.floor(fx), y0 = Math.floor(fy);
-  const tx = fx - x0, ty = fy - y0;
+//
+// Returns score(lon, lat). A redraw asks for ~250,000 samples row by row, so the
+// "gx,gy" keys are turned into rows of numbers once, and the two rows and four
+// cells of the last sample are kept instead of building key strings per sample.
+export function gapSampler(scoreByCell, gridSize) {
+  const rows = new Map(); // gy -> Map(gx -> score)
+  scoreByCell.forEach((score, key) => {
+    const [gx, gy] = key.split(',').map(Number);
+    let row = rows.get(gy);
+    if (!row) rows.set(gy, row = new Map());
+    row.set(gx, score);
+  });
 
-  const s00 = cell(x0, y0);
-  const s10 = cell(x0 + 1, y0);
-  const s01 = cell(x0, y0 + 1);
-  const s11 = cell(x0 + 1, y0 + 1);
-
-  const top = s00 + (s10 - s00) * tx;
-  const bottom = s01 + (s11 - s01) * tx;
-  return top + (bottom - top) * ty;
+  let x0 = NaN, y0 = NaN;
+  let lower, upper;
+  let s00 = 0, s10 = 0, s01 = 0, s11 = 0;
+  return (lon, lat) => {
+    const fx = lon / gridSize - 0.5;
+    const fy = lat / gridSize - 0.5;
+    const x = Math.floor(fx), y = Math.floor(fy);
+    if (y !== y0) {
+      y0 = y;
+      lower = rows.get(y);
+      upper = rows.get(y + 1);
+      x0 = NaN;
+    }
+    if (!lower && !upper) return 0;
+    if (x !== x0) {
+      x0 = x;
+      s00 = lower?.get(x) || 0;
+      s10 = lower?.get(x + 1) || 0;
+      s01 = upper?.get(x) || 0;
+      s11 = upper?.get(x + 1) || 0;
+    }
+    const tx = fx - x, ty = fy - y;
+    const top = s00 + (s10 - s00) * tx;
+    const bottom = s01 + (s11 - s01) * tx;
+    return top + (bottom - top) * ty;
+  };
 }
 
 // RGBA for one sample, or null where the score is too small to draw.
