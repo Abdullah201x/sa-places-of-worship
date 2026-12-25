@@ -204,34 +204,38 @@ def bind_verified_marks(cur, changeset_id: int, osm_uid: int, objects: list[dict
     return cur.rowcount
 
 
-def bind_sprint_tiles(cur, objects: list[dict]) -> int:
-    """Flag matching sprint tiles as pending_refresh when touched places are within their bbox."""
+def bind_sprint_tiles(conn, cur, objects: list[dict]) -> int:
+    """Flag matching sprint tiles as pending_refresh when touched places are within their bbox.
+
+    Runs inside a savepoint, so a failure here never loses the verified edit record."""
     if not objects:
         return 0
     types = [obj["type"] for obj in objects]
     ids = [obj["id"] for obj in objects]
     try:
-        cur.execute("""
-            WITH touched AS (
-                SELECT * FROM unnest(%s::text[], %s::bigint[]) AS t(osm_type, osm_id)
-            ),
-            targets AS (
-                SELECT p.geom
-                FROM touched t
-                JOIN places p ON (t.osm_type = p.osm_type AND t.osm_id = p.osm_id)
-                              OR (t.osm_type = 'node' AND p.poi_node_id = t.osm_id)
-            )
-            UPDATE sprint_tiles st
-            SET pending_refresh = TRUE
-            FROM targets tg
-            WHERE ST_Within(
-                tg.geom,
-                ST_MakeEnvelope(st.bbox[1]::double precision, st.bbox[2]::double precision,
-                                st.bbox[3]::double precision, st.bbox[4]::double precision, 4326)
-            );
-        """, (types, ids))
-        return cur.rowcount
+        with conn.transaction():
+            cur.execute("""
+                WITH touched AS (
+                    SELECT * FROM unnest(%s::text[], %s::bigint[]) AS t(osm_type, osm_id)
+                ),
+                targets AS (
+                    SELECT p.geom
+                    FROM touched t
+                    JOIN places p ON (t.osm_type = p.osm_type AND t.osm_id = p.osm_id)
+                                  OR (t.osm_type = 'node' AND p.poi_node_id = t.osm_id)
+                )
+                UPDATE sprint_tiles st
+                SET pending_refresh = TRUE
+                FROM targets tg
+                WHERE ST_Within(
+                    tg.geom,
+                    ST_MakeEnvelope(st.bbox[1]::double precision, st.bbox[2]::double precision,
+                                    st.bbox[3]::double precision, st.bbox[4]::double precision, 4326)
+                );
+            """, (types, ids))
+            return cur.rowcount
     except Exception:
+        logger.exception("Flagging sprint tiles for refresh failed")
         return 0
 
 
@@ -260,7 +264,7 @@ def _rebind_recorded_edit(cid: int, osm_uid: int) -> dict | None:
             with conn.transaction():
                 with conn.cursor() as bind_cur:
                     rebound = bind_verified_marks(bind_cur, cid, osm_uid, existing["objects"] or [])
-                    bind_sprint_tiles(bind_cur, existing["objects"] or [])
+                    bind_sprint_tiles(conn, bind_cur, existing["objects"] or [])
         return {
             "status": "ok",
             "changeset_id": existing["changeset_id"],
@@ -291,7 +295,7 @@ def _store_verified_edit(cid: int, osm_uid: int, comment: str, objects: list[dic
         # Batch bind verified_changeset to user's 'fixed' marks for touched objects
         updated_marks_count = bind_verified_marks(cur, cid, osm_uid, objects)
         # Flag matching sprint tiles as pending_refresh
-        bind_sprint_tiles(cur, objects)
+        bind_sprint_tiles(conn, cur, objects)
 
         # Make new/changed/deleted mosques visible to everyone at once
         write_live_changes(conn, cur, cid, live_changes)
