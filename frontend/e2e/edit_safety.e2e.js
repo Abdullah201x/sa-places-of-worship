@@ -115,7 +115,8 @@ test('rejecting a sprint tile never rejects one the dialog was closed for', asyn
   const tile = (id, lon) => ({ tile_id: id, bbox: [lon, 24.7, lon + 0.02, 24.72], state: 'mapped', rev: 3, workload: 1, mapped_by: 1, lock: null });
   const tiles = [tile('1:1', 46.7), tile('2:1', 46.72)];
   const rejected = [];
-  await page.route('**/api/v1/sprints/test**', route => {
+  // Match nested tile routes too. A wildcard attached to "test" stops at "/".
+  await page.route(url => /^\/api\/v1\/sprints\/test(?:\/tiles(?:\/[^/]+)?)?$/.test(url.pathname), route => {
     const { pathname } = new URL(route.request().url());
     if (route.request().method() === 'PUT') {
       const id = decodeURIComponent(pathname.split('/').pop());
@@ -124,7 +125,9 @@ test('rejecting a sprint tile never rejects one the dialog was closed for', asyn
     }
     return route.fulfill({ json: pathname.endsWith('/tiles') ? { rev_max: 3, tiles } : { id: 1, slug: 'test', title: { en: 'Test' }, hashtag: '#t', status: 'active' } });
   });
-  await page.goto('/tasks?sprint=test');
+  await page.goto('/tasks?sprint=test', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.tile-cell')).toHaveCount(2);
+  await page.locator('#btn-view-grid').click();
   await page.locator('[data-tile-id="1:1"]').click();
   await page.keyboard.press('x');
   await page.locator('#btn-cancel-invalidate').focus();
