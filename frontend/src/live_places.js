@@ -19,7 +19,7 @@ export function tagsToPlaceProps(tags) {
     building: t.building || '',
     amenity: t.amenity || 'place_of_worship',
     wheelchair: t.wheelchair || '',
-    female: t['female:prayer_room'] || '',
+    female: t.female || t['female:prayer_room'] || '',
     capacity: t.capacity || '',
     wikidata: t.wikidata || '',
   };

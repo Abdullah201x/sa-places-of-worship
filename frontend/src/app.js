@@ -24,7 +24,7 @@ import { canViewSuggestions, checkSuggestionsAccess } from './suggestions_access
 import { setupAiDetections } from './ai_detections.js';
 import { fetchNearbyOsmoseIssues, renderOsmoseResults } from './osmose.js';
 import { renderDuplicateInspector } from './duplicate_inspector.js';
-import { findNearbyPlaces, renderFieldSurveyorUI } from './field_mode.js';
+import { FIELD_RADIUS_M, findNearbyPlaces, renderFieldSurveyorUI } from './field_mode.js';
 import { sendJosmCommand } from './josm.js';
 export let map;
 export let heatmapLayer = null;
@@ -3335,7 +3335,7 @@ export function setupFieldMode() {
           if (map && typeof map.setView === 'function') {
             map.setView([latitude, longitude], 17);
           }
-          const nearby = findNearbyPlaces(allPlaces, latitude, longitude, 500);
+          const nearby = findNearbyPlaces(allPlaces, latitude, longitude, FIELD_RADIUS_M);
           renderFieldSurveyorUI(contentEl, latitude, longitude, nearby);
           openModal(overlay);
         },
@@ -3559,7 +3559,7 @@ export function openAddMosqueComposer(lat, lon, prefill = {}) {
   nameArInput.removeAttribute('aria-invalid');
   nameEnInput.removeAttribute('aria-invalid');
   renderAddMosqueFields({
-    'female:prayer_room': Boolean(prefill.female),
+    female: Boolean(prefill.female),
     building: Boolean(prefill.building),
     wheelchair: prefill.wheelchair,
     wikidata: prefill.wikidata || prefill.qid,
