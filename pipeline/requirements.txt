@@ -1,8 +1,8 @@
-osmium>=4.3.2
+osmium>=4.4.0
 shapely>=2.2.0
 numpy>=2.5.5
-scikit-learn>=1.9.1
+scikit-learn>=1.10.0
 brotli>=1.2.1
-psycopg[binary]>=3.3.9
-pyyaml>=6.0.4
+psycopg[binary]>=3.3.10
+pyyaml>=6.0.5
 pytest>=9.2.0
