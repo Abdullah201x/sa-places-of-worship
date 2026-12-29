@@ -68,7 +68,13 @@ async function send(body) {
   }
 }
 
-export const signedIn = () => Boolean(localStorage.getItem('osm_access_token'));
+export function signedIn() {
+  try {
+    return Boolean(localStorage.getItem('osm_access_token'));
+  } catch {
+    return false;
+  }
+}
 
 export const ReviewAnswers = {
   get(kind, ref) {
@@ -86,6 +92,7 @@ export const ReviewAnswers = {
     const earlier = sending.get(key);
     const mine = (async () => {
       await earlier;
+      if (!signedIn()) return 'stop';
       return send({ kind, ref, answer });
     })();
     sending.set(key, mine);
@@ -153,11 +160,14 @@ export const ReviewAnswers = {
   async sync() {
     if (!signedIn()) return;
     try {
+      // A pending answer may finish sending before this older snapshot arrives.
+      const before = new Map(Object.entries(refresh()).filter(([, entry]) => entry?.sent));
       const res = await fetch(URL, { signal: AbortSignal.timeout(10000) });
       if (!res.ok) return;
+      const incoming = (await res.json()).answers || {};
       const mine = refresh();
-      for (const [key, answer] of Object.entries((await res.json()).answers || {})) {
-        if (!mine[key] || mine[key].sent) mine[key] = { answer, sent: true };
+      for (const [key, answer] of Object.entries(incoming)) {
+        if (mine[key] === before.get(key)) mine[key] = { answer, sent: true };
       }
       store();
     } catch {

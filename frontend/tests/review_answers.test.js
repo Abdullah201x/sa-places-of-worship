@@ -14,6 +14,46 @@ beforeEach(() => {
 });
 
 describe('review answers', () => {
+  it('keeps answers in memory when the browser blocks storage reads', async () => {
+    localStorage.getItem = () => { throw new Error('SecurityError'); };
+    const answers = await load();
+    expect(await answers.save('wiki', 'Q1', 'confirmed')).toBe(true);
+    expect(answers.get('wiki', 'Q1')).toBe('confirmed');
+    expect(await answers.resend()).toBe(1);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each(['the same tab', 'another tab'])('keeps a newer answer saved in %s during sync', async tab => {
+    stored.osm_access_token = 'x';
+    const answers = await load();
+    const editor = tab === 'the same tab' ? answers : await load();
+    await answers.save('wiki', 'Q1', 'confirmed');
+    let reply;
+    fetch.mockResolvedValueOnce({ ok: true, json: () => new Promise(resolve => { reply = resolve; }) });
+    const sync = answers.sync();
+    await vi.waitFor(() => expect(reply).toBeDefined());
+    await editor.save('wiki', 'Q1', 'unsure');
+    reply({ answers: { 'wiki/Q1': 'confirmed', 'wiki/Q2': 'dismissed' } });
+    await sync;
+    expect(read()['wiki/Q1']).toEqual({ answer: 'unsure', sent: true });
+    expect(answers.get('wiki', 'Q2')).toBe('dismissed');
+  });
+
+  it('leaves a queued change pending if the mapper signs out before it sends', async () => {
+    stored.osm_access_token = 'x';
+    const answers = await load();
+    let finish;
+    fetch.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    const first = answers.save('wiki', 'Q1', 'confirmed');
+    await vi.waitFor(() => expect(finish).toBeDefined());
+    const second = answers.save('wiki', 'Q1', 'unsure');
+    delete stored.osm_access_token;
+    finish({ ok: true });
+    expect(await Promise.all([first, second])).toEqual([true, false]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(read()['wiki/Q1']).toEqual({ answer: 'unsure' });
+  });
+
   it('keeps a guest answer in the browser and sends nothing', async () => {
     const answers = await load();
     expect(await answers.save('gap', '1,2', 'dismissed')).toBe(true);
