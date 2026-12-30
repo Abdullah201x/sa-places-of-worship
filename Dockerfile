@@ -46,6 +46,9 @@ RUN find /srv/manara -type f \( -name '*.html' -o -name '*.js' -o -name '*.mjs' 
 # Stage 3: Fast, secure Caddy edge container
 FROM caddy:2.11-alpine
 
+ARG RELEASE_REVISION=unknown
+ENV RELEASE_REVISION=$RELEASE_REVISION
+
 COPY deploy/Caddyfile.container /etc/caddy/Caddyfile
 COPY --from=compress /srv/manara /srv/manara
 

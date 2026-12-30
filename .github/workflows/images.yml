@@ -1,7 +1,12 @@
 name: Publish production images
 
+# Runs after CI succeeds on main, publishes that commit, deploys it and waits
+# until production serves it. A manual run publishes main without waiting for CI.
+
 on:
-  push:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -13,14 +18,21 @@ permissions:
   contents: read
   packages: write
 
+env:
+  # On workflow_run, github.sha is the newest main commit, not the one CI tested.
+  REVISION: ${{ github.event.workflow_run.head_sha || github.sha }}
+
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ env.REVISION }}
           persist-credentials: false
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
@@ -35,9 +47,10 @@ jobs:
           file: Dockerfile
           push: true
           tags: |
-            ghcr.io/abdullah201x/manara-web:${{ github.sha }}
+            ghcr.io/abdullah201x/manara-web:${{ env.REVISION }}
             ghcr.io/abdullah201x/manara-web:main
-          labels: org.opencontainers.image.revision=${{ github.sha }}
+          build-args: RELEASE_REVISION=${{ env.REVISION }}
+          labels: org.opencontainers.image.revision=${{ env.REVISION }}
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
       - name: Publish api
@@ -47,9 +60,9 @@ jobs:
           file: backend/Dockerfile
           push: true
           tags: |
-            ghcr.io/abdullah201x/manara-api:${{ github.sha }}
+            ghcr.io/abdullah201x/manara-api:${{ env.REVISION }}
             ghcr.io/abdullah201x/manara-api:main
-          labels: org.opencontainers.image.revision=${{ github.sha }}
+          labels: org.opencontainers.image.revision=${{ env.REVISION }}
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
       - name: Publish pipeline
@@ -59,9 +72,9 @@ jobs:
           file: pipeline/Dockerfile
           push: true
           tags: |
-            ghcr.io/abdullah201x/manara-pipeline:${{ github.sha }}
+            ghcr.io/abdullah201x/manara-pipeline:${{ env.REVISION }}
             ghcr.io/abdullah201x/manara-pipeline:main
-          labels: org.opencontainers.image.revision=${{ github.sha }}
+          labels: org.opencontainers.image.revision=${{ env.REVISION }}
           cache-from: type=gha,scope=pipeline
           cache-to: type=gha,mode=max,scope=pipeline
       - name: Deploy published images
@@ -72,3 +85,26 @@ jobs:
           curl --fail-with-body --silent --show-error --max-time 45 \
             --request POST --header "Authorization: Bearer $DEPLOY_TOKEN" \
             "https://coolify.rahmahealth.net/api/v1/deploy?uuid=qri8jmjjfbuaiwyfwbunrjvn,mp6ebt0ybcqvpmk4bke8d56w,e3xakpyxk2xmq19aqpyvjdjq&force=false"
+
+  verify-live:
+    needs: publish
+    if: vars.COOLIFY_IMAGE_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {}
+    steps:
+      - name: Wait until production serves this commit
+        env:
+          SITE: https://manara.saudiosm.org
+        run: |
+          for i in $(seq 1 36); do
+            sleep 20
+            live=$(curl -fsS --max-time 10 -D - -o /dev/null "$SITE/healthz" | tr -d '\r' | sed -n 's/^X-Release-Revision: //Ip' || true)
+            [ "$live" = "$REVISION" ] || { echo "[$i] web serves '${live:-nothing}'"; continue; }
+            curl -fsS --max-time 10 -o /dev/null "$SITE/" || { echo "[$i] the map page does not answer"; continue; }
+            curl -fsS --max-time 10 -o /dev/null "$SITE/api/healthz" || { echo "[$i] the API does not answer"; continue; }
+            echo "Production serves $REVISION."
+            exit 0
+          done
+          echo "::error::Production did not serve $REVISION within 12 minutes"
+          exit 1
