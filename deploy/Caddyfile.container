@@ -34,8 +34,10 @@
 		-Server
 	}
 
-	# Container health check (Dockerfile HEALTHCHECK).
+	# Container health check (Dockerfile HEALTHCHECK). images.yml reads the
+	# revision to tell which commit is live.
 	handle /healthz {
+		header X-Release-Revision "{$RELEASE_REVISION:unknown}"
 		respond 200
 	}
 
